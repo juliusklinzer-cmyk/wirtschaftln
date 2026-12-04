@@ -310,6 +310,16 @@ export default async function HomePage() {
       </a>
     );
 
+    const checkin = checkinOffen(termin, jetzt);
+    const abend = bierdeckelOffen(termin, jetzt);
+    const abschluss = abschlussOffen(termin, jetzt);
+    const stammtischTag = checkin || abend || abschluss;
+    // Zusagen/Absagen gehen ab dem Moment, wo der Termin steht, auch ohne Wirtshaus:
+    // der Organisator muss wissen, für wie viele er reserviert. Am Stammtisch-Tag is die Abstimmung durch.
+    const abstimmung = !stammtischTag && !vorbei
+      ? <AbstimmungsStand terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />
+      : null;
+
     if (termin.phase === 'planung' && !termin.planerId) {
       /* 2a: Termin steht, Orga frei */
       heroInhalt = (
@@ -324,6 +334,7 @@ export default async function HomePage() {
           </span>
           <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={letzter?.planerId === me.id} />
           <span style={hinweisStil}>Organisieren bringt bis zu +{PTS.orgaMax} WP, je nach Sternen {config.typ === 'stammhaus' ? 'für den Abend' : 'fürs Wirtshaus'}.</span>
+          {abstimmung}
         </>
       );
     } else if (termin.phase === 'planung') {
@@ -352,6 +363,7 @@ export default async function HomePage() {
               </Link>
             </>
           )}
+          {abstimmung}
         </>
       ) : (
         <>
@@ -372,14 +384,11 @@ export default async function HomePage() {
               <VorschlagenKnopf />
             </div>
           )}
+          {abstimmung}
         </>
       );
     } else {
       /* 2c–2h: reserviert, Stammtisch-Tag, Abend vorbei */
-      const checkin = checkinOffen(termin, jetzt);
-      const abend = bierdeckelOffen(termin, jetzt);
-      const abschluss = abschlussOffen(termin, jetzt);
-      const stammtischTag = checkin || abend || abschluss;
       const eingecheckte = checkin
         ? getCheckinsFuerTermin(termin.id).map(({ checkin: c, member: m }) => ({
             name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein, platz: c.platz, istIch: m.id === me.id,
@@ -435,7 +444,7 @@ export default async function HomePage() {
           </div>
 
           {/* Vorher: Zusagen/Absagen. Am Stammtisch-Tag is die Abstimmung durch. */}
-          {!stammtischTag && <AbstimmungsStand terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />}
+          {abstimmung}
           {!stammtischTag && stammhausAbend && planer && (
             <span style={hinweisStil}>Tisch bestätigt von {anzeigeName(planer)}</span>
           )}
@@ -483,30 +492,30 @@ export default async function HomePage() {
 
         </>
       );
-      /* Wer kommt: Avatare der Zugesagten + Zählerstand, Tipp zeigt alle Zu- und Absagen */
-      heroRechts = (
-          <ZusagenAuf listen={zusagenListen} style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid rgba(208,173,102,0.3)' }}>
-            {zugesagte.length > 0 && (
-              <span style={{ display: 'inline-flex', flex: 'none' }}>
-                {zugesagte.slice(0, 6).map((s, i) => (
-                  <span key={s.name} style={{ marginLeft: i === 0 ? 0 : -8, display: 'inline-flex', borderRadius: '50%', border: '2px solid var(--navy)', zIndex: 6 - i }}>
-                    <Avatar src={s.photoUrl} name={s.name} size={26} verein={s.verein} />
-                  </span>
-                ))}
-                {zugesagte.length > 6 && (
-                  <span className="wn-tnum" style={{ marginLeft: -8, width: 30, height: 30, borderRadius: '50%', border: '2px solid var(--navy)', background: 'rgba(255,255,255,0.18)', color: 'var(--pergament)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800 }}>
-                    +{zugesagte.length - 6}
-                  </span>
-                )}
-              </span>
-            )}
-            <span className="wn-tnum" style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'rgba(246,240,226,0.85)' }}>
-              {zugesagte.length} dabei · {ab} abgesagt{!stammtischTag ? ` · ${offen} offen` : ''}
-            </span>
-            <Icon name="chevron" size={16} color="rgba(246,240,226,0.6)" style={{ flex: 'none' }} />
-          </ZusagenAuf>
-      );
     }
+    /* Wer kommt: Avatare der Zugesagten + Zählerstand, Tipp zeigt alle Zu- und Absagen */
+    heroRechts = (
+        <ZusagenAuf listen={zusagenListen} style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid rgba(208,173,102,0.3)' }}>
+          {zugesagte.length > 0 && (
+            <span style={{ display: 'inline-flex', flex: 'none' }}>
+              {zugesagte.slice(0, 6).map((s, i) => (
+                <span key={s.name} style={{ marginLeft: i === 0 ? 0 : -8, display: 'inline-flex', borderRadius: '50%', border: '2px solid var(--navy)', zIndex: 6 - i }}>
+                  <Avatar src={s.photoUrl} name={s.name} size={26} verein={s.verein} />
+                </span>
+              ))}
+              {zugesagte.length > 6 && (
+                <span className="wn-tnum" style={{ marginLeft: -8, width: 30, height: 30, borderRadius: '50%', border: '2px solid var(--navy)', background: 'rgba(255,255,255,0.18)', color: 'var(--pergament)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800 }}>
+                  +{zugesagte.length - 6}
+                </span>
+              )}
+            </span>
+          )}
+          <span className="wn-tnum" style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'rgba(246,240,226,0.85)' }}>
+            {zugesagte.length} dabei · {ab} abgesagt{!stammtischTag ? ` · ${offen} offen` : ''}
+          </span>
+          <Icon name="chevron" size={16} color="rgba(246,240,226,0.6)" style={{ flex: 'none' }} />
+        </ZusagenAuf>
+    );
   }
 
   const hero = <HeroBand bild={heroBild} rechts={heroRechts}>{heroInhalt}</HeroBand>;

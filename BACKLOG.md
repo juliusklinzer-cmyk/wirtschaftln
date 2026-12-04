@@ -4,13 +4,19 @@
 
 ## Wartet auf Julius
 - [ ] WIR-038 Nach dem Deploy am iPhone testen: Karte zoomen (zwei Finger und die neuen +/− Knöpfe), springt sie noch raus? Dazu Reservierung ändern (Vorschläge sichtbar?) und den Filter „Vorschläge“ auf der Karte. Außerdem: App einmal ganz schließen und neu öffnen, dann Dahoam-Tempo und Profil-Menü prüfen (WIR-039/040). · am:2026-11-12
+- [ ] WIR-042 Plan für Stores, Marke und Wachstum lesen (https://claude.ai/artifact/XwUNw9kCjB8zGZEYTH2aBk) und die neun Entscheidungen im Abschnitt „Entscheidungen für Julius“ treffen, zuerst Nr. 1 bis 5 (Technik, eine App, Store-Name, Trink-Funktionen, Herausgeber). Dazu die heutigen Zahlen nennen: Stammtische, aktive Mitglieder, Abende je Monat. Bis dahin wird nichts gebaut, Wirtschaftln bleibt wie es ist. · am:2026-11-18
 
 ## Offen
+- [ ] WIR-043 Grundsatz von Julius (20.11.2026): Wirtschaftln soll ein Produkt mit Einnahmen werden, keine reine Hobby-App. Daraus ein Geschäftsmodell ausarbeiten: wer zahlt (Stammtische, Wirtshäuser, Brauereien, Sponsoren), was kostet es, was braucht es dafür an öffentlichem Auftritt, Impressum, Datenschutzerklärung und offener Anmeldung. Offene Fragen dazu stehen in ~/projects/cockpit/docs/prozesse/wirtschaftln.md · prio:hoch · am:2026-11-20
 - [ ] WIR-034 Eigenes Icon-Set statt Emojis und Phosphor: Liste (139 Icons nach Bereichen), Emoji-Zuordnung und KI-Prompt stehen im Doc https://claude.ai/artifact/3TTTbNhuRbSELsZEUj2aXg. Julius lässt die Icons erzeugen, dann Einbau als SVG über Icon.tsx · am:2026-11-12
+- [ ] WIR-041 Termin-Seite ab Tablet nach Responsive Redesign 2a/2b (Desktop und Tablet), der letzte noch offene Rahmen aus dem Design „Wirtschafts-App Redesign“ · am:2026-11-13
+
+- [ ] WIR-045 Wirtshaus schon nennen, ohne dass es als reserviert gilt: heute setzt „Wirtshaus festlegen“ den Termin sofort auf reserviert. Julius weiß oft schon, wo es hingeht, reserviert aber erst, wenn die Zusagen da sind. Zwischenstand „Wirtshaus steht, Tisch noch offen“ klären und bauen · am:2026-12-04
 
 ## Ideen
 
 ## Erledigt
+- [x] WIR-044 Dahoam: Zusagen/Absagen und „Wer kommt“ stehen in der ersten Karte, sobald der Termin steht, auch ohne Organisator und ohne Wirtshaus (vorher erst ab reserviert) · am:2026-12-04 · fertig:2026-12-04
 - [x] WIR-039 Nach jedem Deploy hängen offene iPhone-Apps auf dem alten Stand: Server Actions schlagen fehl („Failed to find Server Action“, 8× am 12.11.), Knöpfe wirken tot. deploymentId (Git-SHA) in next.config setzen, dann lädt Next bei Versionswechsel selbst neu · am:2026-11-13 · fertig:2026-11-13
 - [x] WIR-040 Dahoam lädt das Google-Maps-Skript (1,4 MB, größter Brocken der Seite) schon für das zugeklappte „Wirtshaus gefunden?“: WirtshausSuche erst beim Aufklappen bzw. Fokus laden, gleiches auf Termin · am:2026-11-13 · fertig:2026-11-13
 - [x] WIR-035 Reservierung ändern zeigt Vorschläge und offene Wirtshäuser (wie beim ersten Reservieren) · am:2026-11-12 · fertig:2026-11-12

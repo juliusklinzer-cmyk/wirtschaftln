@@ -16,7 +16,7 @@ const stufe = (staffel: number[], n: number) => (staffel.length ? staffel[Math.m
  */
 export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.ReactNode } = {}) {
   const [offen, setOffen] = useState(false);
-  const { strafen } = useTenantConfig();
+  const { strafen, features } = useTenantConfig();
   // Ohne Katalog-Daten (außerhalb vom App-Layout) die Standardwerte zeigen
   const u = strafen?.unentschuldigt ?? { aktiv: true, staffel: [1, 2, 3].map(unentschuldigtMalus), cents: 0, frist: 'bis zum Beginn', nichtEingetragenZusage: true };
   const e = strafen?.entschuldigt ?? { aktiv: true, staffel: [1, 2, 3, 4].map(entschuldigtMalus), cents: 0 };
@@ -126,7 +126,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
 
             <Ueberschrift text="So läuft ein Abend" abstand />
             <div style={erklaerText}>
-              Die Orga schnappt sich, wer mag („Ich übernehm’s“). Nur wer den letzten Stammtisch organisiert hat, setzt aus.
+              Die Orga schnappt sich, wer mag („Ich übernehm’s“){features.doppelOrga ? ', auch öfter hintereinander.' : '. Nur wer den letzten Stammtisch organisiert hat, setzt aus.'}{' '}
               Bewertet wird einzeln: Jeder gibt seine eigene Wertung ab (bis 7 Tage nach dem Abschluss), aus allen zusammen wird die Tages-Wertung. Schmarrn und Brodn bewertet nur, wer selber probiert hat.
               Abgeschlossen wird frühestens {ABSCHLUSS_SPERRE_STUNDEN} Stunden nach Beginn, und nur noch die Logistik (wer da war, wer zu spät kam). Einchecken geht ab 2 Stunden vor Beginn auf der Startseite.
             </div>

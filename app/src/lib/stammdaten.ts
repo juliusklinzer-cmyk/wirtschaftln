@@ -51,6 +51,8 @@ export async function stammdatenSpeichern(gruppe: Gruppe, formData: FormData): P
   if (bierName) config.bierName = bierName;
   const features = (config.features && typeof config.features === 'object' ? config.features : {}) as Record<string, unknown>;
   features.schnaps = feld('schnaps', 3) === 'on';
+  // Nur wenn das Feld mitkommt (a offenes altes Formular soll nix zurückstellen)
+  if (formData.has('doppelOrga')) features.doppelOrga = feld('doppelOrga', 3) === 'on';
   // Ämter & Badges: angeschickt werden die abgschaltenen Keys (nur bekannte)
   if (formData.get('auszeichnungen') === '1') {
     config.auszeichnungenAus = formData.getAll('aus').map(String).filter((k) => ABSCHALTBARE_KEYS.includes(k));

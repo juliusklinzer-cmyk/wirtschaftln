@@ -111,6 +111,7 @@ export default async function VerzeichnisDetailPage({ params }: { params: Promis
                 logo: config.logo,
                 bierName: config.bierName,
                 schnaps: config.features.schnaps,
+                doppelOrga: config.features.doppelOrga,
                 auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),
                 praesidentModus: config.praesidentModus,
                 praesidentWahlZeit: config.praesidentWahlZeit,

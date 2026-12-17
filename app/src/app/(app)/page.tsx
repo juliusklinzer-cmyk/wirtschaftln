@@ -8,6 +8,7 @@ import {
   getStats,
   getOffeneStrafen,
   getLetzterAbgeschlossenerTermin,
+  orgaMussAussetzen,
   getBesucheFuerTermin,
   getKasseFuerTermin,
   getVergabeStand,
@@ -332,7 +333,7 @@ export default async function HomePage() {
           <span style={zeileStil}>
             {datumMittel(termin.datum)} · {termin.zeit} · Der Organisator-Posten ist frei. Wer zuerst zugreift, plant den Abend.
           </span>
-          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={letzter?.planerId === me.id} />
+          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={orgaMussAussetzen(me.id)} />
           <span style={hinweisStil}>Organisieren bringt bis zu +{PTS.orgaMax} WP, je nach Sternen {config.typ === 'stammhaus' ? 'für den Abend' : 'fürs Wirtshaus'}.</span>
           {abstimmung}
         </>

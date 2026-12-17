@@ -12,6 +12,7 @@ import {
   getBesucheFuerTermin,
   getKasseFuerTermin,
   getLetzterAbgeschlossenerTermin,
+  orgaMussAussetzen,
   getOffeneWirtshaeuser,
   nachtragsfristOffen,
   getPraesidentId,
@@ -500,7 +501,7 @@ async function AktiverTermin({
 
   /* ---------- Vorher: Termin-Karte, Reservieren, Abstimmung, Organisation (1a, 2b–2e) ---------- */
   const offene = getOffeneWirtshaeuser();
-  const gesperrt = getLetzterAbgeschlossenerTermin()?.planerId === meId;
+  const gesperrt = orgaMussAussetzen(meId);
   const stimmeHint = meinVote === 'zu' ? 'du bist dabei' : meinVote === 'ab' ? 'du hast abgesagt' : 'noch nicht abgestimmt';
   const orgaRollen = [planer ? planerName : null, 'Präsident', 'Admin'].filter(Boolean).join(' · ');
   const anmeldungSchliessen = darfVerwalten && termin.phase === 'reserviert' && heuteTag ? phaseSetzen.bind(null, termin.id, 'heute') : null;

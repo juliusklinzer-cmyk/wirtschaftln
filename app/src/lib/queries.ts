@@ -43,6 +43,14 @@ export function getLetzterAbgeschlossenerTermin() {
 }
 
 /**
+ * Wer den letzten Stammtisch organisiert hat, setzt beim nächsten aus, außer
+ * der Stammtisch erlaubt Doppel-Orga (Feature doppelOrga, WIR-046).
+ */
+export function orgaMussAussetzen(memberId: string): boolean {
+  return !tenantConfig().features.doppelOrga && getLetzterAbgeschlossenerTermin()?.planerId === memberId;
+}
+
+/**
  * Der aktuelle Termin (nicht abgeschlossen), oder null. Läuft grad a Abend
  * (Deckel offen bis 3 Uhr früh), is DER der aktuelle, auch wenn der nächste
  * Termin scho ausgemacht is. Sonst der jüngste offene.

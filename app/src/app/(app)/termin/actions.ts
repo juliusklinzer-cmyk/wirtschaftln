@@ -6,7 +6,7 @@ import { anzeigeName } from '@/lib/namen';
 import { and, eq } from 'drizzle-orm';
 import { db, termine, votes, besuche, wirtshaeuser, pushSubscriptions, checkins, currentTenant, wirtshausBewertungen, erinnerungen, kasse } from '@/lib/db';
 import { getCurrentMember } from '@/lib/session';
-import { getAktiveMitglieder, nachtragsfristOffen, getPraesidentId, getBekannteWirtshaeuser, getLetzterAbgeschlossenerTermin, getNaechsterTermin } from '@/lib/queries';
+import { getAktiveMitglieder, nachtragsfristOffen, getPraesidentId, getBekannteWirtshaeuser, getNaechsterTermin, orgaMussAussetzen } from '@/lib/queries';
 import { abendRundenAufbauen } from '@/lib/abend';
 import { abendStrafenBuchen } from '@/lib/strafen';
 import { findeBekanntes } from '@/lib/wirtshaus-abgleich';
@@ -336,7 +336,8 @@ export type OrgaErgebnis = { ok: true } | { ok: false; meldung: string };
  * „I regle das!", sobald der Termin steht, derf sich JEDER den Organisator-
  * Posten schnappen (wer zuerst kommt, reglt's). Einzige Sperre: wer den
  * letzten Stammtisch organisiert hat, muss aussetzen, koa Doppel-Orga
- * hintereinander (von Julius am 29.08.2026 so festgelegt).
+ * hintereinander (von Julius am 29.08.2026 so festgelegt). Seit 17.12.2026
+ * kann ein Stammtisch die Sperre abschalten (Feature doppelOrga, WIR-046).
  */
 export async function orgaSchnappen(terminId: string): Promise<OrgaErgebnis> {
   const me = await getCurrentMember();
@@ -345,8 +346,7 @@ export async function orgaSchnappen(terminId: string): Promise<OrgaErgebnis> {
   if (!termin) return { ok: false, meldung: 'Der Termin is nimmer da.' };
   if (termin.phase !== 'planung') return { ok: false, meldung: 'Der Termin is scho in der Reservierung, z’spät.' };
   if (termin.planerId) return { ok: false, meldung: 'Zu langsam, d’Orga hat sich scho wer gschnappt.' };
-  const letzter = getLetzterAbgeschlossenerTermin();
-  if (letzter?.planerId === me.id) {
+  if (orgaMussAussetzen(me.id)) {
     return { ok: false, meldung: 'Du hast grad erst organisiert, der Nächste is dran. Zwoamoi hintereinander gibt’s ned.' };
   }
   db.update(termine).set({ planerId: me.id }).where(eq(termine.id, terminId)).run();

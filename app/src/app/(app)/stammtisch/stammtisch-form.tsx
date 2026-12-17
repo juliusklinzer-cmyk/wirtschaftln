@@ -21,6 +21,8 @@ export type StammtischWerte = {
   logo: string | null;
   bierName: string;
   schnaps: boolean;
+  /** Derf einer mehrmals hintereinander organisieren? */
+  doppelOrga: boolean;
   /** Ämter & Badges zum An- und Abschalten */
   auszeichnungen: AuszeichnungWahl[];
   /** Präsident nach WP oder gewählt, undefined = Feld ned zeigen (nur der Admin stellt’s um) */
@@ -40,6 +42,7 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
   }, [state, onGespeichert]);
   const [bier, setBier] = useState(werte.bierName);
   const [schnaps, setSchnaps] = useState(werte.schnaps);
+  const [doppelOrga, setDoppelOrga] = useState(werte.doppelOrga);
   const [aus, setAus] = useState<string[]>(() => werte.auszeichnungen.filter((a) => !a.an).map((a) => a.key));
   return (
     <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -86,6 +89,15 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
         </div>
         <input type="hidden" name="schnaps" value={schnaps ? 'on' : 'off'} />
         <Switch checked={schnaps} onChange={setSchnaps} tone="gold" />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', borderRadius: 'var(--r-md)' }}>
+        <span style={{ fontSize: 26, flex: 'none', filter: doppelOrga ? 'none' : 'grayscale(1) opacity(0.5)' }}>🙋</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>Öfter hintereinander organisieren?</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.4 }}>An: Jeder darf immer. Aus: Wer den letzten Abend organisiert hat, setzt einmal aus.</div>
+        </div>
+        <input type="hidden" name="doppelOrga" value={doppelOrga ? 'on' : 'off'} />
+        <Switch checked={doppelOrga} onChange={setDoppelOrga} tone="gold" />
       </div>
 
       {werte.praesidentModus && <PraesidentModusWahl start={werte.praesidentModus} wahlZeit={werte.praesidentWahlZeit} spezln={werte.praesidentSpezln} praesidentId={werte.praesidentId} />}

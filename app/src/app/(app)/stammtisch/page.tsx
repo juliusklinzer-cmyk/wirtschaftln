@@ -203,6 +203,7 @@ export default async function StammtischPage() {
               logo: config.logo,
               bierName: config.bierName,
               schnaps: config.features.schnaps,
+              doppelOrga: config.features.doppelOrga,
               auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),
               praesidentModus: me.role === 'admin' ? config.praesidentModus : undefined,
               praesidentWahlZeit: config.praesidentWahlZeit,

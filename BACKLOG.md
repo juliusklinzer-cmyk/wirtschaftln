@@ -16,6 +16,7 @@
 ## Ideen
 
 ## Erledigt
+- [x] WIR-046 Feedback Tag & Nacht: einer darf öfter hintereinander organisieren. Schalter je Stammtisch unter Unser Stammtisch, „Stammdaten bearbeiten“ (auch im Verzeichnis), Standard bleibt aus · am:2026-12-17 · fertig:2026-12-17
 - [x] WIR-044 Dahoam: Zusagen/Absagen und „Wer kommt“ stehen in der ersten Karte, sobald der Termin steht, auch ohne Organisator und ohne Wirtshaus (vorher erst ab reserviert) · am:2026-12-04 · fertig:2026-12-04
 - [x] WIR-039 Nach jedem Deploy hängen offene iPhone-Apps auf dem alten Stand: Server Actions schlagen fehl („Failed to find Server Action“, 8× am 12.11.), Knöpfe wirken tot. deploymentId (Git-SHA) in next.config setzen, dann lädt Next bei Versionswechsel selbst neu · am:2026-11-13 · fertig:2026-11-13
 - [x] WIR-040 Dahoam lädt das Google-Maps-Skript (1,4 MB, größter Brocken der Seite) schon für das zugeklappte „Wirtshaus gefunden?“: WirtshausSuche erst beim Aufklappen bzw. Fokus laden, gleiches auf Termin · am:2026-11-13 · fertig:2026-11-13

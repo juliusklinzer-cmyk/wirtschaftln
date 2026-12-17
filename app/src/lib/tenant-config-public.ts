@@ -34,6 +34,8 @@ export type TenantFeatures = {
   muenchenBranding: boolean;
   /** Schnapselt ihr? → Schnaps am Bierdeckel, in der Statistik und der Schnapsler-Badge */
   schnaps: boolean;
+  /** Derf einer mehrmals hintereinander organisieren? Aus = wer grad dran war, setzt aus (WIR-046) */
+  doppelOrga: boolean;
   /** Statusleiste aus Glas: Inhalt scrollt unter Uhrzeit und Akku durch, mit Blur (Test ab 04.11.2026) */
   glasLeiste: boolean;
 };
@@ -78,6 +80,7 @@ export const GRUENDER_FEATURES: TenantFeatures = {
   wirtshausFotos: true,
   muenchenBranding: true,
   schnaps: false,
+  doppelOrga: false,
   glasLeiste: true,
 };
 
@@ -95,6 +98,7 @@ export const GENERISCHE_FEATURES: TenantFeatures = {
   wirtshausFotos: false,
   muenchenBranding: false,
   schnaps: false,
+  doppelOrga: false,
   glasLeiste: false,
 };
 

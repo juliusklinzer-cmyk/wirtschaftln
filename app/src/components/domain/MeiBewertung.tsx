@@ -1,5 +1,6 @@
 'use client';
 
+import { netzSicher } from '@/lib/senden';
 import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { KlappenKopf } from '@/components/ds';
@@ -66,7 +67,7 @@ export function MeiBewertung({
   const schonBewertet = ohneSterne ? initial.kaisiProbiert || initial.brodnGessen || !!initial.kommentar : initial.sterne != null;
   const eingebettet = variante === 'eingebettet';
 
-  const speichern = async (formData: FormData) => {
+  const speichern = netzSicher(async (formData: FormData) => {
     const ergebnis = await action(formData);
     if (!ergebnis.ok) {
       setMeldung({ ok: false, text: ergebnis.meldung });
@@ -78,7 +79,7 @@ export function MeiBewertung({
       text: wp > 0 ? `Bewertung gspeichert: +${wp} WP. Vergelt’s Gott!` : ohneSterne ? '✓ Gspeichert, vergelt’s Gott!' : '✓ Bewertung aktualisiert. Vergelt’s Gott!',
     });
     setOffen(false);
-  };
+  });
 
   const meldungBox = meldung && (
     <div

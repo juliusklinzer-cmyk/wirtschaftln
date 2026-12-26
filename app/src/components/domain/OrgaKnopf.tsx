@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import type { OrgaErgebnis } from '@/app/(app)/termin/actions';
 
 /**
@@ -11,7 +12,7 @@ import type { OrgaErgebnis } from '@/app/(app)/termin/actions';
  */
 export function OrgaKnopf({ action, gesperrt, label = 'Ich organisier’s', icon = null }: { action: () => Promise<OrgaErgebnis>; gesperrt: boolean; label?: string; icon?: React.ReactNode }) {
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   if (gesperrt) {
     return (

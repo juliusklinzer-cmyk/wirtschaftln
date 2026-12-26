@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useState } from 'react';
 import { Avatar, Icon } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { goldKnopfStil, bereichHinweisStil } from '@/components/domain/hero-stil';
@@ -47,7 +48,7 @@ export function OffenKarte({
   const [offenId, setOffenId] = useState<string | null>(null);
   const [erfolg, setErfolg] = useState<{ titel: string; text: string } | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   useEffect(() => {
     if (!erfolg) return;

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr/CheckCircle';
 import { PaperPlaneTilt } from '@phosphor-icons/react/dist/ssr/PaperPlaneTilt';
 import { goldKnopfStil } from '@/components/domain/hero-stil';
@@ -15,7 +16,7 @@ export function FeedbackKarte({ schicken, fertig }: { schicken: (text: string) =
   const [text, setText] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
   const [gschickt, setGschickt] = useState(false);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
 
   const abschicken = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,4 @@
-import { startTransition, type FormEvent } from 'react';
+import { startTransition, useCallback, useTransition, type FormEvent } from 'react';
 
 /** Meldung, wenn eine Aktion den Server nicht erreicht (Flugmodus, Funkloch, Abbruch). */
 export const KEIN_NETZ = 'Keine Verbindung. Deine Eingaben sind noch da, probier es gleich nochmal.';
@@ -36,6 +36,12 @@ export function absenden(aktion: (daten: FormData) => void) {
   };
 }
 
+/** Zeigt den Hinweis unten am Bildschirm (NetzWaechter hört auf das Ereignis). */
+export const NETZ_FEHLER_EREIGNIS = 'wn:netz-fehler';
+export function meldeNetzFehler() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(NETZ_FEHLER_EREIGNIS));
+}
+
 /** Direkter Aufruf einer Server-Aktion (Knopf): true, wenn sie den Server erreicht hat. */
 export async function versuchen(aufruf: () => Promise<unknown>): Promise<boolean> {
   try {
@@ -45,4 +51,27 @@ export async function versuchen(aufruf: () => Promise<unknown>): Promise<boolean
     if (nextSteuerung(e)) throw e;
     return false;
   }
+}
+
+/**
+ * Hüllt einen Ablauf mit Server-Aktion ein (WIR-058): erreicht er den Server nicht,
+ * kommt der Hinweis unten am Bildschirm statt des Fehlerbildschirms, und was auf
+ * der Seite offen ist, bleibt stehen.
+ */
+export function netzSicher<A extends unknown[]>(ablauf: (...a: A) => unknown) {
+  return async (...a: A): Promise<void> => {
+    try {
+      await ablauf(...a);
+    } catch (e) {
+      if (nextSteuerung(e)) throw e;
+      meldeNetzFehler();
+    }
+  };
+}
+
+/** Wie useTransition, nur dass jeder Ablauf über netzSicher läuft. */
+export function useSenden(): [boolean, (ablauf: () => unknown) => void] {
+  const [laeuft, start] = useTransition();
+  const starte = useCallback((ablauf: () => unknown) => start(netzSicher(ablauf)), [start]);
+  return [laeuft, starte];
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { netzSicher } from '@/lib/senden';
 import { useRef, useState } from 'react';
 import { umfrageStarten } from '@/app/(app)/umfragen/actions';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -22,12 +23,12 @@ export function UmfrageNeu({ onFertig }: { onFertig?: () => void }) {
     <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', padding: 18, border: '1.5px solid var(--muc-blau)', boxShadow: 'var(--sh-sm)' }}>
       <form
         ref={formRef}
-        action={async (formData) => {
+        action={netzSicher(async (formData: FormData) => {
           await umfrageStarten(formData);
           formRef.current?.reset();
           setAnzahl(2);
           onFertig?.();
-        }}
+        })}
         style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
       >
         <label style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-500)' }} htmlFor="umfrage-frage">

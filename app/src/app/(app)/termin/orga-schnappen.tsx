@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Card } from '@/components/ds';
 import type { OrgaErgebnis } from './actions';
 
@@ -19,7 +20,7 @@ export function OrgaSchnappen({
   gesperrt: boolean;
 }) {
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   return (
     <Card tone="parchment">

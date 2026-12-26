@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Avatar } from '@/components/ds';
 import { PTS } from '@/lib/punkte';
 import { einchecken } from '@/app/(app)/termin/actions';
@@ -21,7 +22,7 @@ export type EingecheckterSpezl = {
 export function CheckinKarte({ terminId, eingecheckte }: { terminId: string; eingecheckte: EingecheckterSpezl[] }) {
   const [platz, setPlatz] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   const erster = eingecheckte[0] ?? null;
   const ichBinDa = eingecheckte.some((e) => e.istIch);

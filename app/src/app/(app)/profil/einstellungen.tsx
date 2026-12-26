@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { Ticket } from '@phosphor-icons/react/dist/ssr/Ticket';
 import { SignOut } from '@phosphor-icons/react/dist/ssr/SignOut';
 import { UserMinus } from '@phosphor-icons/react/dist/ssr/UserMinus';
@@ -14,7 +14,7 @@ import { PushEinstellung } from '@/components/domain/PushEinstellung';
 import { AppInstallieren } from '@/components/domain/AppInstallieren';
 import { DaniModusSchalter } from '@/components/domain/DaniModus';
 import { FeedbackKarte } from '@/components/domain/FeedbackKarte';
-import { versuchen } from '@/lib/senden';
+import { versuchen, useSenden } from '@/lib/senden';
 import { TokenKarte, type TokenAnzeige, type FristAnzeige, type AnfrageAnzeige } from '@/components/domain/TokenKarte';
 
 /**
@@ -173,7 +173,7 @@ export function Einstellungen({ token, gaudi, logout, kontoLoeschen, feedback, m
 
 /** Sicherheitsfrage vor dem Löschen: sagt, was passiert, und braucht einen zweiten Tipp. */
 function KontoLoeschenKarte({ loeschen, abbrechen }: { loeschen: () => Promise<{ fehler?: string }>; abbrechen: () => void }) {
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const [fehler, setFehler] = useState<string | null>(null);
   const knopf: React.CSSProperties = { flex: 1, minHeight: 48, borderRadius: 14, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800 };
   return (

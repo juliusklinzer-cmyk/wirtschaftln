@@ -176,7 +176,7 @@ export default async function KassePage() {
         <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-          <span className="wn-tnum" style={{ fontSize: 52, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+          <span className="wn-tnum" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
           {offene.length > 0 && (
             <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
               <Icon name="hourglass" size={15} style={{ flex: 'none', marginTop: 1 }} />
@@ -369,7 +369,7 @@ export default async function KassePage() {
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 50, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+              <span className="wn-tnum" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
               <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>
                 Stand heute · <span style={{ color: monatDelta < 0 ? '#F4A09A' : '#9FE2B8' }}>{vz(monatDelta)} im {monatName}</span>
               </span>

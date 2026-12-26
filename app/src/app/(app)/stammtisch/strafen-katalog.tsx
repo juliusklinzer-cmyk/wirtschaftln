@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useState } from 'react';
 import { Icon, ZeilenKarte } from '@/components/ds';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -93,7 +94,7 @@ function RegelForm({ regel, vorlage, speichern, fertig }: { regel: RegelZeile | 
   const [ausloeser, setAusloeser] = useState<RegelZeile['ausloeser']>(regel?.ausloeser ?? null);
   const ausl = AUSLOESER.find((a) => a.wert === ausloeser);
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const staffel = art === 'unentschuldigt' || art === 'entschuldigt';
   const stufen = staffel ? (regel?.abzuege.length ? regel.abzuege : art === 'unentschuldigt' ? [5, 10, 15] : [0, 1, 5, 10]) : [];
   const euroStart = regel ? (regel.betragCents ? String(regel.betragCents / 100).replace('.', ',') : '') : vorlage && vorlage.euro !== '0' ? vorlage.euro : '';

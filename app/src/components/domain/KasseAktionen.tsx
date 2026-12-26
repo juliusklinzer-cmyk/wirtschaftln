@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ds';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -52,7 +54,7 @@ export function KasseAktionen({
 }) {
   const [offen, setOffen] = useState<Aktion | null>(null);
   const [erfolg, setErfolg] = useState<{ titel: string; text: string } | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   // Spenden
   const [spende, setSpende] = useState('');
   const [anlass, setAnlass] = useState('');
@@ -218,7 +220,7 @@ export function KasseAktionen({
         </>
       )}
 
-      {offen && (
+      {offen && createPortal(
         <>
           <div onClick={zu} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
           <div
@@ -229,7 +231,8 @@ export function KasseAktionen({
             <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)', flex: 'none' }} />
             {inhalt}
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </section>
   );

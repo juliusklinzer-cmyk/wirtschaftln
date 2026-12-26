@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Copy } from '@phosphor-icons/react/dist/ssr/Copy';
 import { ShareNetwork } from '@phosphor-icons/react/dist/ssr/ShareNetwork';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr/CheckCircle';
@@ -67,7 +68,7 @@ export function TokenKarte({
   /** Server Action: frischen Token münzen (nur Gründer-Admin, sonst weglassen) */
   neuerToken?: () => Promise<void>;
 }) {
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const ungewidmet = tokens.filter((t) => !t.eingeloest && !t.widmung);
   const naechste = fristen.find((f) => f.offen) ?? null;
   return (
@@ -116,7 +117,7 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
   const [kopiert, setKopiert] = useState(false);
   const [widmung, setWidmung] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const kopieren = async () => {
     try {
       await navigator.clipboard.writeText(t.link);
@@ -257,7 +258,7 @@ function FristKarte({ frist, fristen, gruendung }: { frist: FristAnzeige; friste
 function AnfrageFormular({ schicken }: { schicken: (grund: string) => Promise<{ fehler?: string }> }) {
   const [grund, setGrund] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   return (
     <form
       style={karteStil}

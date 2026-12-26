@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useMemo, useState } from 'react';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { HandHeart } from '@phosphor-icons/react/dist/ssr/HandHeart';
 import { HandCoins } from '@phosphor-icons/react/dist/ssr/HandCoins';
@@ -73,7 +74,7 @@ export function KassenbuchBreit({
 }) {
   const [filter, setFilter] = useState<Filter>('alle');
   const [alle, setAlle] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   const gefiltert = useMemo(() => zeilen.filter((z) => passt(filter, z.art)), [zeilen, filter]);
   const sichtbar = alle ? gefiltert : gefiltert.slice(0, ZEIGEN);

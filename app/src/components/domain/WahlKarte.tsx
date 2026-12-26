@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Avatar } from '@/components/ds';
 import { praesidentWaehlen } from '@/app/(app)/praesident/actions';
 
@@ -38,7 +39,7 @@ export function WahlKarte({
   const [wahl, setWahl] = useState<string | null>(meineStimme);
   const [aendern, setAendern] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const gewaehlt = kandidaten.find((k) => k.id === wahl) ?? null;
   const zeigeAuswahl = !meineStimme || aendern;
 

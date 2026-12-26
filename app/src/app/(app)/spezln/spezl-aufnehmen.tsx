@@ -1,5 +1,6 @@
 'use client';
 
+import { netzSicher } from '@/lib/senden';
 import { useState } from 'react';
 import { Button, Input, KlappenKopf } from '@/components/ds';
 import type { AufnahmeErgebnis } from './actions';
@@ -20,7 +21,7 @@ export function SpezlAufnehmen({ action }: { action: (formData: FormData) => Pro
   const setzen = (name: keyof typeof LEER) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setFelder((f) => ({ ...f, [name]: e.target.value }));
 
-  const abschicken = async () => {
+  const abschicken = netzSicher(async () => {
     const formData = new FormData();
     for (const [name, wert] of Object.entries(felder)) formData.set(name, wert);
     const ergebnis = await action(formData);
@@ -29,7 +30,7 @@ export function SpezlAufnehmen({ action }: { action: (formData: FormData) => Pro
       setFelder(LEER);
       setOffen(false);
     }
-  };
+  });
 
   return (
     <div>

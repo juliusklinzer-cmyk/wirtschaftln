@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { NETZ_FEHLER_EREIGNIS } from '@/lib/senden';
 
 /**
  * Wacht übers Netz (WIR-048, WIR-053):
@@ -14,23 +15,26 @@ import { useRouter } from 'next/navigation';
  */
 export function NetzWaechter() {
   const router = useRouter();
-  const [hinweis, setHinweis] = useState(false);
+  const [hinweis, setHinweis] = useState<string | null>(null);
   const zuletzt = useRef(Date.now());
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const zeigen = () => {
-      setHinweis(true);
+    const zeigen = (text: string) => {
+      setHinweis(text);
       clearTimeout(timer);
-      timer = setTimeout(() => setHinweis(false), 5000);
+      timer = setTimeout(() => setHinweis(null), 5000);
     };
+    // Eine Aktion hat den Server nicht erreicht (netzSicher in lib/senden.ts)
+    const fehlgeschlagen = () =>
+      zeigen(navigator.onLine ? 'Das hat grad nicht geklappt. Probier es gleich nochmal.' : 'Keine Verbindung. Probier es gleich nochmal.');
     const beimSenden = (e: Event) => {
       if (navigator.onLine) return;
       e.preventDefault();
       e.stopPropagation();
-      zeigen();
+      zeigen('Keine Verbindung. Deine Eingaben sind noch da, probier es gleich nochmal.');
     };
-    const online = () => setHinweis(false);
+    const online = () => setHinweis(null);
     const sichtbar = () => {
       if (document.visibilityState !== 'visible' || !navigator.onLine) return;
       if (Date.now() - zuletzt.current < 30_000) return;
@@ -43,11 +47,13 @@ export function NetzWaechter() {
     // capture am document: läuft vor Reacts eigenem Absenden
     document.addEventListener('submit', beimSenden, true);
     window.addEventListener('online', online);
+    window.addEventListener(NETZ_FEHLER_EREIGNIS, fehlgeschlagen);
     document.addEventListener('visibilitychange', sichtbar);
     return () => {
       clearTimeout(timer);
       document.removeEventListener('submit', beimSenden, true);
       window.removeEventListener('online', online);
+      window.removeEventListener(NETZ_FEHLER_EREIGNIS, fehlgeschlagen);
       document.removeEventListener('visibilitychange', sichtbar);
     };
   }, [router]);
@@ -63,7 +69,7 @@ export function NetzWaechter() {
         fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 700, lineHeight: 1.4, textAlign: 'center',
       }}
     >
-      Keine Verbindung. Deine Eingaben sind noch da, probier es gleich nochmal.
+      {hinweis}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ds';
 import { abstimmen } from '@/app/(app)/termin/actions';
-import { versuchen } from '@/lib/senden';
+import { versuchen, useSenden } from '@/lib/senden';
 import { PTS, rechtzeitigAbgestimmt } from '@/lib/punkte';
 
 /**
@@ -27,7 +27,7 @@ export function AbstimmungsStand({
   // Legacy-„vielleicht" zählt wie keine Antwort
   const stimme = meinVote === 'zu' || meinVote === 'ab' ? meinVote : null;
   const [aendern, setAendern] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const [geklickt, setGeklickt] = useState<'zu' | 'ab' | null>(null);
   const [frischVerdient, setFrischVerdient] = useState(false);
   const [keinNetz, setKeinNetz] = useState(false);

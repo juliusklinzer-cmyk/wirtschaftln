@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Avatar } from '@/components/ds';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { feldLabelStil } from '@/components/domain/hero-stil';
@@ -36,7 +37,7 @@ export function StrafeBuchen({
   const [wer, setWer] = useState<string | null>(null);
   const [regel, setRegel] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const gueltig = !!wer && !!regel;
   const werName = mitglieder.find((m) => m.id === wer)?.name;
 

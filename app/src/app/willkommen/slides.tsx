@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useRef, useState } from 'react';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr/ArrowRight';
 import { CalendarPlus } from '@phosphor-icons/react/dist/ssr/CalendarPlus';
 import { CheckSquare } from '@phosphor-icons/react/dist/ssr/CheckSquare';
@@ -39,7 +40,7 @@ const SCHWELLE = 48;
  * Wischen (Touch) oder „Weiter“, Punkte unten links, „Überspringen“ oben rechts.
  */
 export function OnboardingSlides({ stammhaus, schnaps, ersterLogin }: { stammhaus: boolean; schnaps: boolean; ersterLogin: boolean }) {
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   return (
     <SlideStrecke
       slides={slidesBauen({ stammhaus, schnaps })}

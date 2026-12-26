@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Gift } from '@phosphor-icons/react/dist/ssr/Gift';
 import { Ticket } from '@phosphor-icons/react/dist/ssr/Ticket';
@@ -53,7 +54,7 @@ export function WeihnachtsGeschenk({
   const [widmung, setWidmung] = useState('');
   const [fehler, setFehler] = useState<string | null>(null);
   const [kopiert, setKopiert] = useState(false);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const [t, setT] = useState(0);
   const [t0, setT0] = useState(0);
   const [ruhig, setRuhig] = useState(false);

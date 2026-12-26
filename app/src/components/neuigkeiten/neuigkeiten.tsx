@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { UsersThree } from '@phosphor-icons/react/dist/ssr/UsersThree';
 import { Medal } from '@phosphor-icons/react/dist/ssr/Medal';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
@@ -118,7 +119,7 @@ function BildSchnapsnase() {
  */
 export function Neuigkeiten({ stammtischName, schnapsnase }: { stammtischName: string; /** Münchner Badge-Set mit Schnaps → Slide zur Schnapsnase */ schnapsnase: boolean }) {
   const [zu, setZu] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   if (zu) return null;
 
   const slides: Slide[] = [

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Avatar, Icon, Zeile, ZeilenKarte } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -363,7 +364,7 @@ export function Bierdeckel({
   useEffect(() => {
     if (startVoll && window.location.search.includes('deckel=')) window.history.replaceState(null, '', window.location.pathname);
   }, [startVoll]);
-  const [, startTransition] = useTransition();
+  const [, startTransition] = useSenden();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const schnapsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Aktuellster Stand für die verzögerte Speicherung (schnelle Tipps hintereinander zählen alle)

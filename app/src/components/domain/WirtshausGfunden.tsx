@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Button } from '@/components/ds';
 import { WirtshausSuche } from '@/components/domain/WirtshausSuche';
 import { BierWahl } from '@/components/domain/BierWahl';
@@ -30,7 +31,7 @@ export function WirtshausGfunden({ bekannte }: { bekannte: BekanntesWirtshaus[] 
   const [kaiserSterne, setKaiserSterne] = useState(3);
   const [brodn, setBrodn] = useState(false);
   const [brodnSterne, setBrodnSterne] = useState(3);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   const eintragen = (formData: FormData) =>
     startTransition(async () => {

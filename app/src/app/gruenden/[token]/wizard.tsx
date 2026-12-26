@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { CalendarCheck } from '@phosphor-icons/react/dist/ssr/CalendarCheck';
 import { CheckSquare } from '@phosphor-icons/react/dist/ssr/CheckSquare';
@@ -23,7 +23,7 @@ import { EigenesBild } from '@/components/domain/LogoWahl';
 import { WirtshausSuche } from '@/components/domain/WirtshausSuche';
 import { PraesidentModusWahl } from '@/components/domain/PraesidentModusWahl';
 import { HELLE_WAHL, STANDARD_BIERSORTE, type Bier } from '@/lib/biersorten';
-import { absenden, mitNetzFehler, KEIN_NETZ } from '@/lib/senden';
+import { absenden, mitNetzFehler, KEIN_NETZ, useSenden } from '@/lib/senden';
 import { initialen as nameInitialen } from '@/lib/namen';
 import { gruenden, codeVorschlagFuer, codeIstFrei, type GruendungsState } from './actions';
 
@@ -58,7 +58,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
   const [schnaps, setSchnaps] = useState(false);
   const [code, setCode] = useState('');
   const [codeFrei, setCodeFrei] = useState<boolean | null>(null);
-  const [laedtCode, startCode] = useTransition();
+  const [laedtCode, startCode] = useSenden();
   const [lokalerFehler, setLokalerFehler] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 

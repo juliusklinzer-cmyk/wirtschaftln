@@ -19,7 +19,7 @@ export function AufnahmeKarte({ antraege, entscheider, entscheiden }: { antraege
 
   const los = async (a: AufnahmeZeile, e: Entscheidung) => {
     setLaeuft(true);
-    const r = await entscheiden(a.id, e);
+    const r = await entscheiden(a.id, e).catch(() => ({ ok: false }));
     setLaeuft(false);
     setSicher(null);
     const text = !r.ok

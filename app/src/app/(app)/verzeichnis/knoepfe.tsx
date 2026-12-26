@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr/CheckCircle';
 import { Prohibit } from '@phosphor-icons/react/dist/ssr/Prohibit';
@@ -16,7 +17,7 @@ const rotKnopfStil: React.CSSProperties = { ...nebenKnopfStil, border: '1.5px so
 
 /** Freigeben / Ablehnen einer Token-Anfrage, danach die grüne Meldung (4e). */
 export function AnfrageKnoepfe({ id }: { id: string }) {
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string } | null>(null);
   const router = useRouter();
   const entscheiden = (e: 'freigegeben' | 'abgelehnt') =>
@@ -48,7 +49,7 @@ export function AnfrageKnoepfe({ id }: { id: string }) {
 export function SperrKnopf({ id, name, gesperrt, spezln }: { id: string; name: string; gesperrt: boolean; spezln: number }) {
   const [offen, setOffen] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const router = useRouter();
   const setzen = (status: 'aktiv' | 'gesperrt') =>
     starte(async () => {
@@ -90,7 +91,7 @@ export function SperrKnopf({ id, name, gesperrt, spezln }: { id: string; name: s
 
 /** „Token schenken“ auf der Detailseite. */
 export function SchenkKnopf({ id }: { id: string }) {
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const [fehler, setFehler] = useState<string | null>(null);
   return (
     <>
@@ -105,7 +106,7 @@ export function SchenkKnopf({ id }: { id: string }) {
 /** Weihnachts-Token fürs Jahr an alle Spezl des Stammtischs (am 24.12. im Takt verschenkt). */
 export function WeihnachtsSchalter({ id, jahr, an }: { id: string; jahr: number; an: boolean }) {
   const [wert, setWert] = useState(an);
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const [fehler, setFehler] = useState<string | null>(null);
   const router = useRouter();
   const schalten = (neu: boolean) => {
@@ -141,7 +142,7 @@ export function BearbeitenKlappe({ children }: { children: React.ReactNode }) {
 
 /** Feedback abhaken. */
 export function FeedbackErledigtKnopf({ id }: { id: string }) {
-  const [laeuft, starte] = useTransition();
+  const [laeuft, starte] = useSenden();
   const router = useRouter();
   return (
     <button type="button" className="wn-press" disabled={laeuft} onClick={() => starte(async () => { await feedbackErledigtAction(id); router.refresh(); })} style={{ ...nebenKnopfStil, opacity: laeuft ? 0.7 : 1 }}>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden, netzSicher } from '@/lib/senden';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Chip, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -44,7 +45,7 @@ export function OrganisationKarte({
   const router = useRouter();
   const [fehler, setFehler] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
 
   const zeilen = [anmeldungSchliessen, reservierung, verschieben, absagen, nachtrag].filter(Boolean).length;
   if (zeilen === 0) return null;
@@ -137,11 +138,11 @@ export function OrganisationKarte({
                   {reservierung.offene.map((w, i) => (
                     <form
                       key={w.id}
-                      action={async (fd) => {
+                      action={netzSicher(async (fd: FormData) => {
                         await reservierung.action(fd);
                         setOffen(null);
                         setMeldung('✓ Wirtshaus gändert, alle Spezln kriegen Bescheid!');
-                      }}
+                      })}
                     >
                       <input type="hidden" name="vorhandenesWirtshausId" value={w.id} />
                       <Zeile
@@ -159,11 +160,11 @@ export function OrganisationKarte({
               </div>
             )}
             <form
-              action={async (fd) => {
+              action={netzSicher(async (fd: FormData) => {
                 await reservierung.action(fd);
                 setOffen(null);
                 setMeldung('✓ Wirtshaus gändert, alle Spezln kriegen Bescheid!');
-              }}
+              })}
               style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
             >
               <WirtshausSuche bekannte={reservierung.bekannte} label={reservierung.offene && reservierung.offene.length > 0 ? 'Oder neu suchen' : 'Neues Wirtshaus'} />
@@ -248,11 +249,11 @@ export function OrganisationKarte({
               mitglieder={nachtrag.mitglieder}
               initial={nachtrag.initial}
               submitLabel="Änderungen speichern"
-              action={async (fd) => {
+              action={netzSicher(async (fd: FormData) => {
                 await nachtrag.action(fd);
                 setOffen(null);
                 setMeldung('✓ Gspeichert, vergelt’s Gott!');
-              }}
+              })}
             />
           </div>
         </>

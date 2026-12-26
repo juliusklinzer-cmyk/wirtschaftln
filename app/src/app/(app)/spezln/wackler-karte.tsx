@@ -17,7 +17,7 @@ export function WacklerKarte({ wackler, entscheiden }: { wackler: WacklerZeile[]
 
   const los = async (w: WacklerZeile, e: 'raus' | 'bleibt') => {
     setLaeuft(true);
-    const r = await entscheiden(w.id, e);
+    const r = await entscheiden(w.id, e).catch(() => ({ ok: false }));
     setLaeuft(false);
     setSicher(null);
     setMeldung(r.ok ? (e === 'raus' ? `${w.name} ist ausgeschieden, alle wissen Bescheid.` : `${w.name} bleibt dabei.`) : 'Hat nicht geklappt, probier’s nochmal.');

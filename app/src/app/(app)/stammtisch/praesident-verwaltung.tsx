@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Avatar } from '@/components/ds';
 import { KlappenKopf } from '@/components/ds';
 import { praesidentSetzen, praesidentWahlBeenden, praesidentWahlStarten, type WahlAntwort } from '../praesident/actions';
@@ -22,7 +23,7 @@ const WANN = {
 export function PraesidentVerwaltung({ spezln, praesidentId, wahlOffen, wahlZeit }: { spezln: Spezl[]; praesidentId: string | null; wahlOffen: boolean; wahlZeit: keyof typeof WANN }) {
   const [wer, setWer] = useState<string | null>(null);
   const [antwort, setAntwort] = useState<WahlAntwort | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const los = (fn: () => Promise<WahlAntwort>) => startTransition(async () => { setAntwort(await fn()); setWer(null); });
   const knopf: React.CSSProperties = { minHeight: 46, borderRadius: 14, fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, cursor: 'pointer', padding: '0 14px' };
   const gewaehlt = spezln.find((s) => s.id === wer);

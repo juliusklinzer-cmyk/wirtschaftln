@@ -1,10 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useState, useTransition } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/dist/ssr/CaretDown';
 import { Scroll } from '@phosphor-icons/react/dist/ssr/Scroll';
 import { AuthFeld, AuthFehlerBox, AuthKnopf, AuthLink, FeldHinweis, GRUEN_HAKEN, type FeldMeldung } from '@/components/domain/AuthFeld';
-import { absenden, mitNetzFehler, KEIN_NETZ } from '@/lib/senden';
+import { absenden, mitNetzFehler, KEIN_NETZ, useSenden } from '@/lib/senden';
 import { beitreten, codePruefen, type BeitrittState, type CodeTreffer } from './actions';
 
 type Gruppe = CodeTreffer;
@@ -14,7 +14,7 @@ export function BeitrittForm({ codeVorbelegt = '' }: { codeVorbelegt?: string })
   const [code, setCode] = useState(codeVorbelegt);
   // undefined = no ned geprüft, null = unbekannt, sonst der Stammtisch (Verzeichnis-Lookup)
   const [gruppe, setGruppe] = useState<Gruppe | null | undefined>(undefined);
-  const [, starte] = useTransition();
+  const [, starte] = useSenden();
   const pruefen = (c: string) => {
     if (c.trim().length < 3) {
       setGruppe(undefined);

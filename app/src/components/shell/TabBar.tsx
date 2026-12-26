@@ -67,6 +67,7 @@ export function TabBar({ tabs = TABS_WANDERND }: { tabs?: TabDef[] }) {
                 alignItems: 'center',
                 gap: 4,
                 padding: '2px 0',
+                minWidth: 0,
                 textDecoration: 'none',
                 color: active ? 'var(--gold-bright)' : 'rgba(246,240,226,0.55)',
                 transition: 'color var(--dur-base)',
@@ -81,7 +82,7 @@ export function TabBar({ tabs = TABS_WANDERND }: { tabs?: TabDef[] }) {
               >
                 <Ikon size={26} weight={active ? 'fill' : 'regular'} />
               </span>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.02em' }}>{t.label}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.02em', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.label}</span>
             </Link>
           );
         })}

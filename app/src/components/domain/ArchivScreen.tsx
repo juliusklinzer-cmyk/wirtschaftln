@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useEffect, useRef, useState } from 'react';
 import { Plus } from '@phosphor-icons/react/dist/ssr/Plus';
 import { Minus } from '@phosphor-icons/react/dist/ssr/Minus';
 import { Avatar, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
@@ -609,7 +610,7 @@ function VorschlagKarte({ e, idx, count, onPrev, onNext, ich, ort, reservieren, 
 function EntfernenKnopf({ e, ich }: { e: ArchivEintrag; ich: { id: string; darfModerieren: boolean } }) {
   const [nachfrage, setNachfrage] = useState(false);
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const darf = ich.darfModerieren || (e.gfundenVonId != null && e.gfundenVonId === ich.id);
   if (!darf || e.besuchtAm || e.altbestand || e.naechstes) return null;
   if (meldung?.ok) {
@@ -838,7 +839,7 @@ function Nachbewertung({ wirtshausId, name, meine, onFertig }: { wirtshausId: st
   const [brodnSterne, setBrodnSterne] = useState(meine?.brodnSterne ?? 4);
   const [brodnNotiz, setBrodnNotiz] = useState(meine?.brodnNotiz ?? '');
   const [gespeichert, setGespeichert] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const clamp1 = (v: number) => Math.max(1, v);
 
   const speichern = () =>

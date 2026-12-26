@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useSenden } from '@/lib/senden';
+import { useState } from 'react';
 import { Avatar, ZeilenKarte } from '@/components/ds';
 import { PTS } from '@/lib/punkte';
 import { StrafeBuchen, type StrafWahl, type StrafAntwort } from '@/components/domain/StrafeBuchen';
@@ -79,7 +80,7 @@ export function AbschlussZettel({
   });
   const [strafeOffen, setStrafeOffen] = useState(false);
   const [strafMeldung, setStrafMeldung] = useState<string | null>(null);
-  const [nimmtZurueck, startZuruecknehmen] = useTransition();
+  const [nimmtZurueck, startZuruecknehmen] = useSenden();
 
   const dabei = mitglieder.filter((m) => status[m.id] !== 'weg');
   // Reihenfolge einmal festlegen (beim Ändern springt nix, sonst verliert man den Überblick)

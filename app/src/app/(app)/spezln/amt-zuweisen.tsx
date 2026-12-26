@@ -1,5 +1,6 @@
 'use client';
 
+import { netzSicher } from '@/lib/senden';
 import { useState } from 'react';
 import { Button, KlappenKopf } from '@/components/ds';
 
@@ -18,11 +19,11 @@ export function AmtZuweisen({
   const [offen, setOffen] = useState(false);
   const [erfolg, setErfolg] = useState(false);
 
-  const speichern = async (formData: FormData) => {
+  const speichern = netzSicher(async (formData: FormData) => {
     await action(formData);
     setOffen(false);
     setErfolg(true);
-  };
+  });
 
   return (
     <div>

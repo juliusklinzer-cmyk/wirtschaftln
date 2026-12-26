@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { Avatar } from '@/components/ds';
 import { abstimmen } from '@/app/(app)/termin/actions';
 import { PTS, rechtzeitigAbgestimmt } from '@/lib/punkte';
-import { versuchen } from '@/lib/senden';
+import { versuchen, useSenden } from '@/lib/senden';
 
 export type AbstimmSpezl = { name: string; photoUrl: string | null; verein: string | null };
 
@@ -34,7 +34,7 @@ export function AbstimmungKarte({
   fristHinweis?: string | null;
 }) {
   const stimme = meinVote === 'zu' || meinVote === 'ab' ? meinVote : null;
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useSenden();
   const [geklickt, setGeklickt] = useState<'zu' | 'ab' | null>(null);
   const [frischVerdient, setFrischVerdient] = useState(false);
   const [keinNetz, setKeinNetz] = useState(false);

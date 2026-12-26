@@ -44,6 +44,7 @@ import { OrgaKnopf } from '@/components/domain/OrgaKnopf';
 import { RichtungsKnopf } from '@/components/domain/RichtungsKnopf';
 import { eyebrowStil, titelStil, zeileStil, goldKnopfStil, rundKnopfStil, bereichHinweisStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
 import { HeroBand } from '@/components/domain/HeroBand';
+import { SendeKnopf } from '@/components/domain/SendeKnopf';
 import { navigationsUrl } from '@/lib/google-maps';
 
 const dez = (n: number) => n.toFixed(1).replace('.', ',');
@@ -301,7 +302,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
                   <input type="time" name="zeit" defaultValue="19:00" style={feldStil} />
                 </label>
               </div>
-              <button type="submit" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>Termin anlegen</button>
+              <SendeKnopf style={{ ...goldKnopfStil, minHeight: 52 }}>Termin anlegen</SendeKnopf>
               <Hinweis>Alle bekommen Bescheid, den Organisator-Posten schnappt sich danach wer mag.</Hinweis>
             </form>
           </section>

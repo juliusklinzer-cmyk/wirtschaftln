@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { Ticket } from '@phosphor-icons/react/dist/ssr/Ticket';
 import { SignOut } from '@phosphor-icons/react/dist/ssr/SignOut';
+import { UserMinus } from '@phosphor-icons/react/dist/ssr/UserMinus';
 import { ChatCircleText } from '@phosphor-icons/react/dist/ssr/ChatCircleText';
 import { CaretRight } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { CaretDown } from '@phosphor-icons/react/dist/ssr/CaretDown';
@@ -13,6 +14,7 @@ import { PushEinstellung } from '@/components/domain/PushEinstellung';
 import { AppInstallieren } from '@/components/domain/AppInstallieren';
 import { DaniModusSchalter } from '@/components/domain/DaniModus';
 import { FeedbackKarte } from '@/components/domain/FeedbackKarte';
+import { versuchen } from '@/lib/senden';
 import { TokenKarte, type TokenAnzeige, type FristAnzeige, type AnfrageAnzeige } from '@/components/domain/TokenKarte';
 
 /**
@@ -32,7 +34,7 @@ export type TokenBereich = {
   neuerToken?: () => Promise<void>;
 };
 
-export function Einstellungen({ token, gaudi, logout, feedback, mails }: { token: TokenBereich | null; gaudi: boolean; logout: () => Promise<void>; feedback?: (text: string) => Promise<{ fehler?: string }>; mails: { werte: MailWerte; speichern: (w: MailWerte) => Promise<{ ok: boolean }> } }) {
+export function Einstellungen({ token, gaudi, logout, kontoLoeschen, feedback, mails }: { token: TokenBereich | null; gaudi: boolean; logout: () => Promise<void>; kontoLoeschen: () => Promise<{ fehler?: string }>; feedback?: (text: string) => Promise<{ fehler?: string }>; mails: { werte: MailWerte; speichern: (w: MailWerte) => Promise<{ ok: boolean }> } }) {
   const [tokenOffen, setTokenOffen] = useState(false);
   const [mailOffen, setMailOffen] = useState(false);
   const [mailWerte, setMailWerte] = useState(mails.werte);
@@ -43,6 +45,7 @@ export function Einstellungen({ token, gaudi, logout, feedback, mails }: { token
     requestAnimationFrame(() => document.getElementById('mails')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
   const [feedbackOffen, setFeedbackOffen] = useState(false);
+  const [kontoOffen, setKontoOffen] = useState(false);
   const frei = token ? token.tokens.filter((t) => !t.eingeloest).length : 0;
   const naechste = token?.fristen.find((f) => f.offen) ?? null;
   const anfrageLaeuft = token?.anfragen.some((a) => a.status === 'offen') ?? false;
@@ -119,6 +122,21 @@ export function Einstellungen({ token, gaudi, logout, feedback, mails }: { token
   }
   if (gaudi) zeilen.push({ key: 'gaudi', zeile: () => <DaniModusSchalter /> });
   zeilen.push({
+    key: 'konto',
+    zeile: (letzte) => (
+      <EinstellungZeile
+        icon={<UserMinus size={19} weight="fill" />}
+        iconFarbe="var(--strafe)"
+        titel="Konto löschen"
+        unter="Aus dem Stammtisch ausscheiden"
+        letzte={letzte}
+        rechts={kontoOffen ? <CaretDown size={18} color="var(--ink-300)" /> : <CaretRight size={18} color="var(--ink-300)" />}
+        onClick={() => setKontoOffen((o) => !o)}
+      />
+    ),
+    auf: kontoOffen ? <KontoLoeschenKarte loeschen={kontoLoeschen} abbrechen={() => setKontoOffen(false)} /> : undefined,
+  });
+  zeilen.push({
     key: 'abmelden',
     zeile: () => (
       <form action={logout}>
@@ -149,6 +167,42 @@ export function Einstellungen({ token, gaudi, logout, feedback, mails }: { token
           {g.auf}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Sicherheitsfrage vor dem Löschen: sagt, was passiert, und braucht einen zweiten Tipp. */
+function KontoLoeschenKarte({ loeschen, abbrechen }: { loeschen: () => Promise<{ fehler?: string }>; abbrechen: () => void }) {
+  const [laeuft, starte] = useTransition();
+  const [fehler, setFehler] = useState<string | null>(null);
+  const knopf: React.CSSProperties = { flex: 1, minHeight: 48, borderRadius: 14, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800 };
+  return (
+    <div style={{ background: 'var(--weiss)', borderRadius: 20, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>Wirklich aus dem Stammtisch ausscheiden?</span>
+      <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)' }}>
+        Du wirst auf allen Geräten abgemeldet und kannst dich nicht mehr anmelden. Die Runde bekommt Bescheid, dass du dich verabschiedet hast. Deine Abende und Punkte bleiben in der Chronik. Zurück geht es nur, wenn dich der Admin wieder aufnimmt.
+      </span>
+      {fehler && <span role="alert" style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.4, color: 'var(--strafe)' }}>{fehler}</span>}
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button type="button" onClick={abbrechen} disabled={laeuft} className="wn-press" style={{ ...knopf, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--ink-700)' }}>Abbrechen</button>
+        <button
+          type="button"
+          disabled={laeuft}
+          className="wn-press"
+          onClick={() =>
+            starte(async () => {
+              setFehler(null);
+              let antwort: { fehler?: string } = {};
+              const erreicht = await versuchen(async () => { antwort = await loeschen(); });
+              if (!erreicht) setFehler('Keine Verbindung. Probier es gleich nochmal.');
+              else if (antwort.fehler) setFehler(antwort.fehler);
+            })
+          }
+          style={{ ...knopf, border: 'none', background: 'var(--strafe)', color: '#fff', opacity: laeuft ? 0.7 : 1 }}
+        >
+          {laeuft ? 'Moment …' : 'Konto löschen'}
+        </button>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FotoZuschnitt } from '@/components/domain/FotoZuschnitt';
+import { initialen as nameInitialen } from '@/lib/namen';
 
 /**
  * Logo-Wähler für an Stammtisch: entweder a Vorlage (Initialen oder Symbol
@@ -20,9 +21,7 @@ const FARBEN = [
 const SYMBOLE = ['🍺', '🍻', '🥨', '🦌', '🦁', '🐻', '⛪', '🏔️', '🎯', '🃏'];
 
 function initialen(name: string): string {
-  const w = name.trim().split(/[\s-]+/).filter(Boolean);
-  const s = (w.length >= 2 ? w[0][0] + w[1][0] : (w[0] ?? 'S').slice(0, 2)).toUpperCase();
-  return s || 'S';
+  return nameInitialen(name, 'S') || 'S';
 }
 
 function malen(text: string, bg: string, fg: string, emoji: boolean): string {

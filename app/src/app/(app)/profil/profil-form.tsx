@@ -10,6 +10,7 @@ import { BierKacheln } from '@/components/domain/BierKacheln';
 import { FotoZuschnitt } from '@/components/domain/FotoZuschnitt';
 import { feldStil, feldLabelStil, goldKnopfStil } from '@/components/domain/hero-stil';
 import { HELLE_WAHL, WEISSBIERE } from '@/lib/biersorten';
+import { absenden, mitNetzFehler, KEIN_NETZ } from '@/lib/senden';
 import { profilSpeichern, type ProfilState } from './actions';
 
 export type ProfilWerte = {
@@ -64,7 +65,7 @@ function Gruppe({ titel, children }: { titel: string; children: React.ReactNode 
  * Vollbild-Editor. Nach dem Speichern: grüne Meldung, dann zu bzw. eini.
  */
 export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGespeichert?: () => void }) {
-  const [state, action, pending] = useActionState<ProfilState, FormData>(profilSpeichern, {});
+  const [state, action, pending] = useActionState<ProfilState, FormData>(mitNetzFehler(profilSpeichern, () => ({ error: KEIN_NETZ })), {});
   const router = useRouter();
   const [bier, setBier] = useState(werte.lieblingsbier ?? '');
   const [weissbier, setWeissbier] = useState(werte.lieblingsweissbier ?? '');
@@ -88,13 +89,13 @@ export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGes
   );
 
   return (
-    <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <form onSubmit={absenden(action)} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <Gruppe titel="Wer bist du">
         <FotoZuschnitt name="fotoData" aktuellesFoto={werte.photoUrl} anzeigeName={werte.spitzname || werte.name} />
-        <Feld label="Nachname"><input name="nachname" defaultValue={werte.nachname ?? ''} placeholder="Klinzer" required style={feldStil} /></Feld>
-        <Feld label="Vorname"><input name="vorname" defaultValue={werte.vorname ?? ''} placeholder="z. B. Sepp" required style={feldStil} /></Feld>
-        <Feld label="Spitzname (optional)" hinweis="So steht’s auf der Rangliste."><input name="spitzname" defaultValue={werte.spitzname ?? ''} placeholder="z. B. da Sepp" style={feldStil} /></Feld>
-        <Feld label="Herkunft"><input name="herkunft" defaultValue={werte.herkunft ?? ''} placeholder="z. B. Altstadt" style={feldStil} /></Feld>
+        <Feld label="Nachname"><input name="nachname" defaultValue={werte.nachname ?? ''} placeholder="Klinzer" maxLength={60} required style={feldStil} /></Feld>
+        <Feld label="Vorname"><input name="vorname" defaultValue={werte.vorname ?? ''} placeholder="z. B. Sepp" maxLength={60} required style={feldStil} /></Feld>
+        <Feld label="Spitzname (optional)" hinweis="So steht’s auf der Rangliste."><input name="spitzname" maxLength={100} defaultValue={werte.spitzname ?? ''} placeholder="z. B. da Sepp" style={feldStil} /></Feld>
+        <Feld label="Herkunft"><input name="herkunft" maxLength={100} defaultValue={werte.herkunft ?? ''} placeholder="z. B. Altstadt" style={feldStil} /></Feld>
       </Gruppe>
 
       <Gruppe titel="Geschmack">
@@ -102,7 +103,7 @@ export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGes
         <input type="hidden" name="lieblingsbier" value={bier} />
         <BierKacheln label="Lieblingsweißbier" biere={WEISSBIERE} value={weissbier} onChange={setWeissbier} />
         <input type="hidden" name="lieblingsweissbier" value={weissbier} />
-        <Feld label="Leibspeise"><input name="leibspeise" defaultValue={werte.leibspeise ?? ''} placeholder="z. B. Schweinsbraten" style={feldStil} /></Feld>
+        <Feld label="Leibspeise"><input name="leibspeise" maxLength={100} defaultValue={werte.leibspeise ?? ''} placeholder="z. B. Schweinsbraten" style={feldStil} /></Feld>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={labelStil}>Wie viele Weißwürste gibt’s bei dir normal?</span>
           <input type="hidden" name="weisswuerste" value={weisswuerste ?? ''} />
@@ -115,8 +116,8 @@ export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGes
             </span>
           </div>
         </div>
-        <Feld label="Lieblings-Biergarten"><input name="lieblingsbiergarten" defaultValue={werte.lieblingsbiergarten ?? ''} placeholder="z. B. Augustiner-Keller" style={feldStil} /></Feld>
-        <Feld label="Lieblings-Wirtshaus"><input name="lieblingswirtshaus" defaultValue={werte.lieblingswirtshaus ?? ''} placeholder="z. B. Wirtshaus in der Au" style={feldStil} /></Feld>
+        <Feld label="Lieblings-Biergarten"><input name="lieblingsbiergarten" maxLength={100} defaultValue={werte.lieblingsbiergarten ?? ''} placeholder="z. B. Augustiner-Keller" style={feldStil} /></Feld>
+        <Feld label="Lieblings-Wirtshaus"><input name="lieblingswirtshaus" maxLength={100} defaultValue={werte.lieblingswirtshaus ?? ''} placeholder="z. B. Wirtshaus in der Au" style={feldStil} /></Feld>
       </Gruppe>
 
       <Gruppe titel="Über dich">
@@ -146,7 +147,7 @@ export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGes
             </div>
           </div>
         ) : (
-          <Feld label="Lieblingsverein (optional)"><input name="verein" defaultValue={werte.verein ?? ''} placeholder="z. B. 1. FC Nürnberg" style={feldStil} /></Feld>
+          <Feld label="Lieblingsverein (optional)"><input name="verein" maxLength={60} defaultValue={werte.verein ?? ''} placeholder="z. B. 1. FC Nürnberg" style={feldStil} /></Feld>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'var(--pergament)', border: '1px solid var(--pergament-edge)' }}>
@@ -161,7 +162,7 @@ export function ProfilForm({ werte, onGespeichert }: { werte: ProfilWerte; onGes
         </div>
 
         <Feld label="Beschreibung">
-          <textarea name="beschreibung" defaultValue={werte.beschreibung ?? ''} rows={3} placeholder="Ein paar Worte über dich …" style={{ ...feldStil, height: 'auto', minHeight: 88, padding: '12px 14px', lineHeight: 1.5, resize: 'none' }} />
+          <textarea name="beschreibung" maxLength={500} defaultValue={werte.beschreibung ?? ''} rows={3} placeholder="Ein paar Worte über dich …" style={{ ...feldStil, height: 'auto', minHeight: 88, padding: '12px 14px', lineHeight: 1.5, resize: 'none' }} />
         </Feld>
       </Gruppe>
 

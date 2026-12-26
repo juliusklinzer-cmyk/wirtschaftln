@@ -1,5 +1,6 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { db, termine, wirtshaeuser, wirtshausBewertungen } from '@/lib/db';
@@ -41,7 +42,7 @@ export async function wirtshausEntfernen(wirtshausId: string): Promise<{ ok: boo
  */
 export async function nachbewerten(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const wirtshausId = String(formData.get('wirtshausId') ?? '');
   // Bewertungen mit einer Kommastelle (±-Stepper), gültig 1,0–5,0
   const wert = (feld: string) => {

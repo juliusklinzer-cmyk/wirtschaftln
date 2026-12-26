@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { Icon } from '@/components/ds';
 import { abstimmen } from '@/app/(app)/termin/actions';
+import { versuchen } from '@/lib/senden';
 import { PTS, rechtzeitigAbgestimmt } from '@/lib/punkte';
 
 /**
@@ -29,6 +30,7 @@ export function AbstimmungsStand({
   const [pending, startTransition] = useTransition();
   const [geklickt, setGeklickt] = useState<'zu' | 'ab' | null>(null);
   const [frischVerdient, setFrischVerdient] = useState(false);
+  const [keinNetz, setKeinNetz] = useState(false);
   // Neue Stimme vom Server angekommen → Ändern-Modus wieder zuklappen
   useEffect(() => { setAendern(false); setGeklickt(null); }, [meinVote]);
 
@@ -37,13 +39,21 @@ export function AbstimmungsStand({
     setGeklickt(wert);
     // Bonus zählt nur für die ERSTE Stimme, und nur, wenn sie rechtzeitig is
     if (stimme === null && fristOffen) setFrischVerdient(true);
-    startTransition(() => abstimmen(terminId, wert));
+    setKeinNetz(false);
+    startTransition(async () => {
+      // Ohne Netz: Meldung statt Fehlerbildschirm (WIR-048)
+      if (!(await versuchen(() => abstimmen(terminId, wert)))) {
+        setKeinNetz(true);
+        setFrischVerdient(false);
+        setGeklickt(null);
+      }
+    });
   };
 
   if (stimme === null || aendern) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--gold-bright)' }}>Hast du Zeit?</span>
+        <span role={keinNetz ? 'alert' : undefined} style={{ fontSize: 13, fontWeight: 800, color: 'var(--gold-bright)' }}>{keinNetz ? 'Keine Verbindung. Probier es gleich nochmal.' : 'Hast du Zeit?'}</span>
         <div className="wn-hero-knoepfe" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 8, position: 'relative' }}>
           {frischVerdient && (
             <>

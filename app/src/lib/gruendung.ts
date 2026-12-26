@@ -353,6 +353,7 @@ export async function stammtischGruenden(tokenRoh: string, e: GruendungsEingabe)
   if (!vorname || !nachname) return { ok: false, fehler: 'Bitte Vor- und Nachname eintragen.', schritt: 1 };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, fehler: 'Des schaut ned nach einer E-Mail aus.', schritt: 1 };
   if (e.passwort.length < 6) return { ok: false, fehler: 'Passwort braucht mindestens 6 Zeichen.', schritt: 1 };
+  if (!e.passwort.trim()) return { ok: false, fehler: 'Ein Passwort nur aus Leerzeichen geht nicht.', schritt: 1 };
 
   // Schritt 2: Stammtisch-Basis
   const name = e.name.trim().slice(0, 60);

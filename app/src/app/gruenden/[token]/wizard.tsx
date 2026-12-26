@@ -23,6 +23,8 @@ import { EigenesBild } from '@/components/domain/LogoWahl';
 import { WirtshausSuche } from '@/components/domain/WirtshausSuche';
 import { PraesidentModusWahl } from '@/components/domain/PraesidentModusWahl';
 import { HELLE_WAHL, STANDARD_BIERSORTE, type Bier } from '@/lib/biersorten';
+import { absenden, mitNetzFehler, KEIN_NETZ } from '@/lib/senden';
+import { initialen as nameInitialen } from '@/lib/namen';
 import { gruenden, codeVorschlagFuer, codeIstFrei, type GruendungsState } from './actions';
 
 const SCHRITTE = ['Konto', 'Stammtisch', 'Logo', 'Bräuche', 'Code'] as const;
@@ -45,7 +47,7 @@ const LOGO_GRUND = 'radial-gradient(120% 90% at 50% 20%, #1B4C8A, #07193A)';
  * Schritt beim „Weiter“, Server-Fehler springen zum Schritt.
  */
 export function GruendungsWizard({ token, von, fuer = null }: { token: string; /** „Von Hansi · Wirtschaftln, München“ */ von: string; /** Widmung „Sepp aus Regensburg“ (Chip „Für Sepp aus Regensburg“) */ fuer?: string | null }) {
-  const [state, action, pending] = useActionState<GruendungsState, FormData>(gruenden.bind(null, token), {});
+  const [state, action, pending] = useActionState<GruendungsState, FormData>(mitNetzFehler<GruendungsState>(gruenden.bind(null, token), () => ({ ok: false, fehler: KEIN_NETZ })), {});
   const [schritt, setSchritt] = useState<Schritt>(0);
   const [typ, setTyp] = useState<'wandernd' | 'stammhaus'>('wandernd');
   const [name, setName] = useState('');
@@ -159,7 +161,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
         </div>
       )}
 
-      <form ref={formRef} action={action} style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--weiss)', borderRadius: '28px 28px 0 0', padding: '22px 22px calc(34px + var(--wn-unten))', boxShadow: '0 -10px 40px rgba(7,25,58,0.35)' }}>
+      <form ref={formRef} onSubmit={absenden(action)} style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--weiss)', borderRadius: '28px 28px 0 0', padding: '22px 22px calc(34px + var(--wn-unten))', boxShadow: '0 -10px 40px rgba(7,25,58,0.35)' }}>
         <div style={{ flex: 1, width: '100%', maxWidth: 400, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           {/* 0 · Ehren-Einladung (1a) */}
@@ -212,8 +214,8 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
           <div data-schritt="1" style={sichtbar(1)}>
             <Titel text="Zuerst du" unter="Du wirst Gründer und Admin." />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <AuthFeld label="Nachname" name="nachname" placeholder="Huber" required autoComplete="family-name" />
-              <AuthFeld label="Vorname" name="vorname" placeholder="Sepp" required autoComplete="given-name" />
+              <AuthFeld label="Nachname" name="nachname" placeholder="Huber" required maxLength={60} autoComplete="family-name" />
+              <AuthFeld label="Vorname" name="vorname" placeholder="Sepp" required maxLength={60} autoComplete="given-name" />
             </div>
             <AuthFeld label="E-Mail" name="email" type="email" placeholder="sepp@beispiel.de" required autoComplete="email" inputMode="email" />
             <PasswortFeld label="Passwort" name="passwort" placeholder="mindestens 6 Zeichen" required minLength={6} autoComplete="new-password" />
@@ -399,9 +401,7 @@ function BierChips({ value, onChange }: { value: string; onChange: (v: string) =
 }
 
 function initialen(name: string): string {
-  const w = name.trim().split(/[\s-]+/).filter(Boolean);
-  const s = (w.length >= 2 ? w[0][0] + w[1][0] : (w[0] ?? 'S').slice(0, 2)).toUpperCase();
-  return s || 'S';
+  return nameInitialen(name, 'S') || 'S';
 }
 
 /** Initialen in Fraktur-Gold auf Navy (Design 1d), im Browser gemalt. */

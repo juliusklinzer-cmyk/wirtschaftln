@@ -1,10 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { db, members } from '@/lib/db';
-import { getCurrentMember, destroyOtherSessions } from '@/lib/session';
+import { getCurrentMember, destroyOtherSessions, destroySession } from '@/lib/session';
+import { getAktiveMitglieder } from '@/lib/queries';
+import { ausscheiden } from '@/lib/wackler';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { tenantConfig } from '@/lib/tenant-config';
 import { fotoAblegen } from '@/lib/foto';
@@ -76,6 +79,7 @@ export async function profilSpeichern(_prev: ProfilState, formData: FormData): P
       }
     }
     if (passwort.length < 6) return { error: 'Passwort braucht mindestens 6 Zeichen.' };
+    if (!passwort.trim()) return { error: 'Ein Passwort nur aus Leerzeichen geht nicht.' };
     if (passwort !== passwortWdh) return { error: 'De zwoa Passwörter passen ned zamm.' };
     passwordHash = hashPassword(passwort);
   }
@@ -131,6 +135,24 @@ export async function profilSpeichern(_prev: ProfilState, formData: FormData): P
   revalidatePath('/');
   revalidatePath('/spezln');
   return { ok: true };
+}
+
+/**
+ * Konto löschen (WIR-057, Julius 26.12.2026): wirkt wie der Abschied beim Wackler.
+ * Der Spezl ist ausgeschieden, Anmelden geht nicht mehr, alle Geräte fliegen raus,
+ * die Runde bekommt Bescheid. Chronik und Punkte bleiben stehen, zurück geht es
+ * nur über den Admin.
+ */
+export async function kontoLoeschen(): Promise<{ fehler?: string }> {
+  const me = await getCurrentMember();
+  if (!me) redirect('/login');
+  // Ohne Admin kann keiner mehr aufnehmen oder verwalten
+  if (me.role === 'admin' && !getAktiveMitglieder().some((m) => m.id !== me.id && m.role === 'admin')) {
+    return { fehler: 'Du bist der einzige Admin eures Stammtischs. Schreib an servus@wirtschaftln.de, dann regeln wir die Übergabe.' };
+  }
+  await ausscheiden(me.id, 'selbst');
+  await destroySession();
+  redirect('/login');
 }
 
 /** Feedback zur App schicken (nur aus den neuen Stammtischen), geht an die Wirtschaftln-Admins. */

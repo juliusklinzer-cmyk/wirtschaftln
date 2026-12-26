@@ -7,6 +7,8 @@
  * verein: null = neutraler Münchner (🥨 Koa Fuaßboi → grüner Ring);
  * Prop weglassen = ohne Vereins-Kontext (koa Ring).
  */
+import { initialen } from '@/lib/namen';
+
 export const VEREIN_NEUTRAL_GRUEN = '#4C7C43';
 
 export function Avatar({
@@ -28,7 +30,7 @@ export function Avatar({
   present?: boolean;
   style?: React.CSSProperties;
 }) {
-  const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const initials = initialen(name);
   const ringWidth = Math.max(2, Math.round(size * 0.05));
   const vereinsFarbe =
     verein === 'bayern' ? '#DC052D' : verein === 'sechzig' ? '#1E9CD7' : verein === null ? VEREIN_NEUTRAL_GRUEN : null;

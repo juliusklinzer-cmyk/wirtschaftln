@@ -37,7 +37,7 @@ function revalidateAll() {
  */
 export async function neuerTermin(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const datum = String(formData.get('datum') ?? '');
   const zeit = String(formData.get('zeit') ?? '19:00');
   if (!datum) return;
@@ -52,6 +52,9 @@ export async function neuerTermin(formData: FormData) {
 async function terminAnlegen(datum: string, zeitRoh: string, vonMemberId: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return;
   const zeit = /^\d{2}:\d{2}$/.test(zeitRoh) ? zeitRoh : '19:00';
+  // Doppelt abgeschickt (Doppelklick, zwei Geräte): denselben offenen Termin nicht zweimal anlegen (WIR-050)
+  const doppelt = db.select().from(termine).where(and(eq(termine.datum, datum), eq(termine.zeit, zeit), eq(termine.phase, 'planung'))).get();
+  if (doppelt) return;
   // Stammhaus-Typ: das Stammhaus steht scho drin, der Organisator bestätigt
   // nur no („reserviert“) oder tauscht's für an Ausflug aus
   const config = tenantConfig();
@@ -221,7 +224,7 @@ function eigeneWertungSpeichern(wirtshausId: string, memberId: string, formData:
 
 export async function wirtshausFestlegen(terminId: string, formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const termin = db.select().from(termine).where(eq(termine.id, terminId)).get();
   if (!termin) return;
   // Festlegen/Ändern darf der Organisator, der aktuelle Präsident oder der
@@ -310,7 +313,7 @@ export async function abstimmen(terminId: string, wert: 'zu' | 'ab') {
   // „Vielleicht" is abgschafft, alte Stimmen bleiben in der DB, neue gibt's nur no zu/ab
   if (wert !== 'zu' && wert !== 'ab') return;
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const vorhanden = db
     .select()
     .from(votes)
@@ -427,7 +430,7 @@ export async function terminAbsagen(terminId: string, formData: FormData): Promi
 
 export async function phaseSetzen(terminId: string, phase: 'planung' | 'reserviert' | 'heute') {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   if (!['planung', 'reserviert', 'heute'].includes(phase)) return;
   const termin = db.select().from(termine).where(eq(termine.id, terminId)).get();
   if (!termin) return;
@@ -601,7 +604,7 @@ export async function rundeZuruecknehmen(terminId: string, art: 'bier' | 'schnap
  */
 export async function besuchAbschliessen(terminId: string, formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const termin = db.select().from(termine).where(eq(termine.id, terminId)).get();
   if (!termin) return;
   // Abschließen geht aus jeder offenen Phase, sobald der Abend rum is — a
@@ -755,7 +758,7 @@ async function stabileFotoUrl(photoUrl: string): Promise<string | null> {
 
 export async function wirtshausFotoSetzen(wirtshausId: string, photoUrl: string) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   if (!tenantConfig().features.wirtshausFotos) return;
   if (!erlaubteFotoUrl(photoUrl)) return;
   const w = db.select().from(wirtshaeuser).where(eq(wirtshaeuser.id, wirtshausId)).get();
@@ -775,7 +778,7 @@ export async function wirtshausFotoSetzen(wirtshausId: string, photoUrl: string)
  */
 export async function wirtshausOrtSetzen(wirtshausId: string, daten: { lat: number; lng: number; adresse?: string | null }) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const lat = Number(daten?.lat);
   const lng = Number(daten?.lng);
   // Stadt & Umland (config.geo), alles andere ist ein Fehlgriff der Suche; ohne Geo-Config koa Grenze

@@ -73,7 +73,7 @@ export function Steckbrief({ daten, logos = true, mitHerkunft = true }: { daten:
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {daten.beschreibung && (
-        <span style={{ fontSize: 14, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: 'var(--ink-700)', padding: '12px 0', borderBottom: zeilen.length ? '1px solid var(--ink-50)' : 'none' }}>„{daten.beschreibung}“</span>
+        <span style={{ fontSize: 14, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: 'var(--ink-700)', overflowWrap: 'anywhere', padding: '12px 0', borderBottom: zeilen.length ? '1px solid var(--ink-50)' : 'none' }}>„{daten.beschreibung}“</span>
       )}
       {zeilen.map((z, i) => (
         <div key={z.label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: i === zeilen.length - 1 ? '12px 0 2px' : '12px 0', borderBottom: i < zeilen.length - 1 ? '1px solid var(--ink-50)' : 'none' }}>
@@ -81,7 +81,7 @@ export function Steckbrief({ daten, logos = true, mitHerkunft = true }: { daten:
           <span style={{ width: 96, flex: 'none', fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>{z.label}</span>
           <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: 'var(--ink-900)', display: 'flex', alignItems: 'center', gap: 8 }}>
             {z.logo && <Logo src={z.logo} />}
-            <span style={{ minWidth: 0 }}>{z.wert}</span>
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{z.wert}</span>
           </span>
         </div>
       ))}

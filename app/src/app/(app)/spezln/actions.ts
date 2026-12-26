@@ -31,13 +31,15 @@ export type AufnahmeErgebnis = { ok: true; meldung: string } | { ok: false; meld
 export async function mitgliedAnlegen(formData: FormData): Promise<AufnahmeErgebnis> {
   const me = await getCurrentMember();
   if (!me || me.role !== 'admin') return { ok: false, meldung: 'Aufnehmen derf nur der Admin.' };
-  const vorname = String(formData.get('vorname') ?? '').trim();
-  const nachname = String(formData.get('nachname') ?? '').trim();
-  const spitzname = String(formData.get('spitzname') ?? '').trim() || null;
+  const vorname = String(formData.get('vorname') ?? '').trim().slice(0, 60);
+  const nachname = String(formData.get('nachname') ?? '').trim().slice(0, 60);
+  const spitzname = String(formData.get('spitzname') ?? '').trim().slice(0, 100) || null;
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const password = String(formData.get('password') ?? '');
   if (!vorname || !nachname || !email) return { ok: false, meldung: 'Vorname, Nachname und E-Mail brauchts.' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, meldung: 'Des schaut ned nach einer E-Mail aus.' };
   if (password.length < 6) return { ok: false, meldung: 'Des Start-Passwort braucht mindestens 6 Zeichen.' };
+  if (!password.trim()) return { ok: false, meldung: 'Ein Passwort nur aus Leerzeichen geht nicht.' };
   // E-Mail is unique, Dublette würd sonst als Unique-Fehler krachen.
   // Ausnahme: wer sich verabschiedet hat, wird mit derselben E-Mail wieder aufgnommen
   // (Chronik und Punkte san no da, er kriegt a neues Start-Passwort).

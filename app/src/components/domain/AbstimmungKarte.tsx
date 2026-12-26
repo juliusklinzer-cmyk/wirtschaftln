@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { Avatar } from '@/components/ds';
 import { abstimmen } from '@/app/(app)/termin/actions';
 import { PTS, rechtzeitigAbgestimmt } from '@/lib/punkte';
+import { versuchen } from '@/lib/senden';
 
 export type AbstimmSpezl = { name: string; photoUrl: string | null; verein: string | null };
 
@@ -36,13 +37,21 @@ export function AbstimmungKarte({
   const [pending, startTransition] = useTransition();
   const [geklickt, setGeklickt] = useState<'zu' | 'ab' | null>(null);
   const [frischVerdient, setFrischVerdient] = useState(false);
+  const [keinNetz, setKeinNetz] = useState(false);
   const fristOffen = rechtzeitigAbgestimmt(new Date().toISOString(), terminDatum);
 
   const klick = (wert: 'zu' | 'ab') => {
     if (wert === stimme) return;
     setGeklickt(wert);
     if (stimme === null && fristOffen) setFrischVerdient(true);
-    startTransition(() => abstimmen(terminId, wert));
+    setKeinNetz(false);
+    startTransition(async () => {
+      // Ohne Netz: Meldung statt Fehlerbildschirm (WIR-048)
+      if (!(await versuchen(() => abstimmen(terminId, wert)))) {
+        setKeinNetz(true);
+        setFrischVerdient(false);
+      }
+    });
   };
 
   const segment = (wert: 'zu' | 'ab', label: string, farbe: string) => {
@@ -108,6 +117,9 @@ export function AbstimmungKarte({
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', padding: '4px 4px 0' }}>
           Bis 3 Tage vorher abstimmen bringt +{PTS.abstimmen} WP.
         </div>
+      )}
+      {keinNetz && (
+        <div role="alert" style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'var(--strafe)', padding: '4px 4px 0' }}>Keine Verbindung. Deine Antwort ist noch nicht gespeichert, probier es gleich nochmal.</div>
       )}
       {fristHinweis && (
         <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'var(--strafe)', padding: '4px 4px 0' }}>{fristHinweis}</div>

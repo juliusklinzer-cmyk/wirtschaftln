@@ -1,5 +1,6 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { db, umfragen, umfrageStimmen } from '@/lib/db';
@@ -11,7 +12,7 @@ const MAX_ANTWORTEN = 6;
 /** Jeder Spezl darf auf Hoam eine Umfrage starten (Frage + mind. 2 Antworten). */
 export async function umfrageStarten(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const frage = String(formData.get('frage') ?? '').trim().slice(0, 200);
   const antworten = formData
     .getAll('antwort')
@@ -28,7 +29,7 @@ export async function umfrageStarten(formData: FormData) {
 /** Abstimmen bzw. Stimme ändern, eine Stimme pro Spezl und Umfrage. */
 export async function umfrageAbstimmen(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const umfrageId = String(formData.get('umfrageId') ?? '');
   const antwortIndex = Number(formData.get('antwortIndex'));
   const umfrage = db.select().from(umfragen).where(eq(umfragen.id, umfrageId)).get();
@@ -46,7 +47,7 @@ export async function umfrageAbstimmen(formData: FormData) {
 /** Löschen darf nur, wer die Umfrage gestartet hat, oder der Admin. */
 export async function umfrageLoeschen(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const umfrageId = String(formData.get('umfrageId') ?? '');
   const umfrage = db.select().from(umfragen).where(eq(umfragen.id, umfrageId)).get();
   if (!umfrage) return;

@@ -65,6 +65,7 @@ export async function passwortSetzen(_prev: NeuState, formData: FormData): Promi
   const t = token ? passwortTokenFinden(token) : null;
   if (!t) return { error: 'Der Link ist abgelaufen. Fordere einfach einen neuen an.' };
   if (passwort.length < 6) return { error: 'Das Passwort braucht mindestens 6 Zeichen.' };
+  if (!passwort.trim()) return { error: 'Ein Passwort nur aus Leerzeichen geht nicht.' };
   if (passwort !== wdh) return { error: 'Die beiden Passwörter passen nicht zusammen.' };
   if (!bindTenant(t.gruppeId)) return { error: 'Der Stammtisch ist gerade nicht erreichbar.' };
   const member = db.select().from(members).where(eq(members.id, t.memberId)).get();

@@ -4,12 +4,13 @@ import { useActionState, useEffect, useState, useTransition } from 'react';
 import { CaretDown } from '@phosphor-icons/react/dist/ssr/CaretDown';
 import { Scroll } from '@phosphor-icons/react/dist/ssr/Scroll';
 import { AuthFeld, AuthFehlerBox, AuthKnopf, AuthLink, FeldHinweis, GRUEN_HAKEN, type FeldMeldung } from '@/components/domain/AuthFeld';
+import { absenden, mitNetzFehler, KEIN_NETZ } from '@/lib/senden';
 import { beitreten, codePruefen, type BeitrittState, type CodeTreffer } from './actions';
 
 type Gruppe = CodeTreffer;
 
 export function BeitrittForm({ codeVorbelegt = '' }: { codeVorbelegt?: string }) {
-  const [state, action, pending] = useActionState<BeitrittState, FormData>(beitreten, {});
+  const [state, action, pending] = useActionState<BeitrittState, FormData>(mitNetzFehler(beitreten, () => ({ error: KEIN_NETZ })), {});
   const [code, setCode] = useState(codeVorbelegt);
   // undefined = no ned geprüft, null = unbekannt, sonst der Stammtisch (Verzeichnis-Lookup)
   const [gruppe, setGruppe] = useState<Gruppe | null | undefined>(undefined);
@@ -43,7 +44,7 @@ export function BeitrittForm({ codeVorbelegt = '' }: { codeVorbelegt?: string })
   const mitBuerge = !!gruppe && gruppe.buergen.length > 0;
 
   return (
-    <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <form onSubmit={absenden(action)} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <AuthFeld
         label="Gründungscode"
         name="code"
@@ -61,8 +62,8 @@ export function BeitrittForm({ codeVorbelegt = '' }: { codeVorbelegt?: string })
         rechts={gruppe ? GRUEN_HAKEN : undefined}
       />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <AuthFeld label="Nachname" name="nachname" placeholder="Huber" autoComplete="family-name" required />
-        <AuthFeld label="Vorname" name="vorname" placeholder="Sepp" autoComplete="given-name" required />
+        <AuthFeld label="Nachname" name="nachname" placeholder="Huber" autoComplete="family-name" maxLength={60} required />
+        <AuthFeld label="Vorname" name="vorname" placeholder="Sepp" autoComplete="given-name" maxLength={60} required />
       </div>
       <AuthFeld
         label="E-Mail"

@@ -9,6 +9,7 @@ import '@fontsource/libre-caslon-text/400.css';
 import '@fontsource/libre-caslon-text/400-italic.css';
 import './globals.css';
 import { RegisterSW } from '@/components/shell/RegisterSW';
+import { NetzWaechter } from '@/components/shell/NetzWaechter';
 import { tenantConfigAusCookie } from '@/lib/session';
 import { appUrl } from '@/lib/tenant-config';
 
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Gemalter Streifen ganz oben gegen den iOS-Blur (nur installiert am iPhone, globals.css) */}
         {glas && <div className="wn-ios-oben" aria-hidden />}
         <RegisterSW />
+        <NetzWaechter />
         {children}
         {/* Statusleiste (Uhrzeit, Akku) auf ALLEN Bildschirmen in Navy, auch über
             hellen Seiten und Vollbild-Blättern (Julius, 15.10.2026). Nur so hoch

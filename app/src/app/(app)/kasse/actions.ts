@@ -1,5 +1,6 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { and, eq } from 'drizzle-orm';
 import { db, kasse, strafenRegeln } from '@/lib/db';
@@ -60,7 +61,7 @@ export async function strafeErlassenAction(strafeId: string): Promise<boolean> {
  */
 export async function forderungStatus(id: string, status: 'offen' | 'beglichen' | 'aufgehoben') {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   // Server Actions sind direkt per POST aufrufbar, Status zur Laufzeit prüfen
   if (!['offen', 'beglichen', 'aufgehoben'].includes(status)) return;
   const istAdmin = me.role === 'admin';
@@ -102,7 +103,7 @@ export async function richtenAction(typ: 'buchung' | 'kasse', id: string, urteil
 /** Kassenwart erinnert alle mit offenen Strafen auf einmal (Responsive 4a, „Alle erinnern“). */
 export async function alleErinnernAction() {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const offene = db.select({ memberId: kasse.memberId }).from(kasse).where(and(eq(kasse.kind, 'strafe'), eq(kasse.status, 'offen'))).all();
   const ids = [...new Set(offene.map((o) => o.memberId).filter((id): id is string => !!id))];
   for (const id of ids) await zahlungErinnern(me, id, getKassenwartId());
@@ -194,11 +195,11 @@ export async function regelSpeichern(formData: FormData): Promise<StrafAntwort> 
 /** Einzahlung oder geschmissene Runde (positiv, sofort wirksam). */
 export async function einzahlung(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   // Bares nimmt der Kassenwart entgegen und digitalisiert's, nur er (und der Admin) bucht ein
   if (me.role !== 'admin' && me.id !== getKassenwartId()) return;
   const memberId = String(formData.get('memberId') ?? me.id);
-  const grund = String(formData.get('grund') ?? '').trim() || 'Einzahlung';
+  const grund = String(formData.get('grund') ?? '').trim().slice(0, 200) || 'Einzahlung';
   const betrag = Math.abs(Number(String(formData.get('betrag') ?? '0').replace(',', '.')) || 0);
   const kind = formData.get('kind') === 'runde' ? 'runde' : 'einzahlung';
   if (!betrag) return;
@@ -220,7 +221,7 @@ export async function einzahlung(formData: FormData) {
 /** Freiwillige Spende in €, darf jeder, zählt für einen selbst. */
 export async function spenden(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const cents = centsAus(formData, 'betrag');
   const anlass = String(formData.get('grund') ?? '').trim().slice(0, 200);
   if (!cents) return;
@@ -245,7 +246,7 @@ export async function spenden(formData: FormData) {
  */
 export async function auslage(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   const grund = String(formData.get('grund') ?? '').trim().slice(0, 200);
   const betrag = Math.abs(Number(String(formData.get('betrag') ?? '0').replace(',', '.')) || 0);
   if (!grund || !betrag) return;
@@ -267,9 +268,9 @@ export async function auslage(formData: FormData) {
 /** Club-Ausgabe (negativ, senkt den Saldo sofort), bucht nur der Kassenwart oder der Admin. */
 export async function ausgabe(formData: FormData) {
   const me = await getCurrentMember();
-  if (!me) return;
+  if (!me) redirect('/login');
   if (me.role !== 'admin' && me.id !== getKassenwartId()) return;
-  const grund = String(formData.get('grund') ?? '').trim();
+  const grund = String(formData.get('grund') ?? '').trim().slice(0, 200);
   const betrag = Math.abs(Number(String(formData.get('betrag') ?? '0').replace(',', '.')) || 0);
   if (!grund || !betrag) return;
   db.insert(kasse)

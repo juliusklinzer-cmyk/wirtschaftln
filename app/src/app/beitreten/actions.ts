@@ -74,8 +74,8 @@ async function absender(): Promise<string> {
  */
 export async function beitreten(_prev: BeitrittState, formData: FormData): Promise<BeitrittState> {
   const code = String(formData.get('code') ?? '').trim();
-  const nachname = String(formData.get('nachname') ?? '').trim();
-  const vorname = String(formData.get('vorname') ?? '').trim();
+  const nachname = String(formData.get('nachname') ?? '').trim().slice(0, 60);
+  const vorname = String(formData.get('vorname') ?? '').trim().slice(0, 60);
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
 
   const wer = await absender();
@@ -115,6 +115,8 @@ export async function beitreten(_prev: BeitrittState, formData: FormData): Promi
       await createSession(vorhanden.id);
       redirect('/profil');
     }
+    // Verabschiedet oder ausgeschieden: zurück geht es nur über den Admin (WIR-056)
+    if (vorhanden.status === 'inaktiv') return { error: 'Mit dieser E-Mail warst du schon mal dabei. Sag dem Admin Bescheid, der nimmt dich wieder auf.', feld: 'email' };
     return { error: 'Mit dieser E-Mail bist du schon dabei.', feld: 'email' };
   }
 

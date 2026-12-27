@@ -284,7 +284,7 @@ export default async function HomePage() {
       <>
         {heroKopf}
         <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>Nächster Stammtisch</span>
-        <h2 style={{ ...titelStil, fontSize: 36 }}>Noch kein Termin</h2>
+        <h2 style={{ ...titelStil, fontSize: 36 }}>Noch offen</h2>
         <Link href="/termin" className="wn-press" style={goldKnopfStil}>Termin anlegen</Link>
       </>
     );
@@ -321,21 +321,30 @@ export default async function HomePage() {
     const abstimmbar = !stammtischTag && !vorbei;
     const gestimmt = meinVote === 'zu' || meinVote === 'ab';
 
-    /* Die Karte in allen Phasen nach einem Muster (Runde 2): was ausgemacht ist als Überschrift
-       (Datum und Uhrzeit), eine Statuszeile (Wirtshaus, wer organisiert), ein Hauptknopf.
+    /* Die Karte in allen Phasen nach einem Muster (Runde 2): der Stand als Überschrift,
+       darunter Datum und Uhrzeit in einer Statuszeile, ein Hauptknopf.
        Alles Weitere (Kalender, Route, Ausflug, Vorschlagen) gibt es mit einem Tipp auf die Karte im Termin-Tab. */
-    const ort = wirtshaus?.name ?? (stammhaus && planung ? `${stammhaus.name}, noch nicht bestätigt` : 'Wirtshaus offen');
+    // Überschrift sagt den Stand (Julius 27.12.): Wirtshaus, sonst wer organisiert, sonst die Frage danach.
+    // Datum und Uhrzeit stehen darunter in normaler Schrift.
+    const stammhausOffen = !wirtshaus && !!stammhaus && planung;
+    const ueberschrift = wirtshaus?.name
+      ?? (stammhausOffen ? stammhaus!.name
+        : planer ? (ichPlane ? 'Du organisierst' : `${anzeigeName(planer)} organisiert’s`)
+          : 'Wer organisiert’s?');
+    const zusatz = wirtshaus
+      ? (planer ? (ichPlane ? 'du organisierst' : `${anzeigeName(planer)} organisiert`) : null)
+      : stammhausOffen ? 'noch nicht bestätigt'
+        : planer ? 'Wirtshaus offen' : null;
     const statusZeile = (
-      <span style={{ ...zeileStil, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}>
-        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{ort}</span>
-        <span aria-hidden>·</span>
-        {planer ? (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-            <Avatar src={planer.photoUrl} name={anzeigeName(planer)} size={20} verein={planer.verein} />
-            {ichPlane ? 'du organisierst' : `${anzeigeName(planer)} organisiert`}
-          </span>
-        ) : (
-          <span>noch kein Organisator</span>
+      <span style={{ ...zeileStil, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 14px' }}>
+        <span style={{ fontWeight: 800, color: 'var(--pergament)' }}>{heuteTag ? 'Heute' : datumMittel(termin.datum)} · {uhr(termin.zeit)}</span>
+        {zusatz && (
+          <>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+              {wirtshaus && planer && <Avatar src={planer.photoUrl} name={anzeigeName(planer)} size={20} verein={planer.verein} />}
+              {zusatz}
+            </span>
+          </>
         )}
       </span>
     );
@@ -377,7 +386,7 @@ export default async function HomePage() {
         <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>
           {heuteTag ? 'Heute ist Stammtisch' : vorbei ? 'Der Abend ist vorbei' : 'Nächster Stammtisch'}
         </span>
-        <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05 }}>{heuteTag ? 'Heute' : datumMittel(termin.datum)}, {uhr(termin.zeit)}</h2>
+        <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{ueberschrift}</h2>
         {statusZeile}
         {/* Ab Tablet bleiben Kalender und Route direkt im Band */}
         <div className="wn-nur-breit" style={{ display: 'flex', gap: 8 }}>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar } from '@/components/ds';
+import { useBlatt, BlattGriff } from '@/lib/blatt';
 
 export type ZusagenSpezl = { name: string; photoUrl: string | null; verein: string | null };
 export type ZusagenListen = { dabei: ZusagenSpezl[]; abgesagt: ZusagenSpezl[]; offen: ZusagenSpezl[] };
@@ -14,12 +15,14 @@ export type ZusagenListen = { dabei: ZusagenSpezl[]; abgesagt: ZusagenSpezl[]; o
  */
 export function ZusagenBlatt({ listen, onZu }: { listen: ZusagenListen; onZu: () => void }) {
   const [da, setDa] = useState(false);
+  const blatt = useBlatt(onZu);
+  const schliessen = blatt.schliessen;
   useEffect(() => setDa(true), []);
   useEffect(() => {
-    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') onZu(); };
+    const taste = (e: KeyboardEvent) => { if (e.key === 'Escape') schliessen(); };
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
-  }, [onZu]);
+  }, [schliessen]);
   if (!da) return null;
 
   const gruppe = (titel: string, liste: ZusagenSpezl[], farbe: string, leer: string) => (
@@ -46,17 +49,18 @@ export function ZusagenBlatt({ listen, onZu }: { listen: ZusagenListen; onZu: ()
 
   return createPortal(
     <>
-      <div onClick={onZu} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+      <div {...blatt.grund} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
       <div
         role="dialog"
         aria-label="Wer kommt"
+        {...blatt.blatt}
         className="wn-sheet-auf wn-scroll-still"
         style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', maxHeight: '85dvh', overflowY: 'auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 18, boxShadow: '0 -14px 36px rgba(7,25,58,0.3)' }}
       >
-        <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)', flex: 'none' }} />
+        <BlattGriff {...blatt.griff} />
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, padding: '0 4px' }}>
           <span style={{ flex: 1, fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wer kommt?</span>
-          <button type="button" onClick={onZu} style={{ border: 'none', background: 'none', padding: 4, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, color: 'var(--muc-blau)' }}>Fertig</button>
+          <button type="button" onClick={schliessen} style={{ border: 'none', background: 'none', padding: 4, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, color: 'var(--muc-blau)' }}>Fertig</button>
         </div>
         {gruppe('Dabei', listen.dabei, 'var(--erfolg)', 'No koaner.')}
         {gruppe('Abgesagt', listen.abgesagt, 'var(--strafe)', 'Koaner.')}

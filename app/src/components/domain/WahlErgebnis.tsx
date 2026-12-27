@@ -64,7 +64,7 @@ export function WahlErgebnis({
         {einstimmig ? `Alle ${abgegeben} Stimmen für ${sieger.name}.` : `${abgegeben} ${abgegeben === 1 ? 'Stimme' : 'Stimmen'} abgegeben.`}
       </span>
       {vorrunde && vorrunde.length > 0 && (
-        <details>
+        <details className="wn-weich">
           <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 800, color: 'var(--muc-blau)' }}>Erste Runde anschauen</summary>
           <div style={{ paddingTop: 10 }}>{balken(vorrunde, vorrundeGesamt, true)}</div>
         </details>

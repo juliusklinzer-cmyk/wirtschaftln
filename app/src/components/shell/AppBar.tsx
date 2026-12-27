@@ -14,6 +14,7 @@ import { CaretRight } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { TABS_STAMMHAUS, TABS_WANDERND } from '@/components/shell/TabBar';
 import { EinstellungenFenster } from '@/components/shell/EinstellungenFenster';
 import { PunkteJournal } from '@/components/domain/PunkteJournal';
+import { useBlatt } from '@/lib/blatt';
 
 /** Die Tab-Leiste (Eintrag „Ich“) öffnet das Profil-Menü über dieses Ereignis. */
 export const PROFIL_MENUE_EREIGNIS = 'wn:profil-menue';
@@ -226,6 +227,7 @@ function ProfilMenue({
   /** Punkte-Kachel: öffnet „Meine WP“ */
   onPunkte: () => void;
 }) {
+  const blatt = useBlatt(onClose);
   // Benachrichtigungen: An/Aus pro Gerät (Push-Abo vorhanden?)
   const [push, setPush] = useState<'An' | 'Aus' | ''>('');
   useEffect(() => {
@@ -259,6 +261,7 @@ function ProfilMenue({
 
   return (
     <div
+      {...blatt.blatt}
       className="wn-profil-auf wn-fenster"
       role="dialog"
       aria-label="Profil-Menü"
@@ -289,7 +292,7 @@ function ProfilMenue({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={blatt.schliessen}
             aria-label="Menü schließen"
             className="wn-press"
             style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}

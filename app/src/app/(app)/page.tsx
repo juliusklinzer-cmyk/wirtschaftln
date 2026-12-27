@@ -42,6 +42,7 @@ import { ZusagenAuf } from '@/components/domain/ZusagenBlatt';
 import { AbstimmungsStand } from '@/components/domain/AbstimmungsStand';
 import { PushAktivieren } from '@/components/domain/PushAktivieren';
 import { AppInstallieren } from '@/components/domain/AppInstallieren';
+import { ErstesMal } from '@/components/shell/ErstesMal';
 import { WirtshausGfunden } from '@/components/domain/WirtshausGfunden';
 import { tenantConfig } from '@/lib/tenant-config';
 import { strafenUebersicht, folgeWort, absageHinweis } from '@/lib/strafen-regeln';
@@ -459,7 +460,8 @@ export default async function HomePage() {
   const wahlBis = wahl ? `bis ${new Date(wahl.ende).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' })}` : '';
 
   return (
-    <div className="wn-eintritt wn-dahoam wn-breit" style={{ padding: '20px 16px 28px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="wn-eintritt wn-staffel wn-dahoam wn-breit" style={{ padding: '20px 16px 28px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <ErstesMal klasse="wn-staffel" />
       {letzter && feiern.length > 0 && <BadgeFeier terminId={letzter.id} feiern={feiern} />}
       {(() => {
         const jahresFeier = jahresFeiern.length > 0 && vergabe ? <JahresFeier jahr={vergabe.jahr} vorname={me.vorname || me.spitzname || me.name.split(' ')[0]} feiern={jahresFeiern} /> : null;

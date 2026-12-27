@@ -22,7 +22,7 @@ function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zei
         <span style={{ minWidth: 0, fontSize: 'clamp(9.5px, 2.9vw, 11px)', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
         {pfeil}
       </span>
-      <span className="wn-tnum wn-zahl wn-kachel-zahl" style={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: zahlFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <span className="wn-tnum wn-zahl wn-kachel-zahl wn-zahl-rein" style={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: zahlFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {vor && <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--ink-500)' }}>{vor} </span>}
         {zahl}
         {nach && <span style={{ fontSize: 13, letterSpacing: 0, opacity: 0.6 }}> {nach}</span>}

@@ -3,6 +3,7 @@
 import { useSenden } from '@/lib/senden';
 import { useEffect, useState } from 'react';
 import { Avatar, Icon } from '@/components/ds';
+import { useBlatt, BlattGriff } from '@/lib/blatt';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { goldKnopfStil, bereichHinweisStil } from '@/components/domain/hero-stil';
 import type { KasseSpezl } from '@/components/domain/KasseAktionen';
@@ -57,6 +58,7 @@ export function OffenKarte({
   }, [erfolg]);
 
   const zu = () => { setOffenId(null); setErfolg(null); setFehler(null); };
+  const blatt = useBlatt(zu);
   const person = offenId ? personen.find((p) => p.spezl.id === offenId) ?? null : null;
   const zuRichten = (p: OffenPerson) => (darfRichten ? p.posten.filter((x) => x.darfRichten && !x.bleibtVon).length : 0);
   const gesamtRichten = personen.reduce((s, p) => s + zuRichten(p), 0);
@@ -96,7 +98,7 @@ export function OffenKarte({
               {person.posten.length} offen{person.summeCents > 0 ? ` · ${euro(person.summeCents)}` : ''}
             </span>
           </div>
-          <button type="button" onClick={zu} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+          <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
             <Icon name="x" size={17} />
           </button>
         </div>
@@ -180,14 +182,15 @@ export function OffenKarte({
       {/* Nach dem letzten Erlassen ist der Spezl aus der Liste, die Erfolgsmeldung steht trotzdem */}
       {offenId && (erfolg || person) && (
         <>
-          <div onClick={zu} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+          <div {...blatt.grund} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
           <div
             role="dialog"
             aria-label="Offene Strafen"
+            {...blatt.blatt}
             className="wn-sheet-auf wn-scroll-still"
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', maxHeight: '88dvh', overflowY: 'auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 -14px 36px rgba(7,25,58,0.3)' }}
           >
-            <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)', flex: 'none' }} />
+            <BlattGriff {...blatt.griff} />
             {inhalt}
           </div>
         </>

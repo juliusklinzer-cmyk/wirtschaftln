@@ -3,6 +3,7 @@
 import { useSenden } from '@/lib/senden';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ds';
+import { useBlatt, BlattGriff } from '@/lib/blatt';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { goldKnopfStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
@@ -201,6 +202,7 @@ export function StrafenKatalog({
 }) {
   const [offen, setOffen] = useState<{ regel: RegelZeile | null; vorlage?: (typeof BEISPIELE)[number] } | null>(null);
   const [erfolg, setErfolg] = useState<string | null>(null);
+  const blatt = useBlatt(() => setOffen(null));
   const eigene = regeln.filter((r) => r.art === 'eigene');
 
   // Aus „Strafe buchen“ kommend (/stammtisch#neue-strafe): gleich das Formular für eine neue aufmachen
@@ -260,13 +262,14 @@ export function StrafenKatalog({
 
       {offen && (
         <>
-          <div onClick={() => setOffen(null)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+          <div {...blatt.grund} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
           <div
             role="dialog"
+            {...blatt.blatt}
             className="wn-sheet-auf wn-scroll-still"
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', maxHeight: '88dvh', overflowY: 'auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 -14px 36px rgba(7,25,58,0.3)' }}
           >
-            <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)', flex: 'none' }} />
+            <BlattGriff {...blatt.griff} />
             {erfolg ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '28px 0 18px', textAlign: 'center' }}>
                 <span className="wn-pop" style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--erfolg-bg)', color: 'var(--erfolg)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -282,7 +285,7 @@ export function StrafenKatalog({
                     <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{offen.regel ? 'Strafe ändern' : 'Neue Strafe'}</span>
                     <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{offen.regel ? (automatisch(offen.regel) ? `${ART_TEXT[offen.regel.art]} · bucht automatisch` : `${ART_TEXT[offen.regel.art]} · wird von Hand gebucht`) : 'Von Hand oder automatisch'}</span>
                   </div>
-                  <button type="button" onClick={() => setOffen(null)} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                  <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                     <Icon name="x" size={17} />
                   </button>
                 </div>

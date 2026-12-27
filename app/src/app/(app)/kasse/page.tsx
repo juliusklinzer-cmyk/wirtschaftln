@@ -169,7 +169,7 @@ export default async function KassePage() {
         <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-          <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+          <span className="wn-tnum wn-zahl wn-zahl-rein" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
           <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 600, color: 'rgba(246,240,226,0.75)' }}>
             {[
               offene.length > 0 ? `${euro(offeneSumme)} noch offen` : null,
@@ -302,7 +302,7 @@ export default async function KassePage() {
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+              <span className="wn-tnum wn-zahl wn-zahl-rein" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
               <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>
                 Stand heute · {vz(monatDelta)} im {monatName}
               </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ds';
 import { abstimmen } from '@/app/(app)/termin/actions';
 import { versuchen, useSenden } from '@/lib/senden';
@@ -34,12 +34,15 @@ export function AbstimmungsStand({
   const [geklickt, setGeklickt] = useState<'zu' | 'ab' | null>(null);
   const [frischVerdient, setFrischVerdient] = useState(false);
   const [keinNetz, setKeinNetz] = useState(false);
+  // Gerade selbst abgestimmt: die Bestätigung blendet einmal kurz ein (WIR-062)
+  const frisch = useRef(false);
   // Neue Stimme vom Server angekommen → Ändern-Modus wieder zuklappen
   useEffect(() => { setAendern(false); setGeklickt(null); }, [meinVote]);
 
   const fristOffen = rechtzeitigAbgestimmt(new Date().toISOString(), terminDatum);
   const klick = (wert: 'zu' | 'ab') => {
     setGeklickt(wert);
+    frisch.current = true;
     // Bonus zählt nur für die ERSTE Stimme, und nur, wenn sie rechtzeitig is
     if (stimme === null && fristOffen) setFrischVerdient(true);
     setKeinNetz(false);
@@ -125,10 +128,10 @@ export function AbstimmungsStand({
   if (knapp) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
+        <div className={frisch.current ? 'wn-bestaetigt' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
           <Icon name={dabei ? 'check-circle' : 'x'} size={18} color="var(--pergament)" stroke={2.2} style={{ flex: 'none' }} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, color: 'var(--pergament)' }}>{dabei ? 'Du bist dabei' : 'Du hast abgesagt'}</span>
-          <button type="button" onClick={() => setAendern(true)} style={{ flex: 'none', border: 'none', background: 'none', padding: '6px 0 6px 12px', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, color: 'var(--pergament)', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+          <button type="button" onClick={() => { frisch.current = false; setAendern(true); }} style={{ flex: 'none', border: 'none', background: 'none', padding: '6px 0 6px 12px', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, color: 'var(--pergament)', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
             Ändern
           </button>
         </div>
@@ -146,7 +149,7 @@ export function AbstimmungsStand({
       }}
     >
       <span
-        className={dabei ? 'wn-pop' : undefined}
+        className={frisch.current ? 'wn-bestaetigt' : undefined}
         style={{
           width: 38, height: 38, flex: 'none', borderRadius: '50%',
           background: dabei ? 'var(--erfolg)' : 'var(--strafe)', color: '#fff',

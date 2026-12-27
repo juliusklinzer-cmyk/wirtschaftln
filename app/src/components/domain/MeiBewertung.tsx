@@ -150,6 +150,7 @@ export function MeiBewertung({
   return (
     <div>
       <details
+        className="wn-weich"
         open={offen}
         onToggle={(e) => {
           setOffen((e.currentTarget as HTMLDetailsElement).open);

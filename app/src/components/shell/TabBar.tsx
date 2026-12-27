@@ -71,7 +71,7 @@ export function TabBar({ tabs = TABS_WANDERND, ich = null }: { tabs?: TabDef[]; 
                 minWidth: 0,
                 textDecoration: 'none',
                 color: active ? 'var(--gold-bright)' : 'rgba(246,240,226,0.55)',
-                transition: 'color var(--dur-base)',
+                transition: 'color var(--dur-base), transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out)',
                 WebkitTapHighlightColor: 'transparent',
               }}
             >

@@ -3,6 +3,7 @@
 import { useSenden } from '@/lib/senden';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useBlatt, BlattGriff } from '@/lib/blatt';
 import { Avatar, Icon, Zeile, ZeilenKarte } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { PTS } from '@/lib/punkte';
@@ -354,6 +355,7 @@ export function Bierdeckel({
   const [ziel, setZiel] = useState<Ziel | null>(null);
   const [flags, setFlags] = useState<AbendFlags>(initialFlags ?? { taxi: false, brodn: false, kaisi: false, rundenBier: 0, rundenSchnaps: 0, hoibenAusgegeben: 0, schnapsAusgegeben: 0 });
   const [rundeWahl, setRundeWahl] = useState(false);
+  const rundeBlatt = useBlatt(() => setRundeWahl(false));
   const [status, setStatus] = useState<'still' | 'speichert' | 'gspeichert'>('still');
   const [fehler, setFehler] = useState<string | null>(null);
   const [tipp, setTipp] = useState(false);
@@ -903,14 +905,15 @@ export function Bierdeckel({
       {/* Runde schmeißen: Sheet von unten (2g) */}
       {rundeWahl && (
         <>
-          <div onClick={() => setRundeWahl(false)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+          <div {...rundeBlatt.grund} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
           <div
             role="dialog"
             aria-label="Runde schmeißen"
+            {...rundeBlatt.blatt}
             className="wn-sheet-auf"
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 14 }}
           >
-            <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)' }} />
+            <BlattGriff {...rundeBlatt.griff} />
             <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', padding: '0 4px' }}>Runde schmeißen</span>
             <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)', padding: '0 4px' }}>
               Bei allen am Tisch kommt ein goldener Strich dazu, bei dir ein Stern. Zurücknehmen kannst nur du selber.
@@ -947,7 +950,7 @@ export function Bierdeckel({
                 )}
               </div>
             )}
-            <button type="button" className="wn-press" onClick={() => setRundeWahl(false)} style={{ height: 48, borderRadius: 'var(--r-md)', border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
+            <button type="button" className="wn-press" onClick={rundeBlatt.schliessen} style={{ height: 48, borderRadius: 'var(--r-md)', border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
               Doch nicht
             </button>
           </div>

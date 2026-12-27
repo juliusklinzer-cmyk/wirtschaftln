@@ -3,6 +3,7 @@
 import { useSenden } from '@/lib/senden';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBlatt, BlattGriff } from '@/lib/blatt';
 import { Icon } from '@/components/ds';
 import { goldKnopfStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
 import { StrafeBuchen, type StrafWahl, type StrafAntwort } from '@/components/domain/StrafeBuchen';
@@ -68,6 +69,7 @@ export function KasseAktionen({
   }, [erfolg]);
 
   const zu = () => { setOffen(null); setErfolg(null); };
+  const blatt = useBlatt(zu);
   const oeffnen = (a: Aktion) => { setErfolg(null); setSpende(''); setAnlass(''); setVonWem(meId); setOffen(a); };
 
   const abschicken = (fd: FormData, aktion: Action, meldung: { titel: string; text: string }) =>
@@ -101,7 +103,7 @@ export function KasseAktionen({
         <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{sub}</span>
       </div>
-      <button type="button" onClick={zu} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+      <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
         <Icon name="x" size={17} />
       </button>
     </div>
@@ -205,13 +207,14 @@ export function KasseAktionen({
 
       {offen && createPortal(
         <>
-          <div onClick={zu} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+          <div {...blatt.grund} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
           <div
             role="dialog"
+            {...blatt.blatt}
             className="wn-sheet-auf wn-scroll-still"
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', maxHeight: '88dvh', overflowY: 'auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 -14px 36px rgba(7,25,58,0.3)' }}
           >
-            <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 999, background: 'var(--ink-200)', flex: 'none' }} />
+            <BlattGriff {...blatt.griff} />
             {inhalt}
           </div>
         </>,

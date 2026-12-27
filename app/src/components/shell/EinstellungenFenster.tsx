@@ -13,6 +13,7 @@ import { EinstellungZeile } from '@/components/domain/EinstellungZeile';
 import { PushEinstellung } from '@/components/domain/PushEinstellung';
 import { AppInstallieren } from '@/components/domain/AppInstallieren';
 import { DaniModusSchalter } from '@/components/domain/DaniModus';
+import { useBlatt } from '@/lib/blatt';
 
 /**
  * Einstellungen übers Zahnrad im breiten Kopf (Responsive Redesign 6b): links
@@ -21,6 +22,7 @@ import { DaniModusSchalter } from '@/components/domain/DaniModus';
  */
 export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVerwalten: boolean; gaudi: boolean; onClose: () => void }) {
   const router = useRouter();
+  const blatt = useBlatt(onClose);
   const geh = (href: string) => () => {
     onClose();
     router.push(href);
@@ -34,12 +36,13 @@ export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVe
       role="dialog"
       aria-modal="true"
       aria-label="Einstellungen"
-      className="wn-fenster wn-scroll-still"
+      {...blatt.blatt}
+      className="wn-fenster wn-profil-auf wn-scroll-still"
       style={{ position: 'fixed', inset: 0, zIndex: 60, ['--wn-fenster-breite' as string]: '860px', background: 'var(--ink-50)', color: 'var(--ink-900)', padding: '26px 28px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 36, lineHeight: 1, color: 'var(--navy)' }}>Einstellungen</h2>
-        <button type="button" onClick={onClose} aria-label="Schließen" className="wn-press" style={{ width: 38, height: 38, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+        <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 38, height: 38, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
           <X size={18} />
         </button>
       </div>

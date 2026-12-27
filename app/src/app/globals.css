@@ -157,12 +157,22 @@
   --ring: 0 0 0 3px rgba(0, 106, 179, 0.32);
   --ring-gold: 0 0 0 3px rgba(208, 173, 102, 0.40);
 
+  /* Bewegung (WIR-062): ein Satz für die ganze App. Nur transform und opacity bewegen,
+     kritisch gedämpft als Standard, nichts über 400 ms außer der Badge-Feier.
+     --dur-fast   Druck-Rückmeldung und kleine Wechsel
+     --dur-base   Einblenden, Pfeile, Ausgänge
+     --dur-slow   Klappen und Blätter (Wege über mehr Fläche)
+     --ease-standard  Standard-Kurve für alles, was sich an Ort und Stelle ändert
+     --ease-out       schnelles Ankommen: Druck, Einblenden
+     --ease-blatt     Blätter und Fenster: wie eine Feder ohne Nachschwingen
+     --ease-spring    federt nach, nur für Feier-Momente */
   --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-blatt: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-fast: 120ms;
   --dur-base: 220ms;
-  --dur-slow: 360ms;
+  --dur-slow: 320ms;
 
   --grad-gold: linear-gradient(180deg, #E6C684 0%, #D0AD66 45%, #A6843E 100%);
   --grad-blau: linear-gradient(160deg, #0E7BC4 0%, #006AB3 55%, #004A89 100%);
@@ -298,37 +308,79 @@ button {
 }
 
 .wn-toast-in {
-  animation: wn-toast-in var(--dur-base) var(--ease-spring);
+  animation: wn-toast-in var(--dur-base) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wn-toast-in { animation: wnBlende var(--dur-fast) linear; }
 }
 
-/* Druck-Feedback für rohe Buttons (DS-Button hat's eingebaut) */
-.wn-press {
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+/* Druck-Rückmeldung (WIR-062): alles Antippbare gibt sofort nach, auch ohne eigene Klasse.
+   Alles in :where(), damit eigene Stile und Inline-Stile immer gewinnen. Steckt ein
+   Knopf in einer antippbaren Zeile, reagiert nur der innere (:has), nichts skaliert doppelt.
+   Ohne Bewegung: kurz blasser statt kleiner. */
+:where(.wn-press, button, a[href], summary, [role='button']) {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
-.wn-press:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    :is(.wn-press, button, a[href], summary, [role='button']):active:not(:disabled):not(.gm-style *):not(:has(:is(.wn-press, button, a[href], summary, [role='button']):active))
+  ) {
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    :is(.wn-press, button, a[href], summary, [role='button']):active:not(:disabled):not(.gm-style *):not(:has(:is(.wn-press, button, a[href], summary, [role='button']):active))
+  ) {
+    opacity: 0.7;
+  }
 }
 
-/* Klappen-Pfeil: dreht sich beim Aufklappen mit */
+/* Klappen-Pfeil: dreht sich beim Aufklappen mit, beim Zuklappen gleich wieder zurück */
 .wn-klappe-pfeil {
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform var(--dur-base) var(--ease-standard);
 }
-details[open] > summary .wn-klappe-pfeil {
+details[open]:not([data-zu]) > summary .wn-klappe-pfeil {
   transform: rotate(90deg);
 }
 
-/* Seiten-Eintritt: Sektionen gleiten beim Öffnen kurz nach oben (einmal pro Navigation) */
+/* Reines Einblenden, auch bei reduzierter Bewegung */
+@keyframes wnBlende {
+  from { opacity: 0; }
+}
+/* Seitenwechsel (WIR-062): der neue Inhalt blendet kurz ein, ohne Versatz und ohne Staffel.
+   Die Tab-Leiste liegt außerhalb und bleibt stehen. */
+.wn-eintritt > *,
+.wn-eintritt > .wn-spalte > *,
+.wn-eintritt > .wn-hinweise > * {
+  animation: wnBlende var(--dur-base) var(--ease-out) backwards;
+}
+/* Erstes Erscheinen von Dahoam in der Sitzung: die ersten vier Blöcke kommen leicht
+   gestaffelt von unten, zusammen unter 400 ms. Danach nimmt ErstesMal die Klasse weg. */
 @keyframes wnEintritt {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wn-eintritt > * { animation: wnEintritt 340ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
-  .wn-eintritt > *:nth-child(2) { animation-delay: 40ms; }
-  .wn-eintritt > *:nth-child(3) { animation-delay: 80ms; }
-  .wn-eintritt > *:nth-child(4) { animation-delay: 120ms; }
-  .wn-eintritt > *:nth-child(5) { animation-delay: 160ms; }
-  .wn-eintritt > *:nth-child(6) { animation-delay: 200ms; }
-  .wn-eintritt > *:nth-child(n+7) { animation-delay: 240ms; }
+  /* Vier Stufen: erste Karte, Umfrage oder „Zu erledigen“, das Zweite davon, der Rest.
+     Hinweise und Spalte sind am Handy display: contents, deshalb zielen die Regeln auf ihre Kinder. */
+  .wn-staffel > *,
+  .wn-staffel > .wn-spalte > *,
+  .wn-staffel > .wn-hinweise > * { animation: wnEintritt var(--dur-base) var(--ease-out) 150ms backwards; }
+  .wn-staffel > .wn-hero { animation-delay: 0ms; }
+  .wn-staffel > .wn-hinweise > *:first-child { animation-delay: 50ms; }
+  .wn-staffel > .wn-hinweise > *:nth-child(2) { animation-delay: 100ms; }
+  /* Kernzahlen: einmal mit leichtem Versatz einblenden */
+  .wn-zahl-rein { animation: wnEintritt var(--dur-slow) var(--ease-out) 60ms backwards; }
+  /* Bestätigung am Knopf selbst (Zusage gesetzt): kurz, ohne Nachfedern */
+  .wn-bestaetigt { animation: wnBestaetigt var(--dur-base) var(--ease-out) backwards; transform-origin: left center; }
+}
+@keyframes wnBestaetigt {
+  from { opacity: 0; transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wn-zahl-rein, .wn-bestaetigt { animation: wnBlende var(--dur-base) linear backwards; }
 }
 
 /* Profil-Menü: skaliert vom Auslöser oben rechts rein (origin-aware Popover) */
@@ -337,7 +389,7 @@ details[open] > summary .wn-klappe-pfeil {
 }
 .wn-menu-auf {
   transform-origin: top right;
-  animation: wnMenuAuf 180ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation: wnMenuAuf var(--dur-base) var(--ease-out) backwards;
 }
 
 /* Profil-Menü als Vollbild (Hoam-Redesign): gleitet von unten rein */
@@ -345,7 +397,15 @@ details[open] > summary .wn-klappe-pfeil {
   from { opacity: 0; transform: translateY(14px); }
 }
 .wn-profil-auf {
-  animation: wnProfilAuf 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation: wnProfilAuf var(--dur-base) var(--ease-blatt) backwards;
+  transition: transform var(--dur-base) var(--ease-blatt), opacity var(--dur-base) var(--ease-blatt);
+}
+/* Gleicher Weg raus (lib/blatt.ts setzt data-zu und baut danach ab) */
+.wn-profil-auf[data-zu] {
+  animation: none;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
 }
 
 /* Bestätigungs-Kreis (Zusage, Check-in): poppt mit Schwung rein */
@@ -355,7 +415,7 @@ details[open] > summary .wn-klappe-pfeil {
   100% { transform: scale(1) rotate(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wn-pop { animation: wnPop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .wn-pop { animation: wnPop 400ms var(--ease-spring) both; }
 }
 
 /* Bottom-Sheet (Runde schmeißen): gleitet von unten rein */
@@ -363,17 +423,54 @@ details[open] > summary .wn-klappe-pfeil {
   from { transform: translateY(100%); }
 }
 .wn-sheet-auf {
-  animation: wnSheetAuf 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: wnSheetAuf var(--dur-slow) var(--ease-blatt) backwards;
+  transition: transform var(--dur-base) var(--ease-blatt), opacity var(--dur-base) var(--ease-blatt);
+}
+/* Derselbe Weg raus. Die Transition startet dort, wo das Blatt gerade steht, auch mitten im Reinkommen
+   oder nach dem Wegziehen. Während des Ausgangs fängt nichts mehr Tipper ab. */
+.wn-sheet-auf[data-zu] {
+  animation: none;
+  transform: translateY(100%);
+  pointer-events: none;
+}
+/* Abgedunkelter Grund hinter Blättern: blendet mit ein und aus */
+.wn-blatt-grund {
+  animation: wnBlende var(--dur-base) linear backwards;
+  transition: opacity var(--dur-base) linear;
+}
+.wn-blatt-grund[data-zu] {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Griff oben am Blatt: am Handy lässt sich das Blatt daran nach unten wegziehen */
+.wn-blatt-griff {
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  margin: -10px -16px -6px;
+  padding: 10px 0 12px;
+  touch-action: none;
+  cursor: grab;
+}
+.wn-blatt-griff > span {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ink-200);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wn-sheet-auf, .wn-profil-auf { animation: wnBlende var(--dur-fast) linear backwards; }
+  .wn-sheet-auf[data-zu], .wn-profil-auf[data-zu] { animation: none; transform: none; opacity: 0; }
 }
 
 /* Tab-Wechsel: das frisch aktive Icon hüpft kurz */
 @keyframes wnTabPop {
-  0% { transform: scale(0.85); }
-  60% { transform: scale(1.12); }
-  100% { transform: scale(1); }
+  from { transform: scale(0.88); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wn-tab-pop { animation: wnTabPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .wn-tab-pop { animation: wnTabPop var(--dur-base) var(--ease-out); }
 }
 
 /* App-Scroller ohne sichtbare Scrollleiste (Handy-App-Look) */
@@ -543,17 +640,17 @@ details[open] > summary .wn-klappe-pfeil {
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 280ms var(--ease-standard),
-    opacity 220ms var(--ease-standard),
-    visibility 0s linear 280ms;
+    grid-template-rows var(--dur-slow) var(--ease-standard),
+    opacity var(--dur-base) var(--ease-standard),
+    visibility 0s linear var(--dur-slow);
 }
 .wn-klapp[data-offen='true'] {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   transition:
-    grid-template-rows 280ms var(--ease-standard),
-    opacity 220ms var(--ease-standard),
+    grid-template-rows var(--dur-slow) var(--ease-standard),
+    opacity var(--dur-base) var(--ease-standard),
     visibility 0s;
 }
 .wn-klapp-innen {
@@ -563,32 +660,16 @@ details[open] > summary .wn-klappe-pfeil {
 }
 @media (prefers-reduced-motion: reduce) {
   .wn-klapp {
-    transition: opacity 200ms linear, visibility 0s linear 200ms;
+    transition: opacity var(--dur-base) linear, visibility 0s linear var(--dur-base);
   }
   .wn-klapp[data-offen='true'] {
-    transition: opacity 200ms linear, visibility 0s;
+    transition: opacity var(--dur-base) linear, visibility 0s;
   }
 }
-/* Native Klappe (details) weich, wo der Browser's kann; sonst klappt sie wie bisher hart */
-@supports selector(::details-content) {
-  @media (prefers-reduced-motion: no-preference) {
-    .wn-weich {
-      interpolate-size: allow-keywords;
-    }
-    .wn-weich::details-content {
-      block-size: 0;
-      opacity: 0;
-      overflow: clip;
-      transition:
-        block-size 280ms var(--ease-standard),
-        opacity 220ms var(--ease-standard),
-        content-visibility 280ms allow-discrete;
-    }
-    .wn-weich[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
-  }
+/* Native Klappen (details.wn-weich) bewegt components/shell/WeicheKlappen.tsx: dieselbe Höhen-Bewegung
+   wie .wn-klapp, in jedem Browser (::details-content mit interpolate-size kann iOS noch nicht). */
+details.wn-weich {
+  overflow: hidden;
 }
 
 /* „Zu erledigen“: eine Karte mit Zeilen. Ohne Zeile fällt der ganze Block weg. */
@@ -607,7 +688,7 @@ details[open] > summary .wn-klappe-pfeil {
 }
 .wn-todo-pfeil,
 .wn-kachel-pfeil {
-  transition: transform 220ms var(--ease-standard);
+  transition: transform var(--dur-base) var(--ease-standard);
 }
 .wn-todo-pfeil[data-offen='true'] {
   transform: rotate(90deg);
@@ -688,9 +769,6 @@ details[open] > summary .wn-klappe-pfeil {
   .wn-nur-desktop {
     display: none !important;
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wn-eintritt > .wn-spalte > * { animation: wnEintritt 340ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 }
 
 @keyframes wnFensterAuf {
@@ -1007,6 +1085,13 @@ details[open] > summary .wn-klappe-pfeil {
   }
   .wn-sheet-auf {
     animation-name: wnFensterAuf;
+  }
+  .wn-sheet-auf[data-zu] {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  .wn-blatt-griff {
+    display: none;
   }
   .wn-blatt,
   .wn-sheet-auf {

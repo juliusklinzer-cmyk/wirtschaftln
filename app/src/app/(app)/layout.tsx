@@ -15,6 +15,7 @@ import { publicTenantConfig } from '@/lib/tenant-config';
 import { offeneAnfragen } from '@/lib/db/directory';
 import { hatTokenBereich } from '@/lib/gruendung';
 import { ZiehenAktualisieren } from '@/components/shell/ZiehenAktualisieren';
+import { WeicheKlappen } from '@/components/shell/WeicheKlappen';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await getCurrentMember();
@@ -68,6 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="wn-scroll-still" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', position: 'relative', overscrollBehavior: 'contain', background: 'var(--navy-900)' }}>
         {/* Runterziehen zum Aktualisieren */}
         <ZiehenAktualisieren />
+        <WeicheKlappen />
         <div className="wn-flaeche" style={{ minHeight: '100%', background: 'var(--bg-app)', display: 'flex', flexDirection: 'column' }}>
         <AppBar
           appName={config.name}

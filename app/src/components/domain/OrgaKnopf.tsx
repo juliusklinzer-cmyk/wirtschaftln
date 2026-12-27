@@ -17,7 +17,7 @@ export function OrgaKnopf({ action, gesperrt, label = 'Ich organisier’s', icon
   if (gesperrt) {
     return (
       <div style={{ padding: '12px 14px', borderRadius: 'var(--r-md)', background: 'rgba(255,255,255,0.08)', border: '1px dashed rgba(208,173,102,0.5)', fontSize: 13, fontWeight: 700, color: 'var(--pergament)', lineHeight: 1.45 }}>
-        Du hast grad erst organisiert, zwoamoi hintereinander gibt’s ned. Diesmal is a anderer Spezl dran.
+        Du hast zuletzt organisiert. Diesmal ist ein anderer Spezl dran.
       </div>
     );
   }

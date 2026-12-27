@@ -43,6 +43,19 @@ function Kachel({ ton, children }: { ton: 'gold' | 'gruen' | 'grau'; children: R
  * gesperrte Fristen (neue Stammtische) grau mit Schloss und Zeitstrahl;
  * Anfrage für weitere Tokens mit Verlauf. Der Gründer-Admin kann neue münzen.
  */
+/** Alles, was die Token-Karten brauchen (gebaut in profil/token-bereich.ts). */
+export type TokenBereich = {
+  tokens: TokenAnzeige[];
+  fristen: FristAnzeige[];
+  gruendung: string;
+  anfragen: AnfrageAnzeige[];
+  darfAnfragen: boolean;
+  eigene: boolean;
+  widmen: (token: string, widmung: string) => Promise<{ fehler?: string }>;
+  anfrageSchicken?: (grund: string) => Promise<{ fehler?: string }>;
+  neuerToken?: () => Promise<void>;
+};
+
 export function TokenKarte({
   tokens,
   fristen,

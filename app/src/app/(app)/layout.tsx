@@ -13,6 +13,7 @@ import { Neuigkeiten } from '@/components/neuigkeiten/neuigkeiten';
 import { strafenUebersicht } from '@/lib/strafen-regeln';
 import { publicTenantConfig } from '@/lib/tenant-config';
 import { offeneAnfragen } from '@/lib/db/directory';
+import { hatTokenBereich } from '@/lib/gruendung';
 import { ZiehenAktualisieren } from '@/components/shell/ZiehenAktualisieren';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -79,6 +80,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           badges={meineBadges}
           amt={meinAmt ? AMT_TITEL[meinAmt] : null}
           verzeichnis={verzeichnis}
+          token={hatTokenBereich(me)}
           stammhaus={config.typ === 'stammhaus'}
           darfVerwalten={me.role === 'admin' || me.id === getPraesidentId()}
           gaudi={config.features.daniModus}

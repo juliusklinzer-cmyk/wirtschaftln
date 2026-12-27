@@ -87,7 +87,7 @@ export function UmfragenBereich({ children, anzahl }: { children: React.ReactNod
       {children}
       {!neu && anzahl === 0 && (
         <div style={{ padding: '14px 16px', borderRadius: 'var(--r-md)', background: 'var(--weiss)', border: '1px dashed var(--ink-200)', fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>
-          Grad koa Umfrage. Mit „+ Neue“ startest du oane, jeder Spezl hat eine Stimme.
+          Gerade läuft keine Umfrage. Mit „+ Neue“ startest du eine, jeder Spezl hat eine Stimme.
         </div>
       )}
     </section>

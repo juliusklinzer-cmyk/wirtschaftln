@@ -58,7 +58,7 @@ export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVe
               <EinstellungZeile icon={<HouseLine size={19} weight="fill" />} titel="Stammdaten" unter="Name, Ort, Bier, Motto" rechts={pfeil} onClick={geh('/stammtisch')} />
               <EinstellungZeile icon={<Gavel size={19} weight="fill" />} titel="Strafen" unter="Katalog pflegen" rechts={pfeil} onClick={geh('/stammtisch')} />
               <EinstellungZeile icon={<UsersThree size={19} weight="fill" />} titel="Mitglieder & Ämter" unter="Rang, Ämter, neue Spezln" rechts={pfeil} onClick={geh('/spezln')} />
-              <EinstellungZeile icon={<Ticket size={19} weight="fill" />} titel="Gründungs-Token" unter="im Profil unter Einstellungen" rechts={pfeil} onClick={geh('/profil')} letzte />
+              <EinstellungZeile icon={<Ticket size={19} weight="fill" />} titel="Gründungs-Token" unter="bei Spezl einladen" rechts={pfeil} onClick={geh('/einladen#token')} letzte />
             </>
           ) : (
             <>

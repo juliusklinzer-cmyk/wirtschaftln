@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ds';
 import { pushAbonnieren } from '@/app/(app)/termin/actions';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 
 function base64ToUint8Array(base64: string): Uint8Array {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -14,7 +15,7 @@ function base64ToUint8Array(base64: string): Uint8Array {
  * Hinweis-Zeile über der Termin-Karte (Zustand 3b), solange das Gerät noch
  * keine Push-Benachrichtigungen abonniert hat. Verschwindet nach dem Einschalten.
  */
-export function PushAktivieren() {
+export function PushAktivieren({ variante = 'karte' }: { variante?: 'karte' | 'zeile' } = {}) {
   const [zeigen, setZeigen] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
 
@@ -47,6 +48,20 @@ export function PushAktivieren() {
       setLaeuft(false);
     }
   };
+
+  if (variante === 'zeile') {
+    /* Dahoam, „Zu erledigen“: eine Zeile, Tipp schaltet ein */
+    return (
+      <ErledigenPunkt
+        icon={<Icon name="bell-ring" size={20} />}
+        titel="Benachrichtigungen"
+        unter="Wir sagen dir, sobald reserviert ist"
+        aktion={laeuft ? 'Moment…' : 'Einschalten'}
+        gesperrt={laeuft}
+        onClick={aktivieren}
+      />
+    );
+  }
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 'var(--r-md)', background: 'var(--info-bg)' }}>

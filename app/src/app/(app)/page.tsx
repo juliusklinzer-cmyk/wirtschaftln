@@ -10,27 +10,25 @@ import {
   getLetzterAbgeschlossenerTermin,
   orgaMussAussetzen,
   getBesucheFuerTermin,
-  getKasseFuerTermin,
   getVergabeStand,
   getAktiveMitglieder,
   getUmfragen,
-  type MitgliedStats,
   getBekannteWirtshaeuser,
   getCheckinsFuerTermin,
-  nachtragsfristOffen,
   getWirtshausById,
   getNaechsterTermin,
-  getStrafenFuerTermin,
   getPraesidentId,
+  getSaldo,
 } from '@/lib/queries';
 import { offeneAntraege, darfEntscheiden } from '@/lib/aufnahme';
 import { AufnahmeKarte, type AufnahmeZeile } from '@/components/domain/AufnahmeKarte';
 import { aufnahmeEntscheiden } from './spezln/actions';
 import { Scroll } from '@phosphor-icons/react/dist/ssr/Scroll';
+import { Handshake } from '@phosphor-icons/react/dist/ssr/Handshake';
 import { PTS, WACKELT_AB_UNENTSCHULDIGT, checkinOffen, bierdeckelOffen, abschlussOffen, berlinTag } from '@/lib/punkte';
 import { nowIso } from '@/lib/ids';
 import { aktuelleSaison } from '@/lib/saison';
-import { vergabeWechsel, wechselTexte, AEMTER_INFO, saisonBadges, feierTexte, praesidentInfo, pflichtVon } from '@/lib/badges';
+import { vergabeWechsel, AEMTER_INFO, saisonBadges, feierTexte, praesidentInfo, pflichtVon } from '@/lib/badges';
 import { praesidentGewaehlt } from '@/lib/praesident';
 import { jahressiegerVon, letzteVergabe, siegerMeta, siegerSpruch, siegerUrkundeGrund } from '@/lib/jahressieger';
 import { JahresFeier, type JahresFeierEintrag } from '@/components/domain/JahresFeier';
@@ -41,10 +39,9 @@ import { WahlErgebnis, type ErgebnisZeile } from '@/components/domain/WahlErgebn
 import { WahlKarte } from '@/components/domain/WahlKarte';
 import { SERIEN_ABZEICHEN } from '@/lib/serien';
 import { datumMittel, datumKurz, euro } from '@/lib/format';
-import { Card, Avatar, Icon, KlappenKopf } from '@/components/ds';
+import { Avatar, Icon, KlappenKopf } from '@/components/ds';
 import { ZusagenAuf } from '@/components/domain/ZusagenBlatt';
 import { AbstimmungsStand } from '@/components/domain/AbstimmungsStand';
-import { StreakChip } from '@/components/domain/StreakChip';
 import { PushAktivieren } from '@/components/domain/PushAktivieren';
 import { AppInstallieren } from '@/components/domain/AppInstallieren';
 import { WirtshausGfunden } from '@/components/domain/WirtshausGfunden';
@@ -53,9 +50,10 @@ import { strafenUebersicht, folgeWort, absageHinweis } from '@/lib/strafen-regel
 import { RichtungsKnopf } from '@/components/domain/RichtungsKnopf';
 import { BadgeFeier, type FeierBadge } from '@/components/domain/BadgeFeier';
 import { CheckinKarte } from '@/components/domain/CheckinKarte';
-import { MeiBewertung } from '@/components/domain/MeiBewertung';
-import { bewertungsDaten } from '@/lib/bewertungs-daten';
-import { meineBewertung, orgaSchnappen, wirtshausFestlegen } from './termin/actions';
+import { orgaSchnappen, wirtshausFestlegen } from './termin/actions';
+import { letzterAbendDaten, LetzterStammtisch, LetzterAbendBewertung } from '@/components/domain/LetzterStammtisch';
+import { ZuErledigen, ErledigenPunkt } from '@/components/domain/ZuErledigen';
+import { DahoamUebersicht } from '@/components/domain/DahoamUebersicht';
 import { UmfrageKarte } from '@/components/domain/UmfrageKarte';
 import { UmfragenBereich } from '@/components/domain/UmfrageNeu';
 import { HoamTitel } from '@/components/domain/HoamTitel';
@@ -278,9 +276,8 @@ export default async function HomePage() {
       <>
         <span style={eyebrowStil}>Nächster Stammtisch</span>
         <h2 style={{ ...titelStil, fontSize: 38 }}>Noch nix ausgemacht</h2>
-        <span style={zeileStil}>Es gibt no koan Termin. Leg oan an, dann schnappt sich wer den Organisator-Posten.</span>
+        <span style={zeileStil}>Leg einen Termin an, dann kann sich einer den Organisator-Posten schnappen.</span>
         <Link href="/termin" className="wn-press" style={goldKnopfStil}>Termin anlegen</Link>
-        <span style={hinweisStil}>Organisieren bringt bis zu +{PTS.orgaMax} WP, je nach Sternen {config.typ === 'stammhaus' ? 'für den Abend' : 'fürs Wirtshaus'}.</span>
       </>
     );
   } else {
@@ -323,18 +320,19 @@ export default async function HomePage() {
 
     if (termin.phase === 'planung' && !termin.planerId) {
       /* 2a: Termin steht, Orga frei */
+      const orgaGesperrt = orgaMussAussetzen(me.id);
       heroInhalt = (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <span style={eyebrowStil}>Nächster Stammtisch</span>
             {kalenderKnopf}
           </div>
-          <h2 style={{ ...titelStil, fontSize: 38 }}>Noch nix ausgemacht</h2>
+          {/* Das Datum steht schon, nur der Organisator fehlt */}
+          <h2 style={{ ...titelStil, fontSize: 38 }}>Wer organisiert’s?</h2>
           <span style={zeileStil}>
-            {datumMittel(termin.datum)} · {termin.zeit} · Der Organisator-Posten ist frei. Wer zuerst zugreift, plant den Abend.
+            {datumMittel(termin.datum)} · {termin.zeit} · {orgaGesperrt ? 'Der Posten ist noch frei.' : `Der Posten ist frei und bringt bis zu +${PTS.orgaMax} WP.`}
           </span>
-          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={orgaMussAussetzen(me.id)} />
-          <span style={hinweisStil}>Organisieren bringt bis zu +{PTS.orgaMax} WP, je nach Sternen {config.typ === 'stammhaus' ? 'für den Abend' : 'fürs Wirtshaus'}.</span>
+          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={orgaGesperrt} />
           {abstimmung}
         </>
       );
@@ -480,7 +478,7 @@ export default async function HomePage() {
             <div style={blockStil}>
               <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--gold-bright)' }}>Wer macht den nächsten Termin aus?</span>
               <span style={{ ...hinweisStil, color: 'rgba(246,240,226,0.75)' }}>
-                Mit „Wer war da“, der Erste bekommt +{PTS.terminAusmachen} WP. Der Deckel bleibt offen bis 3 Uhr.
+                Wer zuerst abhakt, wer da war, bekommt +{PTS.terminAusmachen} WP.
               </span>
               <Link href="/termin/abschluss" className="wn-press" style={goldKnopfStil}>Nächsten Termin ausmachen</Link>
             </div>
@@ -523,6 +521,9 @@ export default async function HomePage() {
 
   // Ab Tablet steht der Rang links auf Dahoam (Responsive Redesign 1a/1b)
   const rang = ladeRanglisteDaten(me.id);
+  // Letzter Stammtisch: die Kachel zeigt die Summe, die Karte darunter alles
+  const abend = letzter ? letzterAbendDaten({ letzter, meId: me.id, stats, saisonStart: saison.start }) : null;
+  const wahlBis = wahl ? `bis ${new Date(wahl.ende).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' })}` : '';
 
   return (
     <div className="wn-eintritt wn-dahoam wn-breit" style={{ padding: '20px 16px 28px', display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -535,467 +536,185 @@ export default async function HomePage() {
       })()}
       {wahlFeier && gewonnen && <BadgeFeier terminId={`wahl-${gewonnen.id}`} feiern={[wahlFeier]} />}
 
-      {/* Nur im Browser: App aufs Handy (am iPhone gehen Benachrichtigungen erst nach der Installation) */}
-      <div className="wn-hinweise" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <AufnahmeKarte antraege={antraege} entscheider={entscheider} entscheiden={aufnahmeEntscheiden} />
-        {pflichtenHinweis && (
-          <Link href="/stammtisch#pflichten" className="wn-press" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 18, background: 'var(--pergament)', border: '1.5px solid var(--gold)', textDecoration: 'none' }}>
-            <Scroll size={24} weight="fill" color="var(--gold-700)" style={{ flex: 'none' }} />
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--navy)' }}>Pflichten fürs neue Jahr</span>
-              <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4, color: 'var(--ink-500)' }}>Leg fest, was Präsident, Kassenwart und die Badge-Träger {pflichtenHinweis} tun müssen.</span>
-            </span>
-            <Icon name="chevron" size={18} color="var(--ink-300)" />
-          </Link>
-        )}
-        <AppInstallieren variante="hoam" />
-        <PushAktivieren />
-      </div>
-
       {hero}
+
+      {/* Alles, was auf mich wartet, als eine Liste. Ohne Zeile fällt der Block weg (auch die Zeilen, die erst im Browser entscheiden). */}
+      <ZuErledigen>
+        <ErledigenPunkt
+          aktiv={antraege.length > 0}
+          erledigt="Alles entschieden"
+          ton="gold"
+          icon={<Handshake size={20} weight="fill" />}
+          titel={antraege.length > 1 ? 'Aufnahmeanträge' : 'Aufnahmeantrag'}
+          unter={antraege.length === 1 ? `${antraege[0].name} will in die Runde` : `${antraege.length} wollen in die Runde`}
+          zahl={antraege.length}
+        >
+          <AufnahmeKarte antraege={antraege} entscheider={entscheider} entscheiden={aufnahmeEntscheiden} />
+        </ErledigenPunkt>
+        {pflichtenHinweis && (
+          <ErledigenPunkt
+            href="/stammtisch#pflichten"
+            ton="gold"
+            icon={<Scroll size={20} weight="fill" />}
+            titel="Pflichten fürs neue Jahr"
+            unter={`Festlegen, wer ${pflichtenHinweis} was tun muss`}
+          />
+        )}
+        {wahl && wahlInfo && (
+          <ErledigenPunkt
+            ton="gold"
+            icon={<Icon name="crown" size={20} />}
+            titel={wahl.stichwahl ? 'Stichwahl' : 'Präsidentenwahl'}
+            unter={`${wahlInfo.meineStimme ? 'Du hast gewählt' : 'Deine Stimme fehlt'}, offen bis ${new Date(wahl.ende).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' })}`}
+          >
+            <WahlKarte
+              wahlId={wahl.id}
+              jahr={wahl.jahr}
+              bisText={wahlBis}
+              kandidaten={mitglieder.filter((m) => wahlKandidaten(wahl)?.includes(m.id) ?? true).map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein }))}
+              stichwahl={wahl.stichwahl}
+              meineStimme={wahlInfo.meineStimme}
+              abgestimmt={wahlInfo.abgestimmt}
+              gesamt={mitglieder.length}
+            />
+          </ErledigenPunkt>
+        )}
+        {/* 3c: ab 3× unentschuldigt in Folge (Strafe laut Katalog) */}
+        {wackelt && (
+          <ErledigenPunkt
+            ton="rot"
+            icon={<Icon name="warning" size={20} />}
+            titel="Du wackelst"
+            unter={`${unentschuldigt}× unentschuldigt gefehlt`}
+          >
+            <div style={{ padding: 14, borderRadius: 'var(--r-md)', background: 'var(--strafe-bg)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-700)' }}>
+                {unentschuldigt}× unentschuldigt gefehlt{serieFolge ? `, dafür sind ${serieFolge} fällig` : ''}. Beim nächsten Stammtisch wieder dabei sein!
+              </span>
+              {PAYPAL_POOL_URL && (
+                <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...goldKnopfStil, minHeight: 44, fontSize: 14, borderRadius: 12 }}>
+                  Runde per PayPal zahlen{strafSumme > 0 ? ` · ${euro(strafSumme)}` : ''}
+                </a>
+              )}
+              {PAYPAL_POOL_URL && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Oder bar beim Kassenwart.</span>}
+            </div>
+          </ErledigenPunkt>
+        )}
+        {/* 3d: offene Strafen. Mit PayPal-Pool klappt die Wahl auf, sonst geht's direkt zur Kasse */}
+        {strafSumme > 0 && (
+          <ErledigenPunkt
+            href={PAYPAL_POOL_URL ? undefined : '/kasse'}
+            ton="rot"
+            icon={<Icon name="coins" size={20} />}
+            titel={`${meineStrafen.length} offene ${meineStrafen.length === 1 ? 'Strafe' : 'Strafen'}`}
+            unter="Bis zum nächsten Mal begleichen"
+            zahl={euro(strafSumme)}
+          >
+            {PAYPAL_POOL_URL ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-700)' }}>Per PayPal oder bar beim Kassenwart.</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ flex: 1, minHeight: 44, borderRadius: 12, background: 'var(--strafe)', color: '#fff', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    Per PayPal zahlen
+                  </a>
+                  <Link href="/kasse" className="wn-press" style={{ flex: 1, minHeight: 44, borderRadius: 12, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    Zur Kasse
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+          </ErledigenPunkt>
+        )}
+        {/* Offene Umfragen: meine Stimme fehlt noch */}
+        {offeneUmfragen.length > 0 && (
+          <ErledigenPunkt
+            icon={<Icon name="clipboard" size={20} />}
+            titel={offeneUmfragen.length === 1 ? 'Umfrage' : 'Umfragen'}
+            unter={offeneUmfragen.length === 1 ? offeneUmfragen[0].umfrage.frage : 'Deine Stimme fehlt'}
+            zahl={offeneUmfragen.length}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {offeneUmfragen.map((u) => (
+                <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
+              ))}
+            </div>
+          </ErledigenPunkt>
+        )}
+        {/* 3h: Bewertung des letzten Abends, 7 Tage offen. Danach steht die Wertung in der Karte „Letzter Stammtisch“ */}
+        {abend && abend.dabei && abend.bewertungsFenster && (
+          <ErledigenPunkt
+            aktiv={abend.bewertungOffen}
+            erledigt="Bewertet, vergelt’s Gott"
+            ton="gold"
+            icon={<Icon name="star" size={20} />}
+            titel={abend.stammhausAbend ? 'Wie war der Abend?' : 'Abend bewerten'}
+            unter={`${abend.wirtshaus?.name ?? 'Letzter Stammtisch'} · ${datumKurz(abend.letzter.datum)}`}
+            zahl={abend.stammhausAbend ? undefined : `+${PTS.bewertung} WP`}
+          >
+            <LetzterAbendBewertung daten={abend} startOffen />
+          </ErledigenPunkt>
+        )}
+        {/* Nur im Browser: App aufs Handy (am iPhone gehen Benachrichtigungen erst nach der Installation) */}
+        <AppInstallieren variante="zeile" />
+        <PushAktivieren variante="zeile" />
+      </ZuErledigen>
 
       <aside className="wn-nur-breit wn-dahoam-rang">
         <RangSpalte eintraege={rang.eintraege} aemter={rang.aemterListe} galerie={rang.galerie} badgeInfos={rang.badgeInfos} saisonLabel={rang.saison.label} />
       </aside>
 
       <div className="wn-spalte wn-dahoam-mitte">
-      {wahl && wahlInfo && (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel>{wahl.stichwahl ? 'Stichwahl' : 'Präsidentenwahl'}</HoamTitel>
-          <WahlKarte
-            wahlId={wahl.id}
-            jahr={wahl.jahr}
-            bisText={`bis ${new Date(wahl.ende).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' })}`}
-            kandidaten={mitglieder.filter((m) => wahlKandidaten(wahl)?.includes(m.id) ?? true).map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein }))}
-            stichwahl={wahl.stichwahl}
-            meineStimme={wahlInfo.meineStimme}
-            abgestimmt={wahlInfo.abgestimmt}
-            gesamt={mitglieder.length}
-          />
-        </section>
-      )}
+        {ergebnis && gewonnen && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <HoamTitel>Wahlergebnis</HoamTitel>
+            <WahlErgebnis jahr={gewonnen.jahr} zeilen={ergebnisZeilen(ergebnis.stimmen)} abgegeben={ergebnis.abgegeben} einstimmig={ergebnis.einstimmig} vorrunde={ergebnis.vorrunde ? ergebnisZeilen(ergebnis.vorrunde) : null} />
+          </section>
+        )}
 
-      {ergebnis && gewonnen && (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel>Wahlergebnis</HoamTitel>
-          <WahlErgebnis jahr={gewonnen.jahr} zeilen={ergebnisZeilen(ergebnis.stimmen)} abgegeben={ergebnis.abgegeben} einstimmig={ergebnis.einstimmig} vorrunde={ergebnis.vorrunde ? ergebnisZeilen(ergebnis.vorrunde) : null} />
-        </section>
-      )}
-
-      {/* 3c: ab 3× unentschuldigt in Folge (Strafe laut Katalog) */}
-      {wackelt && (
-        <div style={{ padding: 16, borderRadius: 16, background: 'var(--strafe-bg)', border: '1.5px solid var(--strafe)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="warning" size={24} color="var(--strafe)" />
-            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--strafe)' }}>Du wackelst!</span>
-          </div>
-          <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-700)' }}>
-            {unentschuldigt}× unentschuldigt gefehlt{serieFolge ? `, dafür sind ${serieFolge} fällig` : ''}. Beim nächsten Stammtisch wieder dabei sein!
-          </span>
-          {PAYPAL_POOL_URL && (
-            <a
-              href={PAYPAL_POOL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="wn-press"
-              style={{ ...goldKnopfStil, minHeight: 44, fontSize: 14, borderRadius: 12 }}
-            >
-              Runde per PayPal zahlen{strafSumme > 0 ? ` · ${euro(strafSumme)}` : ''}
-            </a>
-          )}
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>… oder bar beim Kassenwart.</span>
-        </div>
-      )}
-
-      {/* 3d: offene Strafen, ohne fällt der Block weg */}
-      {strafSumme > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 'var(--r-md)', background: 'var(--strafe-bg)', border: '1px solid rgba(192,57,43,0.25)' }}>
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span className="wn-tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--strafe)' }}>
-              {meineStrafen.length} offene {meineStrafen.length === 1 ? 'Strafe' : 'Strafen'} · {euro(strafSumme)}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>
-              Bis zum nächsten Stammtisch begleichen{PAYPAL_POOL_URL ? ', per PayPal oder bar beim Kassenwart.' : '.'}
-            </span>
-          </div>
-          {PAYPAL_POOL_URL ? (
-            <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ flex: 'none', height: 34, padding: '0 14px', borderRadius: 'var(--r-sm)', background: 'var(--strafe)', color: '#fff', fontSize: 13, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-              Zahlen
-            </a>
-          ) : (
-            <Link href="/kasse" className="wn-press" style={{ flex: 'none', height: 34, padding: '0 14px', borderRadius: 'var(--r-sm)', background: 'var(--strafe)', color: '#fff', fontSize: 13, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-              Zur Kasse
-            </Link>
-          )}
-        </div>
-      )}
-
-      {/* Offene Umfragen: dei Stimm’ fehlt no */}
-      {offeneUmfragen.length > 0 && (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel>{offeneUmfragen.length === 1 ? 'Umfrage' : 'Umfragen'}</HoamTitel>
-          {offeneUmfragen.map((u) => (
-            <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
-          ))}
-        </section>
-      )}
-
-      {letzter && <LetzterStammtisch letzter={letzter} meId={me.id} stats={stats} saisonStart={saison.start} />}
-
-      {/* Am Tablet und Desktop steht das in der Rang-Spalte */}
-      <div className="wn-nur-handy">
-        <SaisonKarte
-          me={meineStats}
-          allzeit={meineAllzeit}
-          rang={meinRang}
-          rangliste={rangliste}
-          schnapsAn={config.features.schnaps}
-          wackelt={wackelt}
-        />
-      </div>
-
-      {/* Wirtshaus entdeckt, darf jeder: landet als Pin auf der Karte, wer scho dort war, bewertet gleich mit. */}
-      <details
-        id="wirtshaus-gfunden"
-        style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-md)', overflow: 'hidden', scrollMarginTop: 12 }}
-      >
-        <KlappenKopf
-          pad="16px"
-          icon={<Icon name="pin-plus" size={22} />}
-          chip={
-            <span className="wn-tnum" style={{ flex: 'none', fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)' }}>
-              +{PTS.vorschlag} WP
-            </span>
+        {/* Am Handy vier Kacheln, die Details klappen darunter auf. Ab Tablet stehen Rang und Kasse als Spalten daneben. */}
+        <DahoamUebersicht
+          daten={{
+            stand: { platz: meinRang, wp: meineStats?.punkte ?? 0, serie: meineAllzeit?.streak ?? 0 },
+            letzter: abend ? { wp: abend.delta, datum: datumKurz(abend.letzter.datum), wirtshaus: abend.wirtshaus?.name ?? 'Stammtisch' } : null,
+            kasse: { stand: euro(getSaldo()), offen: strafSumme > 0 ? euro(strafSumme) : null },
+            umfragen: { laufend: alleUmfragen.length, offen: offeneUmfragen.length, beantwortet: beantworteteUmfragen.length },
+          }}
+          letzter={abend ? <LetzterStammtisch daten={abend} /> : null}
+          umfragen={
+            <UmfragenBereich anzahl={beantworteteUmfragen.length}>
+              {beantworteteUmfragen.map((u) => (
+                <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
+              ))}
+            </UmfragenBereich>
           }
-        >
-          {config.typ === 'stammhaus' ? 'Wirtshaus fürs Lexikon?' : 'Wirtshaus gefunden?'}
-        </KlappenKopf>
-        <div style={{ padding: '0 16px 16px' }}>
-          <WirtshausGfunden bekannte={getBekannteWirtshaeuser()} />
-        </div>
-      </details>
+        />
 
-      {/* Umfragen: neue starten + scho beantwortete mit Ergebnis */}
-      <UmfragenBereich anzahl={beantworteteUmfragen.length}>
-        {beantworteteUmfragen.map((u) => (
-          <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
-        ))}
-      </UmfragenBereich>
+        {/* Wirtshaus entdeckt, darf jeder: landet als Pin auf der Karte, wer schon dort war, bewertet gleich mit. */}
+        <details
+          id="wirtshaus-gfunden"
+          className="wn-weich"
+          style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-xs)', overflow: 'hidden', scrollMarginTop: 12 }}
+        >
+          <KlappenKopf
+            pad="16px"
+            icon={<Icon name="pin-plus" size={22} />}
+            chip={
+              <span className="wn-tnum" style={{ flex: 'none', fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)' }}>
+                +{PTS.vorschlag} WP
+              </span>
+            }
+          >
+            {config.typ === 'stammhaus' ? 'Wirtshaus fürs Lexikon?' : 'Wirtshaus gefunden?'}
+          </KlappenKopf>
+          <div style={{ padding: '0 16px 16px' }}>
+            <WirtshausGfunden bekannte={getBekannteWirtshaeuser()} />
+          </div>
+        </details>
       </div>
 
       <aside className="wn-nur-breit wn-dahoam-kasse">
         <KassenKarte meId={me.id} />
       </aside>
     </div>
-  );
-}
-
-/**
- * Letzter Stammtisch: woher die neuen WP kommen, wie sich der eigene Rang
- * verändert hat und wer wem ein Badge/Amt abgluchst hat.
- */
-function LetzterStammtisch({
-  letzter,
-  meId,
-  stats,
-  saisonStart,
-}: {
-  letzter: NonNullable<ReturnType<typeof getLetzterAbgeschlossenerTermin>>;
-  meId: string;
-  stats: MitgliedStats[];
-  saisonStart: string;
-}) {
-  const { wirtshaus } = getTerminMitWirtshaus(letzter);
-  // Liegt der Abend in der laufenden Saison, zählt die Saison-Rangliste,
-  // sonst (Saisonwechsel grad passiert) die Gesamt-Rangliste
-  const inSaison = letzter.datum >= saisonStart;
-  const statsNach = inSaison ? stats : getStats();
-  const statsVorher = getStats({ ...(inSaison ? { abDatum: saisonStart } : {}), ohneTerminId: letzter.id });
-
-  const vor = statsVorher.find((s) => s.member.id === meId);
-  const nach = statsNach.find((s) => s.member.id === meId);
-  if (!vor || !nach) return null;
-  // Abstimm-Bonus zählt LIVE beim Voten (Punkteflug + Header-Pill) und gehört
-  // deshalb nicht zur Abend-Ausbeute, hier rausgerechnet.
-  const delta = nach.punkte - vor.punkte - (nach.abstimmBonus - vor.abstimmBonus);
-
-  const rangVon = (liste: MitgliedStats[]) =>
-    [...liste].sort((a, b) => b.punkte - a.punkte).findIndex((s) => s.member.id === meId) + 1;
-  const rangVor = rangVon(statsVorher);
-  const rangNach = rangVon(statsNach);
-
-  // Punkte-Herkunft aus diesem Abend, Differenz der fest verbuchten Bestandteile
-  const besuche = getBesucheFuerTermin(letzter.id);
-  const meinBesuch = besuche.find((b) => b.memberId === meId);
-  const dabei = !!meinBesuch?.anwesend;
-  // Mei Bewertung direkt in der Karte: Knopf solange no ned bewertet,
-  // danach die eigene Wertung samt Team-Schnitt (7-Tage-Fenster)
-  const bewertung = bewertungsDaten(besuche, meId);
-  const bewertungsFenster = nachtragsfristOffen(letzter.abgeschlossenAm);
-  const meineRunden = getKasseFuerTermin(letzter.id).filter(
-    (k) => k.kind === 'runde' && k.memberId === meId && k.status !== 'aufgehoben',
-  ).length;
-  const serienDelta = nach.serienBonus - vor.serienBonus;
-  const fehlDelta = nach.fehlMalus - vor.fehlMalus;
-  const bewertungDelta = nach.bewertungsBonus - vor.bewertungsBonus;
-  const textDelta = nach.textBonus - vor.textBonus;
-  const checkinDelta = nach.checkinBonus - vor.checkinBonus;
-  const vorschlagDelta = nach.vorschlagPunkte - vor.vorschlagPunkte;
-  const orgaDelta = nach.orgaSumme - vor.orgaSumme;
-  const posten: Array<[string, number]> = [];
-  if (dabei) posten.push(['Dabei', PTS.teilnahme]);
-  if (checkinDelta !== 0) posten.push(['Als Erster eingecheckt', checkinDelta]);
-  if (dabei && meinBesuch!.hoiben > 0) posten.push([`${meinBesuch!.hoiben} Hoibe`, meinBesuch!.hoiben * PTS.hoibe]);
-  if (dabei && meinBesuch!.taxi) posten.push(['Gfahren', PTS.taxi]);
-  if (letzter.planerId === meId) posten.push(['Organisiert', orgaDelta]);
-  if (letzter.erfasstVon === meId) posten.push(['Nächsten Termin ausgemacht', PTS.terminAusmachen]);
-  else if (!letzter.erfasstVon && letzter.abgeschlossenVon === meId) posten.push(['Abgschlossen', PTS.abschluss]);
-  if (meineRunden > 0) posten.push([meineRunden === 1 ? 'Runde gschmissen' : `${meineRunden} Runden`, meineRunden * PTS.runde]);
-  if (bewertungDelta !== 0) posten.push(['Abend bewertet', bewertungDelta]);
-  if (textDelta !== 0) posten.push(['Bewertung gschrieben', textDelta]);
-  if (vorschlagDelta !== 0) posten.push(['Dei Wirtshaus-Vorschlag', vorschlagDelta]);
-  if (serienDelta !== 0) posten.push(['Serienbonus', serienDelta]);
-  if (fehlDelta !== 0) posten.push(['Gfehlt', fehlDelta]);
-  // Strafen aus dem Katalog, die WP kosten (Geld steht in der Kasse)
-  for (const st of getStrafenFuerTermin(letzter.id)) if (st.memberId === meId && st.art === 'eigene' && st.status === 'offen' && st.wp) posten.push([st.name, st.wp]);
-
-  // Badge-/Amt-Wechsel durch diesen Abend
-  const mitglieder = getAktiveMitglieder();
-  const nameVon = (id: string) => {
-    const m = mitglieder.find((x) => x.id === id);
-    return m ? anzeigeName(m) : '—';
-  };
-  const wechsel = vergabeWechsel(getVergabeStand(letzter.id), getVergabeStand());
-  const kachelLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' };
-  const config = tenantConfig();
-  // Stammhaus-Abend: „Euer Stammhaus“ statt Bezirk, koa Sterne, nur Brodn & Schmarrn (Hoam · Stammhaus 5a)
-  const stammhausAbend = config.typ === 'stammhaus' && !!wirtshaus && wirtshaus.id === config.stammhausWirtshausId;
-
-  return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel>Letzter Stammtisch</HoamTitel>
-      <Card pad={0} style={{ overflow: 'hidden' }}>
-        {/* Wirtshaus-Kopf mit Foto, gedeckelt, damit die Karte ned den halben Schirm frisst */}
-        <div style={{ position: 'relative', background: 'var(--grad-navy)' }}>
-          {wirtshaus?.photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={wirtshaus.photoUrl} alt={wirtshaus.name} style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }} />
-          ) : (
-            <div style={{ height: 96 }} />
-          )}
-          <div style={{ position: 'absolute', inset: 'auto 0 0 0', height: 90, background: 'linear-gradient(180deg, rgba(7,25,58,0) 0%, rgba(7,25,58,0.85) 100%)' }} />
-          <div style={{ position: 'absolute', left: 16, right: 16, bottom: 12, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
-            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--gold-bright)', textShadow: '0 1px 4px rgba(0,0,0,0.4)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {wirtshaus?.name ?? 'Stammtisch'}
-              </span>
-              {(stammhausAbend || wirtshaus?.bezirk) && (
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(246,240,226,0.85)', marginTop: 2 }}>{stammhausAbend ? 'Euer Stammhaus' : wirtshaus?.bezirk}</span>
-              )}
-            </div>
-            <span className="wn-tnum" style={{ flex: 'none', fontSize: 11, fontWeight: 800, color: 'var(--pergament)', background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 999, padding: '3px 10px', whiteSpace: 'nowrap' }}>
-              {datumKurz(letzter.datum)}
-            </span>
-          </div>
-        </div>
-
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Ausbeute & Rang als Kacheln */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <div style={{ background: 'var(--navy)', color: 'var(--pergament)', borderRadius: 'var(--r-md)', padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: delta >= 0 ? 'var(--gold-bright)' : '#F0A49A' }}>
-                {delta >= 0 ? '+' : ''}{delta} <span style={{ fontSize: 16 }}>WP</span>
-              </span>
-              <span style={{ ...kachelLabel, color: 'rgba(246,240,226,0.7)' }}>{dabei ? 'Eingesackt' : 'Nicht dabei'}</span>
-            </div>
-            <div style={{ background: 'var(--pergament)', borderRadius: 'var(--r-md)', padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                {rangVor}
-                <Icon name="arrow-right" size={18} stroke={3} />
-                {rangNach}
-                <span style={{ fontSize: 18, marginLeft: 2, color: rangNach < rangVor ? 'var(--erfolg)' : rangNach > rangVor ? 'var(--strafe)' : 'var(--ink-300)' }}>
-                  {rangNach < rangVor ? '▲' : rangNach > rangVor ? '▼' : '='}
-                </span>
-              </span>
-              <span style={{ ...kachelLabel, color: 'var(--ink-500)' }}>Dein Rang</span>
-            </div>
-          </div>
-
-          {posten.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {posten.map(([label, wp]) => (
-                <span key={label} className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, padding: '6px 11px', borderRadius: 999, background: 'var(--info-bg)', color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                  {label} <strong style={{ color: wp >= 0 ? 'var(--muc-blau)' : 'var(--strafe)' }}>{wp >= 0 ? '+' : ''}{wp}</strong>
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* 3h: Bewertung in drei Stufen (Knopf → Formular → Wertung), 7 Tage offen.
-              Danach bleibt die abgegebene Wertung als stille Zeile stehen. */}
-          {dabei && bewertungsFenster && (
-            <MeiBewertung
-              variante="eingebettet"
-              wirtshausName={wirtshaus?.name ?? null}
-              initial={bewertung.initial}
-              team={bewertung.team}
-              action={meineBewertung.bind(null, letzter.id)}
-              ohneSterne={stammhausAbend}
-            />
-          )}
-          {dabei && !bewertungsFenster && stammhausAbend && (bewertung.initial.brodnGessen || bewertung.initial.kaisiProbiert || bewertung.initial.kommentar) && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: 'var(--ink-50)', fontSize: 13 }}>
-              <span style={{ fontWeight: 700, color: 'var(--ink-700)' }}>Brodn & Schmarrn</span>
-              <span style={{ fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap', display: 'flex', gap: 10 }}>
-                <span style={{ color: bewertung.initial.brodnGessen ? 'var(--erfolg)' : 'var(--ink-300)' }}>Brodn {bewertung.initial.brodnGessen ? '✓' : '–'}</span>
-                <span style={{ color: bewertung.initial.kaisiProbiert ? 'var(--erfolg)' : 'var(--ink-300)' }}>Schmarrn {bewertung.initial.kaisiProbiert ? '✓' : '–'}</span>
-              </span>
-            </div>
-          )}
-          {dabei && !bewertungsFenster && !stammhausAbend && bewertung.initial.sterne != null && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: 'var(--ink-50)', fontSize: 13 }}>
-              <span style={{ fontWeight: 700, color: 'var(--ink-700)' }}>Deine Wertung</span>
-              <span className="wn-tnum" style={{ fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                {bewertung.initial.sterne.toFixed(1).replace('.', ',')} <span style={{ color: 'var(--gold)' }}>★</span>
-                {bewertung.team.anzahl > 1 && (
-                  <span style={{ fontWeight: 700, color: 'var(--ink-300)' }}> · Team Ø {bewertung.team.schnitt.toFixed(1).replace('.', ',')}</span>
-                )}
-              </span>
-            </div>
-          )}
-
-          {wechsel.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12, borderTop: '1px solid var(--ink-100)' }}>
-              <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--navy)' }}>
-                {wechsel.length} {wechsel.length === 1 ? 'Badge gewandert' : 'Badges gewandert'}
-              </span>
-              {wechsel.map((w) => (
-                <span key={w.key} style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-700)', lineHeight: 1.45 }}>
-                  {wechselTexte(w, nameVon(w.neuId)).anAlle}
-                  {w.altId && <span style={{ color: 'var(--ink-300)' }}> (vorher {nameVon(w.altId)})</span>}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </Card>
-    </section>
-  );
-}
-
-/**
- * Saison-Karte: eigene WP groß, Abstand zum Platz davor (oder Vorsprung),
- * Fortschrittsbalken bis zur Spitze, drei Kennzahlen mit Platz, drunter die
- * Serie als Kästchen (gefüllt = laufende Serie, gestrichelt = bis zum Rekord).
- */
-function SaisonKarte({
-  me,
-  allzeit,
-  rang,
-  rangliste,
-  schnapsAn,
-  wackelt,
-}: {
-  me: MitgliedStats | undefined;
-  allzeit: MitgliedStats | undefined;
-  rang: number;
-  rangliste: MitgliedStats[];
-  schnapsAn: boolean;
-  wackelt: boolean;
-}) {
-  const wp = me?.punkte ?? 0;
-  const spitze = rangliste[0]?.punkte ?? 0;
-  const davor = rang > 1 ? rangliste[rang - 2] : null;
-  const dahinter = rang === 1 ? rangliste[1] : null;
-  let abstand: string;
-  if (rang === 0 || !me) abstand = 'No koane Punkte, des ändert sich beim nächsten Stammtisch.';
-  else if (rang === 1) abstand = dahinter ? `Platz 1 · ${wp - dahinter.punkte} WP vor ${anzeigeName(dahinter.member)}` : 'Platz 1';
-  else if (davor!.punkte === wp) abstand = `Platz ${rang} · gleichauf mit ${anzeigeName(davor!.member)}`;
-  else abstand = `Platz ${rang} · ${davor!.punkte - wp} WP hinter ${anzeigeName(davor!.member)}`;
-  const fortschritt = spitze > 0 ? Math.min(100, Math.round((wp / spitze) * 100)) : 0;
-  // Platz-Kreis: Stockerl in Gold (wia im Design), dahinter weiß
-  const stockerl = rang >= 1 && rang <= 3;
-
-  const platzIn = (feld: 'hoiben' | 'abende' | 'schnaps') =>
-    me ? [...rangliste].sort((a, b) => b[feld] - a[feld]).findIndex((s) => s.member.id === me.member.id) + 1 : 0;
-  const spalten: Array<[number, string, number]> = [
-    [me?.hoiben ?? 0, 'Hoibe', platzIn('hoiben')],
-    ...(schnapsAn ? ([[me?.schnaps ?? 0, 'Schnaps', platzIn('schnaps')]] as Array<[number, string, number]>) : []),
-    [me?.abende ?? 0, 'Abende', platzIn('abende')],
-  ];
-
-  const streak = allzeit?.streak ?? 0;
-  const rekord = allzeit?.bestStreak ?? 0;
-  const kaestchen = Math.min(10, Math.max(streak, rekord, 1));
-
-  return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel>Saison</HoamTitel>
-      <Card pad={0} style={{ overflow: 'hidden' }}>
-        <div style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-            <span className="wn-tnum" style={{ fontSize: 44, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--muc-blau)' }}>
-              {wp} <span style={{ fontSize: 16, color: 'var(--gold-700)' }}>WP</span>
-            </span>
-            <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{abstand}</span>
-          </div>
-          {rang > 0 && (
-            <span
-              className="wn-tnum"
-              style={{
-                width: 52, height: 52, flex: 'none', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 20, fontWeight: 800,
-                background: stockerl ? 'var(--grad-gold)' : 'var(--weiss)', color: stockerl ? 'var(--navy-900)' : 'var(--navy)',
-                border: stockerl ? 'none' : '1.5px solid var(--ink-100)', boxShadow: stockerl ? 'var(--sh-gold)' : 'var(--sh-xs)',
-              }}
-            >
-              {rang}
-            </span>
-          )}
-        </div>
-        <div style={{ margin: '0 18px', height: 8, borderRadius: 999, background: 'var(--ink-100)', overflow: 'hidden' }}>
-          <div style={{ height: '100%', borderRadius: 999, background: 'var(--muc-blau)', width: `${fortschritt}%`, transition: 'width 500ms cubic-bezier(0.22, 1, 0.36, 1)' }} />
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spalten.length}, 1fr)`, marginTop: 18, borderTop: '1px solid var(--ink-100)' }}>
-          {spalten.map(([wert, label, platz], i) => (
-            <div key={label} style={{ padding: '14px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, borderRight: i < spalten.length - 1 ? '1px solid var(--ink-100)' : 'none' }}>
-              <span className="wn-tnum" style={{ fontSize: 24, fontWeight: 800, color: 'var(--navy)' }}>{wert}</span>
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
-              {platz > 0 && <span className="wn-tnum" style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-700)' }}>Platz {platz}</span>}
-            </div>
-          ))}
-        </div>
-        <div style={{ padding: '14px 18px', background: 'var(--pergament)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          {streak >= 0 ? (
-            <>
-              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {Array.from({ length: kaestchen }, (_, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      width: 14, height: 14, borderRadius: 4,
-                      background: i < streak ? 'var(--gold)' : 'transparent',
-                      border: i < streak ? 'none' : '1.5px dashed var(--gold-600)',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                ))}
-              </div>
-              <span className="wn-tnum" style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700, color: 'var(--navy)' }}>
-                {streak > 0 ? `${streak}er-Serie` : 'Koa Serie'}
-                {rekord > 0 && <span style={{ fontWeight: 600, color: 'var(--ink-500)' }}> · Rekord {rekord}</span>}
-              </span>
-            </>
-          ) : (
-            <>
-              <StreakChip streak={streak} bestStreak={rekord} wackelt={wackelt} />
-              <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>
-                {wackelt ? 'Du wackelst, beim nächsten Stammtisch wieder dabei sein!' : 'Beim nächsten Stammtisch wieder dabei sein!'}
-              </span>
-            </>
-          )}
-        </div>
-      </Card>
-    </section>
   );
 }

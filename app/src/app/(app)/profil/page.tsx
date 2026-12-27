@@ -20,11 +20,9 @@ import { ProfilBearbeiten } from './profil-bearbeiten';
 import { ProfilForm, type ProfilWerte } from './profil-form';
 import { Einstellungen } from './einstellungen';
 import { Schliessen } from './schliessen';
-import { tokenErzeugen, tokenWidmen, tokenAnfragen, feedbackAbschicken, mailEinstellungSpeichern, kontoLoeschen } from './actions';
+import { feedbackAbschicken, mailEinstellungSpeichern, kontoLoeschen } from './actions';
 import { logout } from '@/app/login/actions';
 import { tenantConfig } from '@/lib/tenant-config';
-import { tokensFuerProfil, tokenLink, tokenAnspruch } from '@/lib/gruendung';
-import { findGruppe } from '@/lib/db/directory';
 import { currentTenant, db, members } from '@/lib/db';
 import { datumKurz, datumMitJahr } from '@/lib/format';
 
@@ -43,9 +41,6 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
   const me = await getCurrentMember();
   if (!me) redirect('/login');
   const config = tenantConfig();
-  // 🎟️ Gründungs-Token (Token-Verzeichnis-Redesign): beim Gründer die eigenen, sonst
-  // (nur Admins) die des Stammtischs samt Fristen und Anfragen, lazy gemünzt
-  const tokenProfil = me.erstanmeldung ? null : tokensFuerProfil(me);
   const saison = aktuelleSaison();
   const statsSaison = getStats({ abDatum: saison.start });
   const statsAllzeit = getStats();
@@ -104,46 +99,6 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
 
   const leer = steckbriefLeer(me);
 
-  // Token-Bereich fürs Einstellungs-Blatt (Namen der Widmenden aus dem eigenen Mandanten)
-  const gruppe = currentTenant().gruppe;
-  const nameVon = (id: string) => {
-    if (id === me.id) return 'dir';
-    const m = db.select().from(members).where(eq(members.id, id)).get();
-    return m ? anzeigeName(m) : '—';
-  };
-  const tokenBereich = tokenProfil
-    ? {
-        tokens: tokenProfil.tokens.map((t) => {
-          const g = t.eingeloestVonGruppeId ? findGruppe(t.eingeloestVonGruppeId) : null;
-          return {
-            token: t.token,
-            link: tokenLink(t.token),
-            widmung: t.widmung,
-            gewidmetZeile: t.widmung ? `von ${nameVon(t.memberId)}${t.gewidmetAm ? ` · ${datumKurz(t.gewidmetAm.slice(0, 10))}` : ''}` : null,
-            eingeloest: t.status === 'eingeloest' ? { gruppeName: g?.name ?? '—', stadt: g?.stadt ?? null, am: t.eingeloestAm ? datumKurz(t.eingeloestAm.slice(0, 10)) : '—' } : null,
-          };
-        }),
-        // Fristen fürn Stammtisch sieht nur der Admin; normale Spezl haben nur ihr Weihnachtsgeschenk
-        fristen: gruppe.istGruender || me.role !== 'admin'
-          ? []
-          : (() => {
-              const { gesperrt } = tokenAnspruch(gruppe);
-              return [2, 6].map((monate, i) => {
-                const offen = gesperrt.find((f) => f.nr === i + 1);
-                const ab = offen ? offen.ab : null;
-                const d = ab ?? new Date(new Date(gruppe.createdAt).setMonth(new Date(gruppe.createdAt).getMonth() + monate)).toISOString();
-                return { nr: i + 1, monate, abLang: datumMitJahr(d.slice(0, 10)), abKurz: datumKurz(d.slice(0, 10)), offen: !!offen };
-              });
-            })(),
-        gruendung: datumKurz(gruppe.createdAt.slice(0, 10)),
-        anfragen: tokenProfil.anfragen.map((a) => ({ id: a.id, status: a.status, am: datumKurz((a.entschiedenAm ?? a.createdAt).slice(0, 10)), grund: a.grund })),
-        darfAnfragen: tokenProfil.darfAnfragen,
-        eigene: me.role !== 'admin',
-        widmen: tokenWidmen,
-        anfrageSchicken: tokenProfil.darfAnfragen || tokenProfil.anfragen.length > 0 ? tokenAnfragen : undefined,
-        neuerToken: tokenProfil.darfMuenzen ? tokenErzeugen : undefined,
-      }
-    : null;
 
   return (
     <div className="wn-eintritt" style={{ padding: 'calc(14px + var(--wn-oben)) 16px 32px', display: 'flex', flexDirection: 'column', gap: 24, position: 'relative' }}>
@@ -233,10 +188,11 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
         )}
       </section>
 
-      {/* ── Einstellungen ── */}
+      {/* ── Einstellungen (Anker fürs Profil-Menü) ── */}
+      <span id="einstellungen" aria-hidden style={{ scrollMarginTop: 12 }} />
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <HoamTitel>Einstellungen</HoamTitel>
-        <Einstellungen token={tokenBereich} gaudi={config.features.daniModus} logout={logout} kontoLoeschen={kontoLoeschen} feedback={config.istGruender ? undefined : feedbackAbschicken} mails={{ werte: { termin: me.mailTermin, erinnerung: me.mailErinnerung, kasse: me.mailKasse }, speichern: mailEinstellungSpeichern }} />
+        <Einstellungen gaudi={config.features.daniModus} logout={logout} kontoLoeschen={kontoLoeschen} feedback={config.istGruender ? undefined : feedbackAbschicken} mails={{ werte: { termin: me.mailTermin, erinnerung: me.mailErinnerung, kasse: me.mailKasse }, speichern: mailEinstellungSpeichern }} />
       </section>
     </div>
   );

@@ -79,7 +79,7 @@ export default async function VerzeichnisPage() {
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <HoamTitel action={<span style={bereichHinweisStil}>{anfragen.length}</span>}>Offene Anfragen</HoamTitel>
         {anfragen.length === 0 && (
-          <div style={{ ...karteStil, padding: 16, fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>Grad keine. Stammtisch-Admins können im Profil einen weiteren Token anfragen.</div>
+          <div style={{ ...karteStil, padding: 16, fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>Grad keine. Stammtisch-Admins können bei „Spezl einladen“ einen weiteren Token anfragen.</div>
         )}
         {anfragen.map(({ anfrage, gruppe, vonName }) => (
           <div key={anfrage.id} style={{ ...karteStil, border: '1.5px solid var(--gold)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>

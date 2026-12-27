@@ -219,7 +219,7 @@ export function WeihnachtsGeschenk({
           <button type="button" onClick={verschenken} disabled={knopfAus} className="wn-press" style={{ ...goldKnopf, ...rein(1.4), opacity: (knopfAus ? 0.6 : 1) * rein(1.4).opacity }}>
             <ShareNetwork size={18} weight="fill" />{laeuft ? 'Moment …' : 'Per WhatsApp verschenken'}
           </button>
-          <button type="button" onClick={zu} style={{ ...leiseKnopf, ...rein(1.6) }}>Später im Profil unter Gründungs-Token</button>
+          <button type="button" onClick={zu} style={{ ...leiseKnopf, ...rein(1.6) }}>Später im Menü unter Gründungs-Token</button>
         </>
       )}
     </div>

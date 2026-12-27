@@ -31,7 +31,7 @@ export async function tokenErzeugen() {
   const me = await getCurrentMember();
   if (!me || me.role !== 'admin' || !tenantConfig().istGruender) return;
   neuerToken(me.id, gruenderGruppeId(), 'admin');
-  revalidatePath('/profil');
+  revalidatePath('/einladen');
 }
 
 /** Token widmen („Sepp aus Regensburg“), erst danach lässt er sich teilen. */
@@ -40,7 +40,7 @@ export async function tokenWidmen(token: string, widmung: string): Promise<{ feh
   if (!me) return { fehler: 'Ned angemeldet.' };
   const fehler = tokenWidmenFuer(me, String(token ?? ''), String(widmung ?? ''));
   if (fehler) return { fehler };
-  revalidatePath('/profil');
+  revalidatePath('/einladen');
   return {};
 }
 
@@ -51,7 +51,7 @@ export async function tokenAnfragen(grund: string): Promise<{ fehler?: string }>
   const fehler = anfrageStellen(me, String(grund ?? ''));
   if (fehler) return { fehler };
   await benachrichtigeAnfrage(anzeigeName(me), String(grund ?? '').trim().slice(0, 300));
-  revalidatePath('/profil');
+  revalidatePath('/einladen');
   return {};
 }
 

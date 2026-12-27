@@ -48,10 +48,10 @@ export async function anfrageEntscheidenAction(id: string, entscheidung: 'freige
       if (!m) return;
       name = m.spitzname || m.vorname || m.name;
       const titel = entscheidung === 'freigegeben' ? '🎟️ Token freigegeben' : 'Token-Anfrage abgelehnt';
-      const text = entscheidung === 'freigegeben' ? 'Euer weiterer Gründungs-Token liegt im Profil. Gleich widmen und teilen.' : 'Eure Token-Anfrage wurde diesmal abgelehnt. Frag beim Wirtschaftln nach, wenn du magst.';
+      const text = entscheidung === 'freigegeben' ? 'Euer weiterer Gründungs-Token liegt bei „Spezl einladen“. Gleich widmen und teilen.' : 'Eure Token-Anfrage wurde diesmal abgelehnt. Frag beim Wirtschaftln nach, wenn du magst.';
       await Promise.allSettled([
-        pushAn([m.id], titel, text, '/profil'),
-        mailAn([m.email], titel, `Servus ${name}!\n\n${text}\n\n→ ${appUrl('/profil')}\n\nDeine Wirtschaftln-App`),
+        pushAn([m.id], titel, text, '/einladen#token'),
+        mailAn([m.email], titel, `Servus ${name}!\n\n${text}\n\n→ ${appUrl('/einladen#token')}\n\nDeine Wirtschaftln-App`),
       ]);
     }, { auchGesperrt: true });
   } catch (err) {

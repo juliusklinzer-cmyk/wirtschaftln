@@ -10,7 +10,8 @@ import { PunkteInfo } from '@/components/domain/PunkteInfo';
 import { UserCircle } from '@phosphor-icons/react/dist/ssr/UserCircle';
 import { Medal } from '@phosphor-icons/react/dist/ssr/Medal';
 import { UserPlus } from '@phosphor-icons/react/dist/ssr/UserPlus';
-import { Bell } from '@phosphor-icons/react/dist/ssr/Bell';
+import { UsersThree } from '@phosphor-icons/react/dist/ssr/UsersThree';
+import { Ticket } from '@phosphor-icons/react/dist/ssr/Ticket';
 import { Info } from '@phosphor-icons/react/dist/ssr/Info';
 import { Gear } from '@phosphor-icons/react/dist/ssr/Gear';
 import { BookOpen } from '@phosphor-icons/react/dist/ssr/BookOpen';
@@ -51,6 +52,7 @@ export function AppBar({
   badges,
   amt,
   verzeichnis = null,
+  token = false,
   stammhaus = false,
   darfVerwalten = false,
   gaudi = false,
@@ -74,6 +76,8 @@ export function AppBar({
   amt: string | null;
   /** Nur Gründer-Admins: Zeile „Alle Stammtische“ mit offenen Anfragen */
   verzeichnis?: { anfragen: number } | null;
+  /** Zeile „Gründungs-Token“ im Profil-Menü */
+  token?: boolean;
   /** Stammhaus: der Karten-Tab heißt Lexikon */
   stammhaus?: boolean;
   /** Admin oder Präsident: im Zahnrad-Fenster die Stammtisch-Verwaltung */
@@ -270,6 +274,7 @@ export function AppBar({
           badges={badges}
           amt={amt}
           verzeichnis={verzeichnis}
+          token={token}
           onLogout={onLogout}
           onClose={() => setMenu(false)}
           onPunkte={() => { setMenu(false); setJournal(true); }}
@@ -293,6 +298,7 @@ function ProfilMenue({
   badges,
   amt,
   verzeichnis = null,
+  token = false,
   onLogout,
   onClose,
   onPunkte,
@@ -306,6 +312,7 @@ function ProfilMenue({
   badges: number;
   amt: string | null;
   verzeichnis?: { anfragen: number } | null;
+  token?: boolean;
   onLogout: () => Promise<void>;
   onClose: () => void;
   /** Punkte-Kachel: öffnet „Meine WP“ */
@@ -339,6 +346,9 @@ function ProfilMenue({
       <CaretRight size={16} color="var(--ink-200)" />
     </>
   );
+  const gruppeStil: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6 };
+  const gruppeLabel: React.CSSProperties = { padding: '0 6px', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)' };
+  const karte: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 18, overflow: 'hidden' };
   const kachel: React.CSSProperties = { borderRadius: 16, padding: 12, display: 'flex', flexDirection: 'column', gap: 2 };
   const kachelLabel: React.CSSProperties = { fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' };
 
@@ -398,25 +408,44 @@ function ProfilMenue({
           </div>
         </div>
 
-        <div style={{ background: 'var(--weiss)', borderRadius: 18, overflow: 'hidden' }}>
-          <Link onClick={onClose} href="/profil" style={zeileStil}><Zeile icon={UserCircle} label="Mein Profil" hint="Steckbrief" /></Link>
-          <Link onClick={onClose} href="/profil#badges" style={zeileStil}><Zeile icon={Medal} label="Badges & Ämter" hint={String(badges)} /></Link>
-          <Link onClick={onClose} href="/einladen" style={zeileStil}><Zeile icon={UserPlus} label="Spezl einladen" /></Link>
-          <Link onClick={onClose} href="/profil#push" style={zeileStil}><Zeile icon={Bell} label="Benachrichtigungen" hint={push || undefined} /></Link>
-          <PunkteInfo
-            knopf={(oeffnen) => (
-              <button type="button" onClick={oeffnen} style={zeileStil}>
-                <Zeile icon={Info} label="Punktesystem" />
-              </button>
+        {/* Drei Gruppen (WIR-061): erst die Person, dann der Stammtisch, dann die App */}
+        <div style={gruppeStil}>
+          <span style={gruppeLabel}>Ich</span>
+          <div style={karte}>
+            <Link onClick={onClose} href="/profil" style={zeileStil}><Zeile icon={UserCircle} label="Mein Profil" hint="Steckbrief" /></Link>
+            <Link onClick={onClose} href="/profil#badges" style={{ ...zeileStil, borderWidth: 0 }}><Zeile icon={Medal} label="Badges & Ämter" hint={String(badges)} /></Link>
+          </div>
+        </div>
+
+        <div style={gruppeStil}>
+          <span style={gruppeLabel}>Stammtisch</span>
+          <div style={karte}>
+            <Link onClick={onClose} href="/stammtisch" style={zeileStil}><Zeile icon={UsersThree} label="Unser Stammtisch" hint={isAdmin ? 'verwalten' : 'Steckbrief & Strafen'} /></Link>
+            <Link onClick={onClose} href="/einladen" style={token || (isAdmin && verzeichnis) ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile icon={UserPlus} label="Spezl einladen" /></Link>
+            {token && (
+              <Link onClick={onClose} href="/einladen#token" style={isAdmin && verzeichnis ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile icon={Ticket} label="Gründungs-Token" hint="neuer Stammtisch" /></Link>
             )}
-          />
-          <Link onClick={onClose} href="/willkommen" style={zeileStil}><Zeile icon={BookOpen} label="So geht’s" hint="Erklär-Slides" /></Link>
-          {isAdmin && verzeichnis && (
-            <Link onClick={onClose} href="/verzeichnis" style={zeileStil}>
-              <Zeile icon={TreeStructure} label="Alle Stammtische" hint={verzeichnis.anfragen > 0 ? `${verzeichnis.anfragen} Anfrage${verzeichnis.anfragen === 1 ? '' : 'n'} offen` : 'Verzeichnis'} />
-            </Link>
-          )}
-          <Link onClick={onClose} href="/stammtisch" style={{ ...zeileStil, borderWidth: 0 }}><Zeile icon={Gear} label="Unser Stammtisch" hint={isAdmin ? 'verwalten' : 'Steckbrief & Strafen'} /></Link>
+            {isAdmin && verzeichnis && (
+              <Link onClick={onClose} href="/verzeichnis" style={{ ...zeileStil, borderWidth: 0 }}>
+                <Zeile icon={TreeStructure} label="Alle Stammtische" hint={verzeichnis.anfragen > 0 ? `${verzeichnis.anfragen} Anfrage${verzeichnis.anfragen === 1 ? '' : 'n'} offen` : 'Verzeichnis'} />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div style={gruppeStil}>
+          <span style={gruppeLabel}>App</span>
+          <div style={karte}>
+            <Link onClick={onClose} href="/profil#einstellungen" style={zeileStil}><Zeile icon={Gear} label="Einstellungen" hint={push ? `Mitteilungen ${push.toLowerCase()}` : 'Mitteilungen, Mails'} /></Link>
+            <PunkteInfo
+              knopf={(oeffnen) => (
+                <button type="button" onClick={oeffnen} style={zeileStil}>
+                  <Zeile icon={Info} label="Punktesystem" />
+                </button>
+              )}
+            />
+            <Link onClick={onClose} href="/willkommen" style={{ ...zeileStil, borderWidth: 0 }}><Zeile icon={BookOpen} label="So geht’s" hint="Erklär-Slides" /></Link>
+          </div>
         </div>
 
         <button

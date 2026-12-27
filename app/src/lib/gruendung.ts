@@ -148,6 +148,13 @@ export function tokensFuerProfil(me: { id: string; role: string }): TokenProfil 
   };
 }
 
+/** Gibt es für den Spezl etwas zu Gründungs-Tokens zu sehen? Ohne zu münzen, fürs Menü. */
+export function hatTokenBereich(me: { id: string; role: string }): boolean {
+  const gruppe = currentTenant().gruppe;
+  if (gruppe.istGruender || me.role === 'admin') return true;
+  return tokensFuerMitglied(me.id).some((t) => t.gruppeId === gruppe.id);
+}
+
 /** Darf der Spezl diesen Token widmen/teilen? (eigener Gründer-Token oder Admin des Besitzer-Stammtischs) */
 export function darfTokenNutzen(me: { id: string; role: string }, token: GruendungsToken): boolean {
   const gruppe = currentTenant().gruppe;
@@ -237,7 +244,7 @@ export function einlader(token: GruendungsToken): { name: string; herkunft: stri
 
 /**
  * Nach der Gründung: Push + Mail an die Wirtschaftln-Admins (→ /verzeichnis)
- * und an den, der den Token gewidmet hat (→ /profil). Darf nie die Gründung
+ * und an den, der den Token gewidmet hat (→ /einladen#token). Darf nie die Gründung
  * scheitern lassen, Fehler werden nur geloggt.
  */
 export async function benachrichtigeGruendung(token: GruendungsToken, neue: { id: string; name: string; stadt: string | null }, gruenderName: string): Promise<void> {
@@ -263,8 +270,8 @@ export async function benachrichtigeGruendung(token: GruendungsToken, neue: { id
     runWithTenant(besitzer, () => {
       const m = db.select().from(members).where(eq(members.id, token.memberId)).get();
       if (!m) return;
-      jobs.push(pushAn([m.id], titel, text, '/profil'));
-      if (!schonMail.has(m.email.toLowerCase())) jobs.push(mailAn([m.email], `Neuer Stammtisch: ${neue.name}`, mailText('/profil')));
+      jobs.push(pushAn([m.id], titel, text, '/einladen#token'));
+      if (!schonMail.has(m.email.toLowerCase())) jobs.push(mailAn([m.email], `Neuer Stammtisch: ${neue.name}`, mailText('/einladen#token')));
     }, { auchGesperrt: true });
   } catch (err) {
     console.error('Gründungs-Benachrichtigung (Einlader) fehlgeschlagen:', err);

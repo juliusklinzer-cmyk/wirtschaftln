@@ -6,6 +6,10 @@ import { appUrl } from '@/lib/tenant-config';
 import { Card, SectionHeader } from '@/components/ds';
 import { einladungsText } from '@/lib/einladung';
 import { EinladenKarte } from '@/components/domain/EinladenKarte';
+import { TokenKarte } from '@/components/domain/TokenKarte';
+import { HoamTitel } from '@/components/domain/HoamTitel';
+import { bereichHinweisStil } from '@/components/domain/hero-stil';
+import { tokenBereichFuer } from '@/app/(app)/profil/token-bereich';
 
 export const metadata = { title: 'Spezln einladen' };
 
@@ -13,7 +17,9 @@ export const metadata = { title: 'Spezln einladen' };
  * Spezln einladen: Beitritts-Link mit Gründungscode, WhatsApp/Teilen, QR.
  * Jederzeit über das Profil-Menü erreichbar (nach der Gründung kommt zuerst
  * der Geschafft-Screen unter /gruenden/fertig). Ohne Gründungscode (Aufnahme zu) gibt's
- * den Hinweis auf die Verwaltung.
+ * den Hinweis auf die Verwaltung. Darunter die Gründungs-Tokens (WIR-061): wer
+ * einen ganz neuen Stammtisch in die Welt setzen will, findet sie hier statt in
+ * den persönlichen Einstellungen.
  */
 export default async function EinladenPage() {
   const me = (await getCurrentMember())!;
@@ -21,6 +27,7 @@ export default async function EinladenPage() {
   const code = currentTenant().gruppe.gruendungscode;
   const link = code ? `${appUrl('/beitreten')}?code=${encodeURIComponent(code)}` : null;
   const text = link && code ? einladungsText(link) : '';
+  const token = tokenBereichFuer(me);
   const qrSvg = link ? await QRCode.toDataURL(link, { type: 'image/png', margin: 1, width: 360, color: { dark: '#0C2B5A', light: '#FFFFFF' } }) : '';
 
   return (
@@ -46,6 +53,13 @@ export default async function EinladenPage() {
       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center', lineHeight: 1.5 }}>
         Wer beitritt, setzt beim ersten Anmelden sei Passwort und füllt sei Profil aus. Den Code kannst jederzeit unter „Stammtisch verwalten“ ändern oder zumachen.
       </div>
+
+      {token && (
+        <section id="token" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8, scrollMarginTop: 12 }}>
+          <HoamTitel action={<span style={bereichHinweisStil}>für einen neuen Stammtisch</span>}>Gründungs-Token</HoamTitel>
+          <TokenKarte {...token} />
+        </section>
+      )}
     </div>
   );
 }

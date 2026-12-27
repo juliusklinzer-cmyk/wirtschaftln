@@ -15,6 +15,7 @@ import { ArrowDown } from '@phosphor-icons/react/dist/ssr/ArrowDown';
 import { CaretRight } from '@phosphor-icons/react/dist/ssr/CaretRight';
 import { goldKnopfStil } from '@/components/domain/hero-stil';
 import { EinstellungZeile } from '@/components/domain/EinstellungZeile';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 
 type Geraet = 'ios-safari' | 'ios-anderer' | 'android' | 'sonst';
 type InstallPrompt = Event & { prompt: () => Promise<void> };
@@ -58,7 +59,7 @@ function Logo({ groesse }: { groesse: number }) {
  * danach der schmale Hinweis (1a) mit X: kommt nach 14 Tagen wieder, nach
  * dreimal Wegklicken nimmer. Die Anleitung is a Blatt je Gerät (1b/1c/2d).
  */
-export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' }) {
+export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' | 'zeile' }) {
   const [geraet, setGeraet] = useState<Geraet | null>(null);
   const [modus, setModus] = useState<'karte' | 'hinweis' | 'nix'>('nix');
   const [blatt, setBlatt] = useState(false);
@@ -71,7 +72,7 @@ export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' }) {
     setGeraet(g);
     const fang = (e: Event) => { e.preventDefault(); setPrompt(e as InstallPrompt); };
     window.addEventListener('beforeinstallprompt', fang);
-    if (variante === 'hoam') {
+    if (variante !== 'profil') {
       try {
         if (!localStorage.getItem(KARTE_KEY)) setModus('karte');
         else {
@@ -101,6 +102,27 @@ export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' }) {
     return (
       <>
         <EinstellungZeile icon={<DeviceMobile size={19} weight="fill" />} titel="App aufs Handy" unter="Zum Home-Bildschirm hinzufügen" rechts={<CaretRight size={18} color="var(--ink-300)" />} onClick={() => setBlatt(true)} />
+        {blattElement}
+      </>
+    );
+  }
+
+  if (variante === 'zeile') {
+    /* Dahoam, „Zu erledigen“: eine Zeile, Tipp zeigt die Anleitung, das X blendet sie aus (kommt nach 14 Tagen wieder) */
+    if (modus === 'nix') return blattElement || null;
+    return (
+      <>
+        <ErledigenPunkt
+          icon={<DeviceMobile size={20} weight="fill" />}
+          titel="App aufs Handy"
+          unter={geraet.startsWith('ios') ? 'Am iPhone gehen Benachrichtigungen nur so' : 'Auf den Home-Bildschirm, ohne App Store'}
+          onClick={zeigen}
+          nachher={
+            <button type="button" onClick={modus === 'karte' ? karteWeg : hinweisWeg} aria-label="Hinweis ausblenden" style={{ flex: 'none', width: 44, height: 44, marginRight: 4, border: 'none', background: 'none', color: 'var(--ink-300)', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 }}>
+              <X size={16} weight="bold" />
+            </button>
+          }
+        />
         {blattElement}
       </>
     );

@@ -332,16 +332,15 @@ export default async function HomePage() {
         : planer ? (ichPlane ? 'Du organisierst' : `${anzeigeName(planer)} organisiert’s`)
           : 'Wer organisiert’s?');
     const zusatz = wirtshaus
-      ? (planer ? (ichPlane ? 'du organisierst' : `${anzeigeName(planer)} organisiert`) : null)
+      ? (planer ? `(${ichPlane ? 'du' : anzeigeName(planer)})` : null)
       : stammhausOffen ? 'noch nicht bestätigt'
         : planer ? 'Wirtshaus offen' : null;
     const statusZeile = (
-      <span style={{ ...zeileStil, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 14px' }}>
+      <span style={{ ...zeileStil, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}>
         <span style={{ fontWeight: 800, color: 'var(--pergament)' }}>{heuteTag ? 'Heute' : datumMittel(termin.datum)} · {uhr(termin.zeit)}</span>
         {zusatz && (
           <>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-              {wirtshaus && planer && <Avatar src={planer.photoUrl} name={anzeigeName(planer)} size={20} verein={planer.verein} />}
               {zusatz}
             </span>
           </>

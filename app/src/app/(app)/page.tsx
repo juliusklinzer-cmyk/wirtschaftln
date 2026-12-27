@@ -272,13 +272,15 @@ export default async function HomePage() {
   let heroRechts: React.ReactNode = null;
   // Am Handy gibt es keine Kopfzeile mehr (Runde 2): Logo und Name vom Stammtisch stehen oben in der Karte
   const logoSrc = config.istGruender ? '/brand/wappen-256.png' : config.logoUrl ? `${config.logoUrl}?s=128` : '/brand/rauten-256.png';
-  const heroKopf = (
+  const heroKopfMit = (aktionen: React.ReactNode = null) => (
     <div className="wn-nur-handy" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottom: '1px solid rgba(246,240,226,0.16)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logoSrc} alt="" width={30} height={30} style={{ height: 30, width: logoSrc.startsWith('/brand/') ? 'auto' : 30, borderRadius: logoSrc.startsWith('/brand/') ? 0 : 8, objectFit: 'cover', flex: 'none' }} />
       <span style={{ minWidth: 0, fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
+      {aktionen && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flex: 'none', position: 'relative', zIndex: 2 }}>{aktionen}</div>}
     </div>
   );
+  const heroKopf = heroKopfMit();
   const uhr = (zeit: string) => (zeit.endsWith(':00') ? `${Number(zeit.slice(0, 2))} Uhr` : `${zeit} Uhr`);
   if (!termin) {
     heroInhalt = (
@@ -380,26 +382,30 @@ export default async function HomePage() {
     const meinBesuch = abend ? getBesucheFuerTermin(termin.id).find((b) => b.memberId === me.id) : undefined;
     const naechster = termin.erfasstVon ? getNaechsterTermin(termin) : null;
 
+    // Kalender und Route: am Handy oben rechts in der Karte, sobald das Wirtshaus steht; ab Tablet immer im Band
+    const kalenderRoute = (
+      <>
+        <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
+          <Icon name="calendar-plus" size={20} />
+        </a>
+        {wirtshaus && (
+          <RichtungsKnopf
+            ziel={{ name: wirtshaus.name, adresse: wirtshaus.adresse, lat: wirtshaus.lat, lng: wirtshaus.lng }}
+            style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'none', border: '1px solid rgba(255,255,255,0.25)', color: 'var(--pergament)' }}
+          />
+        )}
+      </>
+    );
+
     heroInhalt = (
       <>
-        {heroKopf}
+        {heroKopfMit(wirtshaus ? kalenderRoute : null)}
         <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>
           {heuteTag ? 'Heute ist Stammtisch' : vorbei ? 'Der Abend ist vorbei' : 'Nächster Stammtisch'}
         </span>
         <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{ueberschrift}</h2>
         {statusZeile}
-        {/* Kalender und Route: ab Tablet immer, am Handy sobald das Wirtshaus steht (dann ist das der Kern) */}
-        <div className={wirtshaus ? undefined : 'wn-nur-breit'} style={{ display: 'flex', gap: 8, position: 'relative', zIndex: 2 }}>
-          <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
-            <Icon name="calendar-plus" size={20} />
-          </a>
-          {wirtshaus && (
-            <RichtungsKnopf
-              ziel={{ name: wirtshaus.name, adresse: wirtshaus.adresse, lat: wirtshaus.lat, lng: wirtshaus.lng }}
-              style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'none', border: '1px solid rgba(255,255,255,0.25)', color: 'var(--pergament)' }}
-            />
-          )}
-        </div>
+        <div className="wn-nur-breit" style={{ display: 'flex', gap: 8, position: 'relative', zIndex: 2 }}>{kalenderRoute}</div>
         {knopf}
         {abstimmbar && <AbstimmungsStand knapp terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />}
 

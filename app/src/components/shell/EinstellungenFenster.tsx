@@ -47,7 +47,7 @@ export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVe
         <section style={karte}>
           <span style={eyebrow}>Für dich</span>
           <PushEinstellung />
-          <EinstellungZeile icon={<EnvelopeSimple size={19} weight="fill" />} titel="Mails" unter="Termin, Kasse, Umfragen" rechts={pfeil} onClick={geh('/profil#mails')} letzte={!gaudi} />
+          <EinstellungZeile  titel="Mails" unter="Termin, Kasse, Umfragen" rechts={pfeil} onClick={geh('/profil#mails')} letzte={!gaudi} />
           {gaudi && <DaniModusSchalter />}
           <AppInstallieren variante="profil" />
         </section>
@@ -55,16 +55,16 @@ export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVe
           {darfVerwalten ? (
             <>
               <span style={eyebrow}>Stammtisch · Admin</span>
-              <EinstellungZeile icon={<HouseLine size={19} weight="fill" />} titel="Stammdaten" unter="Name, Ort, Bier, Motto" rechts={pfeil} onClick={geh('/stammtisch')} />
-              <EinstellungZeile icon={<Gavel size={19} weight="fill" />} titel="Strafen" unter="Katalog pflegen" rechts={pfeil} onClick={geh('/stammtisch')} />
-              <EinstellungZeile icon={<UsersThree size={19} weight="fill" />} titel="Mitglieder & Ämter" unter="Rang, Ämter, neue Spezln" rechts={pfeil} onClick={geh('/spezln')} />
-              <EinstellungZeile icon={<Ticket size={19} weight="fill" />} titel="Gründungs-Token" unter="bei Spezl einladen" rechts={pfeil} onClick={geh('/einladen#token')} letzte />
+              <EinstellungZeile  titel="Stammdaten" unter="Name, Ort, Bier, Motto" rechts={pfeil} onClick={geh('/stammtisch')} />
+              <EinstellungZeile  titel="Strafen" unter="Katalog pflegen" rechts={pfeil} onClick={geh('/stammtisch')} />
+              <EinstellungZeile  titel="Mitglieder & Ämter" unter="Rang, Ämter, neue Spezln" rechts={pfeil} onClick={geh('/spezln')} />
+              <EinstellungZeile  titel="Gründungs-Token" unter="bei Spezl einladen" rechts={pfeil} onClick={geh('/einladen#token')} letzte />
             </>
           ) : (
             <>
               <span style={eyebrow}>Stammtisch</span>
-              <EinstellungZeile icon={<HouseLine size={19} weight="fill" />} titel="Unser Stammtisch" unter="Steckbrief & Strafen" rechts={pfeil} onClick={geh('/stammtisch')} />
-              <EinstellungZeile icon={<UserPlus size={19} weight="fill" />} titel="Spezl einladen" rechts={pfeil} onClick={geh('/einladen')} letzte />
+              <EinstellungZeile  titel="Unser Stammtisch" unter="Steckbrief & Strafen" rechts={pfeil} onClick={geh('/stammtisch')} />
+              <EinstellungZeile  titel="Spezl einladen" rechts={pfeil} onClick={geh('/einladen')} letzte />
             </>
           )}
         </section>

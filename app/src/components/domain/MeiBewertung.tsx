@@ -98,7 +98,7 @@ export function MeiBewertung({
   // Stammhaus-Abend in der „Letzter Stammtisch“-Karte (Hoam · Stammhaus 5a/5d): scho abgegeben →
   // stille Zeile „Brodn ✓ · Schmarrn –“ mit „Ändern“, sonst die kleine Karte mit zwei Schaltern und Satz.
   if (ohneSterne && eingebettet) {
-    const haken = (an: boolean, text: string) => <span style={{ color: an ? 'var(--erfolg)' : 'var(--ink-300)' }}>{text} {an ? '✓' : '–'}</span>;
+    const haken = (an: boolean, text: string) => <span style={{ color: an ? 'var(--navy)' : 'var(--ink-300)' }}>{text} {an ? '✓' : '–'}</span>;
     return (
       <div>
         {schonBewertet && !offen ? (
@@ -110,7 +110,7 @@ export function MeiBewertung({
             <span style={{ flex: 'none', fontSize: 12, fontWeight: 800, color: 'var(--muc-blau)' }}>Ändern</span>
           </button>
         ) : (
-          <form action={speichern} style={{ padding: 14, borderRadius: 'var(--r-md)', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', display: 'flex', flexDirection: 'column' }}>
+          <form action={speichern} style={{ display: 'flex', flexDirection: 'column' }}>
             <StammhausFelder werte={initial} titel={stammhausFrage(wirtshausName)} />
             <SpeichernKnopf schonBewertet={schonBewertet} />
           </form>
@@ -165,19 +165,18 @@ export function MeiBewertung({
         }
       >
         {eingebettet && !schonBewertet ? (
-          /* No net bewertet: klarer goldener Handlungs-Knopf */
+          /* Noch nicht bewertet: ruhiger Knopf. Steht die Bewertung schon offen unter einer
+             Zeile mit demselben Titel („Zu erledigen“), entfällt er, sonst stünde der Titel doppelt. */
           <summary
             className="wn-press"
             style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              display: startOffen ? 'none' : 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               minHeight: 48, padding: '0 16px', borderRadius: 'var(--r-md)', cursor: 'pointer',
-              listStyle: 'none', userSelect: 'none', background: 'var(--pergament)', border: '1.5px solid var(--gold)',
+              listStyle: 'none', userSelect: 'none', background: 'var(--weiss)', border: '1.5px solid var(--ink-200)',
               fontSize: 15, fontWeight: 800, color: 'var(--navy)',
             }}
           >
-            <span style={{ color: 'var(--gold)', fontSize: 18, lineHeight: 1 }}>★</span>
             {ohneSterne ? 'Mei Abend' : 'Abend bewerten'}
-            {!ohneSterne && <span className="wn-tnum"> · +{PTS.bewertung} WP</span>}
           </summary>
         ) : eingebettet ? (
           /* Scho bewertet: eigene Wertung + Team-Schnitt, antippen zum Ändern */
@@ -191,7 +190,7 @@ export function MeiBewertung({
             <span style={{ flex: 1, minWidth: 0, fontWeight: 700, color: 'var(--ink-700)' }}>Deine Wertung</span>
             {!ohneSterne && (
               <span className="wn-tnum" style={{ fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                {dez(initial.sterne ?? 0)} <span style={{ color: 'var(--gold)' }}>★</span>
+                {dez(initial.sterne ?? 0)} ★
                 {team.anzahl > 1 && (
                   <span style={{ fontWeight: 700, color: 'var(--ink-300)' }}> · Team Ø {dez(team.schnitt)}</span>
                 )}
@@ -219,8 +218,8 @@ export function MeiBewertung({
           </KlappenKopf>
         )}
 
-        <div style={eingebettet ? { marginTop: 10, padding: 14, borderRadius: 'var(--r-md)', background: 'var(--pergament)' } : { padding: '4px 18px 18px' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', marginBottom: 12 }}>
+        <div style={eingebettet ? { marginTop: startOffen && !schonBewertet ? 0 : 12 } : { padding: '4px 18px 18px' }}>
+          <div style={{ display: eingebettet ? 'none' : 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', marginBottom: 12 }}>
             {ohneSterne ? (
               <>S’Stammhaus kennt jeder, des bewert ma ned. Sag nur, ob’st an Brodn oder an Schmarrn ghabt hast (zählt in d’Ranglisten), und a Wort zum Abend, wenn’st magst.</>
             ) : (
@@ -261,7 +260,7 @@ export function MeiBewertung({
                 untertitel={kaisi ? 'Dei Kaisi-Wertung zählt in d’Kaisi-Rangliste.' : 'Mitgessen? Antippen und bewerten.'}
               />
               {kaisi && (
-                <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--pergament-edge)', background: 'var(--pergament)' }}>
+                <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--ink-100)', background: 'var(--ink-50)' }}>
                   <SterneStepper value={kaiserSterne} onChange={setKaiserSterne} />
                   <textarea
                     name="kaiserNotiz" value={kaiserNotiz} onChange={(e) => setKaiserNotiz(e.target.value)} rows={2}
@@ -278,7 +277,7 @@ export function MeiBewertung({
                 untertitel={brodn ? 'Dei Brodn-Wertung zählt in d’Brodn-Rangliste.' : 'An Schweinsbraten ghabt? Antippen und bewerten.'}
               />
               {brodn && (
-                <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--pergament-edge)', background: 'var(--pergament)' }}>
+                <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--ink-100)', background: 'var(--ink-50)' }}>
                   <SterneStepper value={brodnSterne} onChange={setBrodnSterne} />
                   <textarea
                     name="brodnNotiz" value={brodnNotiz} onChange={(e) => setBrodnNotiz(e.target.value)} rows={2}
@@ -340,13 +339,13 @@ export function ProbiertKopf({
 }) {
   return (
     <button type="button" onClick={onToggle}
-      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '12px 14px', background: an ? 'var(--pergament)' : 'var(--weiss)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
-      <span style={{ width: 38, height: 38, flex: 'none', borderRadius: 'var(--r-md)', background: an ? 'var(--grad-gold)' : 'var(--pergament)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>{icon}</span>
+      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '12px 14px', background: an ? 'var(--ink-50)' : 'var(--weiss)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
+      <span aria-hidden style={{ flex: 'none', fontSize: 20, lineHeight: 1 }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{titel}</span>
         <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: 'var(--ink-500)' }}>{untertitel}</span>
       </span>
-      <span style={{ fontSize: 18, color: an ? 'var(--gold-700)' : 'var(--ink-200)', fontWeight: 800 }}>{an ? '✓' : '+'}</span>
+      <span style={{ fontSize: 18, color: an ? 'var(--navy)' : 'var(--ink-300)', fontWeight: 800 }}>{an ? '✓' : '+'}</span>
     </button>
   );
 }

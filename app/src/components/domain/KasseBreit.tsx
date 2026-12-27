@@ -2,13 +2,7 @@
 
 import { useSenden } from '@/lib/senden';
 import { useMemo, useState } from 'react';
-import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
-import { HandHeart } from '@phosphor-icons/react/dist/ssr/HandHeart';
-import { HandCoins } from '@phosphor-icons/react/dist/ssr/HandCoins';
-import { Receipt } from '@phosphor-icons/react/dist/ssr/Receipt';
-import { ShoppingCart } from '@phosphor-icons/react/dist/ssr/ShoppingCart';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr/DownloadSimple';
-import { Crown } from '@phosphor-icons/react/dist/ssr/Crown';
 
 export type KassenbuchArt = 'strafe' | 'spende' | 'einzahlung' | 'ausgabe' | 'auslage';
 /** `erlassen`/`zuruecknehmen` gehen über die Katalog-Buchung, `aufgehoben` erlässt eine alte Forderung ohne Buchung */
@@ -35,12 +29,12 @@ const euro = (cents: number) => `${(Math.abs(cents) / 100).toLocaleString('de-DE
 const vorzeichen = (cents: number) => (cents < 0 ? `−${euro(cents)}` : `+${euro(cents)}`);
 const tagMonat = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
 
-const ART: Record<KassenbuchArt, { label: string; bg: string; fg: string; icon: React.ReactNode }> = {
-  strafe: { label: 'Strafe', bg: 'var(--strafe-bg)', fg: 'var(--strafe)', icon: <Gavel size={17} weight="fill" /> },
-  spende: { label: 'Spende', bg: 'var(--erfolg-bg)', fg: 'var(--erfolg)', icon: <HandHeart size={17} weight="fill" /> },
-  einzahlung: { label: 'Einzahlung', bg: 'var(--erfolg-bg)', fg: 'var(--erfolg)', icon: <HandCoins size={17} weight="fill" /> },
-  ausgabe: { label: 'Ausgabe', bg: 'var(--info-bg)', fg: 'var(--muc-blau)', icon: <ShoppingCart size={17} weight="fill" /> },
-  auslage: { label: 'Auslage', bg: 'var(--info-bg)', fg: 'var(--muc-blau)', icon: <Receipt size={17} weight="fill" /> },
+const ART: Record<KassenbuchArt, { label: string }> = {
+  strafe: { label: 'Strafe' },
+  spende: { label: 'Spende' },
+  einzahlung: { label: 'Einzahlung' },
+  ausgabe: { label: 'Ausgabe' },
+  auslage: { label: 'Auslage' },
 };
 const FILTER: { key: Filter; label: string }[] = [
   { key: 'alle', label: 'Alle' },
@@ -52,7 +46,7 @@ const passt = (f: Filter, art: KassenbuchArt) =>
   f === 'alle' || (f === 'strafe' && art === 'strafe') || (f === 'spende' && (art === 'spende' || art === 'einzahlung')) || (f === 'ausgabe' && (art === 'ausgabe' || art === 'auslage'));
 
 const ZEIGEN = 14;
-const SPALTEN = '36px minmax(0, 1fr) auto auto 84px';
+const SPALTEN = 'minmax(0, 1fr) auto auto 84px';
 
 /**
  * Kassenbuch ab Tablet (Responsive Redesign 4a, 12.11.2026): eine Karte mit
@@ -125,16 +119,16 @@ export function KassenbuchBreit({
     height: 32, padding: '0 12px', borderRadius: 999, fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 800, cursor: 'pointer',
     border: aktiv ? 'none' : '1.5px solid var(--ink-200)', background: aktiv ? 'var(--navy)' : 'var(--weiss)', color: aktiv ? 'var(--pergament)' : 'var(--navy)',
   });
-  const kleinKnopf = (farbe: string): React.CSSProperties => ({
-    padding: '3px 9px', borderRadius: 999, border: `1.5px solid ${farbe}`, background: 'transparent', color: farbe,
+  const kleinKnopf = (): React.CSSProperties => ({
+    padding: '3px 9px', borderRadius: 999, border: '1.5px solid var(--ink-200)', background: 'transparent', color: 'var(--muc-blau)',
     fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-ui)', opacity: pending ? 0.6 : 1,
   });
-  const KNOPF: Record<KassenbuchKnopf['art'], { label: string; farbe: string }> = {
-    beglichen: { label: '✓ beglichen', farbe: 'var(--erfolg)' },
-    offen: { label: 'wieder offen', farbe: '#B7791F' },
-    aufgehoben: { label: 'Erlassen', farbe: 'var(--gold-700)' },
-    erlassen: { label: 'Erlassen', farbe: 'var(--gold-700)' },
-    zuruecknehmen: { label: 'Zurücknehmen', farbe: 'var(--ink-500)' },
+  const KNOPF: Record<KassenbuchKnopf['art'], { label: string }> = {
+    beglichen: { label: 'Beglichen' },
+    offen: { label: 'Wieder offen' },
+    aufgehoben: { label: 'Erlassen' },
+    erlassen: { label: 'Erlassen' },
+    zuruecknehmen: { label: 'Zurücknehmen' },
   };
 
   return (
@@ -160,37 +154,33 @@ export function KassenbuchBreit({
         <div key={g.key}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0 6px' }}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{g.label}</span>
-            <span className="wn-tnum wn-zahl" style={{ fontSize: 12, fontWeight: 800, color: g.summe < 0 ? 'var(--strafe)' : 'var(--erfolg)' }}>{vorzeichen(g.summe)}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink-500)' }}>{vorzeichen(g.summe)}</span>
           </div>
           {g.zeilen.map((z) => {
             const a = ART[z.art];
             const erlassen = z.status === 'aufgehoben';
             const offen = z.art === 'strafe' && z.status === 'offen';
-            const [chipBg, chipFg, chipText] = erlassen ? ['var(--ink-50)', 'var(--ink-500)', 'erlassen'] : offen ? ['var(--warnung-bg)', '#B7791F', 'offen'] : [a.bg, a.fg, a.label];
-            const betragFarbe = erlassen ? 'var(--ink-300)' : offen ? '#B7791F' : z.cents < 0 ? 'var(--strafe)' : 'var(--erfolg)';
+            const chipText = erlassen ? 'erlassen' : offen ? 'Strafe, offen' : a.label;
+            const betragFarbe = erlassen ? 'var(--ink-300)' : offen && z.person.startsWith('Du') ? 'var(--strafe)' : 'var(--navy)';
             return (
               <div key={z.id} style={{ display: 'grid', gridTemplateColumns: SPALTEN, gap: 12, alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--ink-50)', opacity: erlassen ? 0.65 : 1 }}>
-                <span style={{ width: 36, height: 36, borderRadius: 12, background: a.bg, color: a.fg, display: 'grid', placeItems: 'center' }}>{a.icon}</span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                   <span title={z.titel} style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.titel}</span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{z.person}</span>
                   {z.vermerk && (
-                    <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-700)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Crown size={12} weight="fill" />
-                      {z.vermerk}
-                    </span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-500)' }}>{z.vermerk}</span>
                   )}
                   {z.knoepfe.length > 0 && (
                     <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
                       {z.knoepfe.map((k) => (
-                        <button key={k.art} type="button" disabled={pending} onClick={() => klick(k)} className="wn-press" style={kleinKnopf(KNOPF[k.art].farbe)}>
+                        <button key={k.art} type="button" disabled={pending} onClick={() => klick(k)} className="wn-press" style={kleinKnopf()}>
                           {KNOPF[k.art].label}
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 800, color: chipFg, justifySelf: 'start', padding: '3px 8px', borderRadius: 999, background: chipBg, whiteSpace: 'nowrap' }}>{chipText}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', justifySelf: 'start', whiteSpace: 'nowrap' }}>{chipText}</span>
                 <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', whiteSpace: 'nowrap' }}>{tagMonat(z.datum)}</span>
                 <span className="wn-tnum wn-zahl" style={{ fontSize: 14, fontWeight: 800, color: betragFarbe, textAlign: 'right', whiteSpace: 'nowrap', textDecoration: erlassen ? 'line-through' : undefined }}>{vorzeichen(z.cents)}</span>
               </div>

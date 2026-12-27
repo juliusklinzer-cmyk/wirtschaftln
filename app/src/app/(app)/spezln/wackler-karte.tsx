@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle } from '@phosphor-icons/react/dist/ssr/CheckCircle';
-import { Warning } from '@phosphor-icons/react/dist/ssr/Warning';
+import { useEffect, useState } from 'react';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 
 export type WacklerZeile = { id: string; name: string; gefragtAm: string; antwort: 'dabei' | null; entscheidbar: boolean };
 
@@ -14,6 +13,11 @@ export function WacklerKarte({ wackler, entscheiden }: { wackler: WacklerZeile[]
   const [sicher, setSicher] = useState<string | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+  // Zugeklappt am Ende der Seite; wer von Dahoam mit #wackler kommt, sieht sie gleich offen
+  const [offen, setOffen] = useState(false);
+  useEffect(() => {
+    if (window.location.hash === '#wackler') setOffen(true);
+  }, []);
 
   const los = async (w: WacklerZeile, e: 'raus' | 'bleibt') => {
     setLaeuft(true);
@@ -32,17 +36,20 @@ export function WacklerKarte({ wackler, entscheiden }: { wackler: WacklerZeile[]
   });
 
   return (
-    <section id="wackler" style={{ display: 'flex', flexDirection: 'column', gap: 12, scrollMarginTop: 12 }}>
-      <div style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Warning size={20} weight="fill" color="var(--strafe)" />
-          <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink-900)' }}>Wackler</span>
-        </div>
+    <ErledigenPunkt
+      ankerId="wackler"
+      titel="Wackler"
+      unter={meldung ?? (wackler.some((x) => x.entscheidbar) ? 'Du entscheidest, wer dabei bleibt' : 'Gefragt, ob sie noch dabei sind')}
+      zahl={wackler.length}
+      offen={offen}
+      onOffen={setOffen}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '0 4px' }}>
         {wackler.map((w) => (
-          <div key={w.id} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid var(--ink-50)' }}>
+          <div key={w.id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{w.name}</span>
-              <span style={{ fontSize: 12, fontWeight: 600, color: w.antwort ? 'var(--erfolg)' : 'var(--ink-500)' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>
                 Gefragt am {w.gefragtAm} · {w.antwort === 'dabei' ? 'hat gesagt: bin dabei' : w.entscheidbar ? 'keine Antwort, du entscheidest' : 'wartet noch auf Antwort'}
               </span>
             </div>
@@ -65,12 +72,6 @@ export function WacklerKarte({ wackler, entscheiden }: { wackler: WacklerZeile[]
           </div>
         ))}
       </div>
-      {meldung && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 16, background: 'var(--erfolg-bg)' }}>
-          <CheckCircle size={22} weight="fill" color="var(--erfolg)" />
-          <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--erfolg)' }}>{meldung}</span>
-        </div>
-      )}
-    </section>
+    </ErledigenPunkt>
   );
 }

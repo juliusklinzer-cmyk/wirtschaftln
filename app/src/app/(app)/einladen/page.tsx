@@ -8,7 +8,6 @@ import { einladungsText } from '@/lib/einladung';
 import { EinladenKarte } from '@/components/domain/EinladenKarte';
 import { TokenKarte } from '@/components/domain/TokenKarte';
 import { HoamTitel } from '@/components/domain/HoamTitel';
-import { bereichHinweisStil } from '@/components/domain/hero-stil';
 import { tokenBereichFuer } from '@/app/(app)/profil/token-bereich';
 
 export const metadata = { title: 'Spezln einladen' };
@@ -32,31 +31,27 @@ export default async function EinladenPage() {
 
   return (
     <div className="wn-eintritt" style={{ padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <SectionHeader eyebrow="Einladen" title="Hol d’Spezln eini" fraktur />
+      <SectionHeader eyebrow="Einladen" title="Spezl einladen" fraktur />
       <Card pad={16}>
         {link && code ? (
           <EinladenKarte link={link} code={code} text={text} qrSvg={qrSvg} />
         ) : (
           <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-700)', lineHeight: 1.5 }}>
-            D’Aufnahme is grad zua: es gibt koan Gründungscode.{' '}
+            Die Aufnahme ist gerade zu, es gibt keinen Gründungscode.{' '}
             {me.role === 'admin' ? (
               <>
-                Leg unter <Link href="/stammtisch" style={{ color: 'var(--muc-blau)', fontWeight: 800 }}>Unser Stammtisch</Link> an Code fest, dann gibt’s hier den Einladungs-Link.
+                Leg unter <Link href="/stammtisch" style={{ color: 'var(--muc-blau)', fontWeight: 800 }}>Unser Stammtisch</Link> einen Code fest, dann gibt es hier den Link.
               </>
             ) : (
-              'Frag den Admin, der kann an Code festlegen.'
+              'Frag den Admin, der kann einen Code festlegen.'
             )}
           </div>
         )}
       </Card>
 
-      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center', lineHeight: 1.5 }}>
-        Wer beitritt, setzt beim ersten Anmelden sei Passwort und füllt sei Profil aus. Den Code kannst jederzeit unter „Stammtisch verwalten“ ändern oder zumachen.
-      </div>
-
       {token && (
         <section id="token" style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8, scrollMarginTop: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>für einen neuen Stammtisch</span>}>Gründungs-Token</HoamTitel>
+          <HoamTitel>Gründungs-Token</HoamTitel>
           <TokenKarte {...token} />
         </section>
       )}

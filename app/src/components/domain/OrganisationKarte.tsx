@@ -3,7 +3,7 @@
 import { useSenden, netzSicher } from '@/lib/senden';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Chip, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
+import { Zeile, ZeilenKarte } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { WirtshausSuche } from '@/components/domain/WirtshausSuche';
 import { AbschlussForm, type AbschlussWerte, type AbschlussMitglied } from '@/app/(app)/termin/abschluss-form';
@@ -18,14 +18,12 @@ import type { BekanntesWirtshaus } from '@/lib/wirtshaus-abgleich';
  * und Admin), letzten Abend für alle nachtragen.
  */
 export function OrganisationKarte({
-  hint,
   anmeldungSchliessen = null,
   reservierung = null,
   verschieben = null,
   absagen = null,
   nachtrag = null,
 }: {
-  hint: string;
   anmeldungSchliessen?: (() => Promise<void>) | null;
   reservierung?: {
     action: (formData: FormData) => Promise<void>;
@@ -59,12 +57,11 @@ export function OrganisationKarte({
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel action={<span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>{hint}</span>}>Organisation</HoamTitel>
+      <HoamTitel>Organisation</HoamTitel>
       <ZeilenKarte>
         {anmeldungSchliessen && (
           <Zeile
-            kachel={<Kachel><Icon name="lock" size={19} /></Kachel>}
-            titel={pending ? 'Wird gschlossen…' : 'Anmeldung schließen'}
+            titel={pending ? 'Wird geschlossen …' : 'Anmeldung schließen'}
             untertitel="am Stammtisch-Tag, danach zählt der Deckel"
             onClick={() => startTransition(async () => { await anmeldungSchliessen(); })}
             letzte={!reservierung && !verschieben && !absagen && !nachtrag}
@@ -72,48 +69,40 @@ export function OrganisationKarte({
         )}
         {reservierung && (
           <Zeile
-            kachel={<Kachel><Icon name="swap" size={19} /></Kachel>}
             titel="Reservierung ändern"
             untertitel="alle werden informiert"
             onClick={() => umschalten('reservierung')}
-            chip={offen === 'reservierung' ? <Chip ton="blau">offen</Chip> : null}
             letzte={!verschieben && !absagen && !nachtrag}
           />
         )}
         {verschieben && (
           <Zeile
-            kachel={<Kachel><Icon name="calendar" size={19} /></Kachel>}
             titel="Termin verschieben"
             untertitel="alle stimmen neu ab"
             onClick={() => umschalten('verschieben')}
-            chip={offen === 'verschieben' ? <Chip ton="blau">offen</Chip> : null}
             letzte={!absagen && !nachtrag}
           />
         )}
         {absagen && (
           <Zeile
-            kachel={<Kachel ton="grau"><Icon name="x" size={19} /></Kachel>}
             titel="Termin absagen"
             untertitel="fällt aus, ohne Strafen"
             onClick={() => umschalten('absagen')}
-            chip={offen === 'absagen' ? <Chip ton="strafe">offen</Chip> : null}
             letzte={!nachtrag}
           />
         )}
         {nachtrag && (
           <Zeile
-            kachel={<Kachel ton="gold"><Icon name="pencil" size={19} /></Kachel>}
             titel="Letzten Abend nachtragen"
             untertitel={`für alle, noch ${nachtrag.restTage} ${nachtrag.restTage === 1 ? 'Tag' : 'Tage'}`}
             onClick={() => umschalten('nachtrag')}
-            chip={offen === 'nachtrag' ? <Chip ton="gold">offen</Chip> : null}
             letzte
           />
         )}
       </ZeilenKarte>
 
       {meldung && (
-        <div className="wn-toast-in" style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', textAlign: 'center', background: 'var(--erfolg-bg)', border: '1px solid var(--erfolg)', fontSize: 13, fontWeight: 800, color: 'var(--erfolg)' }}>
+        <div role="status" className="wn-toast-in" style={{ padding: '0 4px', fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>
           {meldung}
         </div>
       )}
@@ -123,10 +112,9 @@ export function OrganisationKarte({
           <HoamTitel>Reservierung ändern</HoamTitel>
           <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <Zeile
-              kachel={<Kachel><Icon name="pin" size={19} /></Kachel>}
               titel={reservierung.aktuell.name}
               untertitel={reservierung.aktuell.bezirk ?? 'aktuell'}
-              chip={<Chip ton="blau">reserviert</Chip>}
+              chip={<span style={{ flex: 'none', fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>reserviert</span>}
               pfeil={false}
               letzte
             />
@@ -141,16 +129,15 @@ export function OrganisationKarte({
                       action={netzSicher(async (fd: FormData) => {
                         await reservierung.action(fd);
                         setOffen(null);
-                        setMeldung('✓ Wirtshaus gändert, alle Spezln kriegen Bescheid!');
+                        setMeldung('Wirtshaus geändert, alle Spezln wissen Bescheid.');
                       })}
                     >
                       <input type="hidden" name="vorhandenesWirtshausId" value={w.id} />
                       <Zeile
                         submit
-                        kachel={<Kachel ton="gold"><Icon name="pin" size={19} /></Kachel>}
                         titel={w.name}
                         untertitel={w.finder ? `vorgeschlagen von ${w.finder}` : (w.bezirk ?? 'auf der Karte')}
-                        chip={<Chip ton="gold">wählen</Chip>}
+                        chip={<span style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--muc-blau)' }}>Wählen</span>}
                         pfeil={false}
                         letzte={i === reservierung.offene!.length - 1}
                       />
@@ -163,7 +150,7 @@ export function OrganisationKarte({
               action={netzSicher(async (fd: FormData) => {
                 await reservierung.action(fd);
                 setOffen(null);
-                setMeldung('✓ Wirtshaus gändert, alle Spezln kriegen Bescheid!');
+                setMeldung('Wirtshaus geändert, alle Spezln wissen Bescheid.');
               })}
               style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
             >
@@ -183,7 +170,7 @@ export function OrganisationKarte({
                 const r = await verschieben.action(fd);
                 if (!r.ok) return setFehler(r.meldung);
                 setOffen(null);
-                setMeldung('✓ Verschoben, alle bekommen Bescheid und stimmen neu ab.');
+                setMeldung('Verschoben, alle bekommen Bescheid und stimmen neu ab.');
               })
             }
             style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}
@@ -242,7 +229,7 @@ export function OrganisationKarte({
 
       {offen === 'nachtrag' && nachtrag && (
         <>
-          <HoamTitel action={<span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>wer da war, Hoibe, Runden</span>}>Nachtragen</HoamTitel>
+          <HoamTitel>Nachtragen</HoamTitel>
           <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16 }}>
             <AbschlussForm
               schnapsAn={nachtrag.schnapsAn}
@@ -252,7 +239,7 @@ export function OrganisationKarte({
               action={netzSicher(async (fd: FormData) => {
                 await nachtrag.action(fd);
                 setOffen(null);
-                setMeldung('✓ Gspeichert, vergelt’s Gott!');
+                setMeldung('Gespeichert, vergelt’s Gott!');
               })}
             />
           </div>

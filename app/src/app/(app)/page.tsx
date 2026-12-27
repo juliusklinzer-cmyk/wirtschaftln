@@ -522,7 +522,7 @@ export default async function HomePage() {
             titel="Du wackelst"
             unter={`${unentschuldigt}× unentschuldigt gefehlt`}
           >
-            <div style={{ padding: 14, borderRadius: 'var(--r-md)', background: 'var(--strafe-bg)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 4px' }}>
               <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-700)' }}>
                 {unentschuldigt}× unentschuldigt gefehlt{serieFolge ? `, dafür sind ${serieFolge} fällig` : ''}. Beim nächsten Stammtisch wieder dabei sein!
               </span>
@@ -573,7 +573,7 @@ export default async function HomePage() {
         )}
         {/* Nur im Browser: App aufs Handy (am iPhone gehen Benachrichtigungen erst nach der Installation) */}
         <AppInstallieren variante="zeile" />
-        <PushAktivieren variante="zeile" />
+        <PushAktivieren />
       </ZuErledigen>
       </div>
 

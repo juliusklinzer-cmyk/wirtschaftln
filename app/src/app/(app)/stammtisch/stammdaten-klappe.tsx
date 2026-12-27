@@ -24,10 +24,9 @@ export function StammdatenKlappe({ werte }: { werte: StammtischWerte }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {gespeichert && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 16, background: 'var(--erfolg-bg)' }}>
-          <CheckCircle size={22} weight="fill" color="var(--erfolg)" />
-          <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--erfolg)' }}>Gespeichert, vergelt’s Gott!</span>
-        </div>
+        <span role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 4px', fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>
+          <CheckCircle size={16} weight="fill" />Gespeichert.
+        </span>
       )}
       <button
         type="button"

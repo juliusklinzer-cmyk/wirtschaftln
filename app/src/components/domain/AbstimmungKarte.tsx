@@ -23,6 +23,7 @@ export function AbstimmungKarte({
   offen,
   abgesagt,
   fristHinweis,
+  nurListen = false,
 }: {
   terminId: string;
   terminDatum: string;
@@ -32,6 +33,8 @@ export function AbstimmungKarte({
   abgesagt: AbstimmSpezl[];
   /** Absage-Frist aus dem Strafenkatalog */
   fristHinweis?: string | null;
+  /** Nur die drei Gruppen ohne Rahmen und ohne Zu-/Absagen (Termin-Seite: abgestimmt wird oben in der Karte) */
+  nurListen?: boolean;
 }) {
   const stimme = meinVote === 'zu' || meinVote === 'ab' ? meinVote : null;
   const [pending, startTransition] = useSenden();
@@ -54,7 +57,7 @@ export function AbstimmungKarte({
     });
   };
 
-  const segment = (wert: 'zu' | 'ab', label: string, farbe: string) => {
+  const segment = (wert: 'zu' | 'ab', label: string) => {
     const an = stimme === wert;
     return (
       <button
@@ -65,7 +68,7 @@ export function AbstimmungKarte({
         style={{
           height: 42, borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)',
           fontSize: 14, fontWeight: an ? 800 : 700,
-          background: an ? farbe : 'transparent', color: an ? '#fff' : 'var(--ink-500)',
+          background: an ? 'var(--navy)' : 'transparent', color: an ? '#fff' : 'var(--muc-blau)',
           boxShadow: an ? '0 1px 3px rgba(12,43,90,0.15)' : 'none',
           opacity: pending && geklickt !== wert ? 0.6 : 1,
           transition: 'background 160ms var(--ease-standard), color 160ms var(--ease-standard)',
@@ -77,12 +80,11 @@ export function AbstimmungKarte({
   };
 
   // Alle Spezl direkt in der Karte, jeder mit Gsicht und Vorname (Feedback 06.11.2026)
-  const gruppe = (titel: string, liste: AbstimmSpezl[], farbe: string, leer: string, letzte = false) => (
+  const gruppe = (titel: string, liste: AbstimmSpezl[], leer: string, letzte = false) => (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 0', borderBottom: letzte ? 'none' : '1px solid var(--ink-50)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: farbe, flex: 'none' }} />
         <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{titel}</span>
-        <span className="wn-tnum wn-zahl" style={{ fontSize: 15, fontWeight: 800, color: farbe }}>{liste.length}</span>
+        <span className="wn-tnum wn-zahl" style={{ fontSize: 15, fontWeight: 800, color: 'var(--navy)' }}>{liste.length}</span>
       </div>
       {liste.length === 0 ? (
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{leer}</span>
@@ -99,36 +101,36 @@ export function AbstimmungKarte({
     </section>
   );
 
+  const listen = (
+    <div style={nurListen ? { padding: '0 4px' } : undefined}>
+      {gruppe('Dabei', dabei, 'Noch keiner.')}
+      {gruppe('Noch offen', offen, 'Alle haben abgestimmt.')}
+      {gruppe('Abgesagt', abgesagt, 'Keiner.', true)}
+    </div>
+  );
+  if (nurListen) return listen;
+
   return (
     <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', padding: 4, borderRadius: 14, background: 'var(--ink-50)' }}>
         {frischVerdient && (
           <>
             <style>{`@keyframes wnPlusFlug { 0% { transform: translate(-50%, 0); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-50%, -26px); opacity: 0; } }`}</style>
-            <span className="wn-tnum" style={{ position: 'absolute', left: geklickt === 'ab' ? '75%' : '25%', top: -10, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 800, color: 'var(--gold-700)', pointerEvents: 'none', whiteSpace: 'nowrap', zIndex: 2, animation: 'wnPlusFlug 1.4s ease-out both' }}>
+            <span className="wn-tnum" style={{ position: 'absolute', left: geklickt === 'ab' ? '75%' : '25%', top: -10, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 800, color: 'var(--navy)', pointerEvents: 'none', whiteSpace: 'nowrap', zIndex: 2, animation: 'wnPlusFlug 1.4s ease-out both' }}>
               +{PTS.abstimmen} WP
             </span>
           </>
         )}
-        {segment('zu', 'Zusagen', 'var(--erfolg)')}
-        {segment('ab', 'Absagen', 'var(--strafe)')}
+        {segment('zu', 'Zusagen')}
+        {segment('ab', 'Absagen')}
       </div>
-      {stimme === null && fristOffen && (
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', padding: '4px 4px 0' }}>
-          Bis 3 Tage vorher abstimmen bringt +{PTS.abstimmen} WP.
-        </div>
-      )}
       {keinNetz && (
         <div role="alert" style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'var(--strafe)', padding: '4px 4px 0' }}>Keine Verbindung. Deine Antwort ist noch nicht gespeichert, probier es gleich nochmal.</div>
       )}
       {fristHinweis && (
         <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'var(--strafe)', padding: '4px 4px 0' }}>{fristHinweis}</div>
       )}
-      <div>
-        {gruppe('Dabei', dabei, 'var(--erfolg)', 'No koaner.')}
-        {gruppe('Noch offen', offen, 'var(--ink-500)', 'Alle haben abgstimmt.')}
-        {gruppe('Abgesagt', abgesagt, 'var(--strafe)', 'Koaner.', true)}
-      </div>
+      {listen}
     </div>
   );
 }

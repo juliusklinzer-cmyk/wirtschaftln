@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Zeile, ZeilenKarte } from '@/components/ds';
+import { AlleAnzeigen } from '@/components/domain/AlleAnzeigen';
 import { DetailModal, type ArchivEintrag } from '@/components/domain/ArchivScreen';
 
 /**
@@ -14,6 +15,7 @@ export function ChronikListe({ eintraege }: { eintraege: ArchivEintrag[] }) {
   return (
     <>
       <ZeilenKarte>
+        <AlleAnzeigen zuerst={3} knopfStil={{ borderTop: 'none' }}>
         {eintraege.map((e, i) => (
           <Zeile
             key={`${e.id}-${e.besuchtAm}`}
@@ -30,7 +32,7 @@ export function ChronikListe({ eintraege }: { eintraege: ArchivEintrag[] }) {
             chip={
               e.rating > 0 ? (
                 <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                  {e.rating.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <span style={{ color: 'var(--gold)' }}>★</span>
+                  {e.rating.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★
                 </span>
               ) : null
             }
@@ -38,6 +40,7 @@ export function ChronikListe({ eintraege }: { eintraege: ArchivEintrag[] }) {
             letzte={i === eintraege.length - 1}
           />
         ))}
+        </AlleAnzeigen>
       </ZeilenKarte>
       {detail && <DetailModal e={detail} rank={null} onClose={() => setDetail(null)} />}
     </>

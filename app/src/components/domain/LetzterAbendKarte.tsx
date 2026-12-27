@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Chip, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
+import { Zeile, ZeilenKarte } from '@/components/ds';
 
 /**
  * Bereich „Letzter Abend“ (Redesign 1a): zwei Zeilen, „Dein Deckel“ und
@@ -22,20 +22,13 @@ export function LetzterAbendKarte({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <ZeilenKarte>
         <Zeile
-          kachel={
-            <span style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', background: '#F4ECDA', border: '2.5px double var(--gold)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="beer" size={17} stroke={2.2} />
-            </span>
-          }
           titel="Dein Deckel"
-          untertitel={deckel.zeile}
-          chip={<Chip ton="gold">noch {deckel.restTage} {deckel.restTage === 1 ? 'Tag' : 'Tage'}</Chip>}
+          untertitel={`${deckel.zeile} · änderbar noch ${deckel.restTage} ${deckel.restTage === 1 ? 'Tag' : 'Tage'}`}
           onClick={() => umschalten('deckel')}
           letzte={!wertung}
         />
         {wertung && (
           <Zeile
-            kachel={<Kachel ton="gold"><Icon name="star" size={19} /></Kachel>}
             titel="Deine Wertung"
             untertitel={wertung.zeile}
             onClick={() => umschalten('wertung')}

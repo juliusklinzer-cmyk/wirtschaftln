@@ -621,6 +621,31 @@ details[open] > summary .wn-klappe-pfeil {
 .wn-kachel-zahl {
   font-size: clamp(20px, 6.6vw, 27px);
 }
+/* „Alle anzeigen“ unter einer gekürzten Liste (Runde 3): Münchner Blau, weil antippbar */
+.wn-alle-knopf {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid var(--ink-50);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muc-blau);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Ruhige Karte mit aufklappbaren Bereichen, gleiche Form wie „Zu erledigen“ */
+.wn-bereiche {
+  background: var(--weiss);
+  border: 1px solid var(--ink-100);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  overflow: hidden;
+}
 .wn-uebersicht {
   display: flex;
   flex-direction: column;

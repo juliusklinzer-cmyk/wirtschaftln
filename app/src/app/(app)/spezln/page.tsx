@@ -9,6 +9,7 @@ import { AbschiedZeilen } from './abschied-zeilen';
 import { AmtZuweisen } from './amt-zuweisen';
 import { SpezlAufnehmen } from './spezl-aufnehmen';
 import { auszeichnungAn } from '@/lib/tenant-config';
+import { HoamTitel } from '@/components/domain/HoamTitel';
 
 export default async function SpezlnPage() {
   const me = (await getCurrentMember())!;
@@ -17,6 +18,7 @@ export default async function SpezlnPage() {
   // Kassenwart trägt der Admin ODER der aktuelle Präsident ein
   const wackler = darfWacklerEntscheiden(me) ? offeneWackler() : [];
   const abschiede = letzteAbschiede();
+  const zeigtWackler = darfWacklerEntscheiden(me) && wackler.length > 0;
   const darfAmtZuweisen = (me.role === 'admin' || me.id === praesidentId) && auszeichnungAn('amt:kassenwart');
 
   return (
@@ -25,16 +27,22 @@ export default async function SpezlnPage() {
 
       {abschiede.length > 0 && <AbschiedZeilen abschiede={abschiede} />}
 
-      {darfAmtZuweisen && (
-        <AmtZuweisen
-          mitglieder={mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m) }))}
-          action={amtZuweisen}
-        />
+      {/* Verwaltung ans Ende und zugeklappt (Aufräumen Runde 3) */}
+      {(zeigtWackler || darfAmtZuweisen || me.role === 'admin') && (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <HoamTitel>Verwaltung</HoamTitel>
+          <div className="wn-bereiche">
+            {zeigtWackler && <WacklerKarte wackler={wackler} entscheiden={wacklerEntscheidenAction} />}
+            {darfAmtZuweisen && (
+              <AmtZuweisen
+                mitglieder={mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m) }))}
+                action={amtZuweisen}
+              />
+            )}
+            {me.role === 'admin' && <SpezlAufnehmen action={mitgliedAnlegen} />}
+          </div>
+        </section>
       )}
-
-      {darfWacklerEntscheiden(me) && wackler.length > 0 && <WacklerKarte wackler={wackler} entscheiden={wacklerEntscheidenAction} />}
-
-      {me.role === 'admin' && <SpezlAufnehmen action={mitgliedAnlegen} />}
     </div>
   );
 }

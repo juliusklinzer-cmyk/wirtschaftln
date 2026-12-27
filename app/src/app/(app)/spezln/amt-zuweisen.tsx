@@ -2,7 +2,8 @@
 
 import { netzSicher } from '@/lib/senden';
 import { useState } from 'react';
-import { Button, KlappenKopf } from '@/components/ds';
+import { Button } from '@/components/ds';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 
 /**
  * Kassenwart-Wahlergebnis eintragen (nur Admin & Präsident): kein Amts-Dropdown
@@ -26,24 +27,16 @@ export function AmtZuweisen({
   });
 
   return (
-    <div>
-      <details
-        open={offen}
-        onToggle={(e) => {
-          setOffen((e.currentTarget as HTMLDetailsElement).open);
-          if ((e.currentTarget as HTMLDetailsElement).open) setErfolg(false);
-        }}
-        style={{
-          background: 'var(--weiss)', border: '1px solid var(--ink-100)',
-          borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', overflow: 'hidden',
-        }}
-      >
-        <KlappenKopf>Kassenwart eintragen (Wahl-Ergebnis)</KlappenKopf>
-        <div style={{ padding: '4px 18px 18px' }}>
+    <ErledigenPunkt
+      titel="Kassenwart eintragen"
+      unter={erfolg && !offen ? 'Eingetragen, alle Spezln wissen Bescheid.' : 'Ergebnis eurer Wahl'}
+      offen={offen}
+      onOffen={(o) => { setOffen(o); if (o) setErfolg(false); }}
+    >
           <form action={speichern} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--ink-700)', marginBottom: 6 }}>
-                Wen hat der Stammtisch gwählt?
+                Wen hat der Stammtisch gewählt?
               </label>
               <select
                 name="memberId"
@@ -64,22 +57,9 @@ export function AmtZuweisen({
               Kassenwart eintragen
             </Button>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>
-              Alle Spezln kriegen a Push-Nachricht und a Mail. Der Präsident richtet sich nach eurer Einstellung (WP oder Wahl), der Schriftführer wird automatisch vergeben.
+              Alle Spezln bekommen eine Push-Nachricht und eine Mail.
             </div>
           </form>
-        </div>
-      </details>
-      {erfolg && !offen && (
-        <div
-          style={{
-            marginTop: 8, padding: '10px 14px', borderRadius: 'var(--r-md)', textAlign: 'center',
-            background: 'var(--erfolg-bg)', border: '1px solid var(--erfolg)',
-            fontSize: 13, fontWeight: 800, color: 'var(--erfolg)',
-          }}
-        >
-          ✓ Kassenwart eingetragen, alle Spezln kriegen Bescheid!
-        </div>
-      )}
-    </div>
+    </ErledigenPunkt>
   );
 }

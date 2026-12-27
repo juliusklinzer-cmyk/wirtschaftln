@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Chip, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
+import { Zeile, ZeilenKarte } from '@/components/ds';
 
 /**
  * „Wer kommt?“ am Stammtisch-Abend (Redesign 1b): eine Zeile, solang die
@@ -14,10 +14,9 @@ export function WerKommtKarte({ anzahl, children }: { anzahl: number; children: 
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <ZeilenKarte>
         <Zeile
-          kachel={<Kachel><Icon name="users" size={19} /></Kachel>}
           titel="Wer kommt?"
           untertitel="Anmeldung noch offen"
-          chip={<Chip ton="erfolg">{anzahl} dabei</Chip>}
+          chip={<span className="wn-tnum" style={{ flex: 'none', fontSize: 14, fontWeight: 700, color: 'var(--ink-500)' }}>{anzahl} dabei</span>}
           onClick={() => setOffen((o) => !o)}
           letzte
         />

@@ -2,7 +2,8 @@
 
 import { netzSicher } from '@/lib/senden';
 import { useState } from 'react';
-import { Button, Input, KlappenKopf } from '@/components/ds';
+import { Button, Input } from '@/components/ds';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 import type { AufnahmeErgebnis } from './actions';
 
 const LEER = { nachname: '', vorname: '', spitzname: '', email: '', password: '' };
@@ -33,20 +34,12 @@ export function SpezlAufnehmen({ action }: { action: (formData: FormData) => Pro
   });
 
   return (
-    <div>
-      <details
-        open={offen}
-        onToggle={(e) => {
-          setOffen((e.currentTarget as HTMLDetailsElement).open);
-          if ((e.currentTarget as HTMLDetailsElement).open) setMeldung(null);
-        }}
-        style={{
-          background: 'var(--weiss)', border: '1px solid var(--ink-100)',
-          borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', overflow: 'hidden',
-        }}
-      >
-        <KlappenKopf>Neuen Spezl aufnehmen</KlappenKopf>
-        <div style={{ padding: '4px 18px 18px' }}>
+    <ErledigenPunkt
+      titel="Neuen Spezl aufnehmen"
+      unter={meldung && meldung.ok && !offen ? meldung.text : 'Mit Start-Passwort und Willkommens-Mail'}
+      offen={offen}
+      onOffen={(o) => { setOffen(o); if (o) setMeldung(null); }}
+    >
           <form action={abschicken} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <Input label="Nachname" name="nachname" placeholder="Brunner" value={felder.nachname} onChange={setzen('nachname')} required />
             <Input label="Vorname" name="vorname" placeholder="Sepp" value={felder.vorname} onChange={setzen('vorname')} required />
@@ -57,18 +50,11 @@ export function SpezlAufnehmen({ action }: { action: (formData: FormData) => Pro
               Aufnehmen
             </Button>
             {meldung && !meldung.ok && (
-              <div style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', textAlign: 'center', background: 'var(--strafe-bg)', border: '1px solid var(--strafe)', fontSize: 13, fontWeight: 800, color: 'var(--strafe)' }}>
+              <div role="alert" style={{ fontSize: 13, fontWeight: 700, color: 'var(--strafe)' }}>
                 {meldung.text}
               </div>
             )}
           </form>
-        </div>
-      </details>
-      {meldung && meldung.ok && !offen && (
-        <div style={{ marginTop: 8, padding: '10px 14px', borderRadius: 'var(--r-md)', textAlign: 'center', background: 'var(--erfolg-bg)', border: '1px solid var(--erfolg)', fontSize: 13, fontWeight: 800, color: 'var(--erfolg)' }}>
-          {meldung.text}
-        </div>
-      )}
-    </div>
+    </ErledigenPunkt>
   );
 }

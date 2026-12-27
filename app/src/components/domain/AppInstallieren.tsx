@@ -55,11 +55,11 @@ function Logo({ groesse }: { groesse: number }) {
 
 /**
  * „App aufs Handy“ (App-installieren-Redesign 14.10.2026): nur im Browser,
- * nie in der installierten App. Auf Hoam beim ersten Mal die große Karte (2c),
- * danach der schmale Hinweis (1a) mit X: kommt nach 14 Tagen wieder, nach
- * dreimal Wegklicken nimmer. Die Anleitung is a Blatt je Gerät (1b/1c/2d).
+ * nie in der installierten App. Auf Dahoam eine Zeile unter „Zu erledigen“ mit X:
+ * kommt nach 14 Tagen wieder, nach dreimal Wegklicken nimmer. Im Profil eine
+ * Zeile in den Einstellungen. Die Anleitung is a Blatt je Gerät (1b/1c/2d).
  */
-export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' | 'zeile' }) {
+export function AppInstallieren({ variante }: { variante: 'profil' | 'zeile' }) {
   const [geraet, setGeraet] = useState<Geraet | null>(null);
   const [modus, setModus] = useState<'karte' | 'hinweis' | 'nix'>('nix');
   const [blatt, setBlatt] = useState(false);
@@ -101,7 +101,7 @@ export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' | 'z
   if (variante === 'profil') {
     return (
       <>
-        <EinstellungZeile icon={<DeviceMobile size={19} weight="fill" />} titel="App aufs Handy" unter="Zum Home-Bildschirm hinzufügen" rechts={<CaretRight size={18} color="var(--ink-300)" />} onClick={() => setBlatt(true)} />
+        <EinstellungZeile  titel="App aufs Handy" unter="Zum Home-Bildschirm hinzufügen" rechts={<CaretRight size={18} color="var(--ink-300)" />} onClick={() => setBlatt(true)} />
         {blattElement}
       </>
     );
@@ -122,48 +122,6 @@ export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' | 'z
             </button>
           }
         />
-        {blattElement}
-      </>
-    );
-  }
-
-  if (modus === 'karte') {
-    /* 2c: einmal als ganze Karte */
-    return (
-      <>
-        <div style={{ background: 'var(--weiss)', borderRadius: 20, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', padding: '6px 0' }}>
-            <Logo groesse={72} />
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>Hol dir Wirtschaftln aufs Handy</span>
-            <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)' }}>Dann ist die App mit einem Tipp da und kann dir sagen, wenn’s einen neuen Termin gibt.</span>
-          </div>
-          <button type="button" className="wn-press" onClick={zeigen} style={{ ...goldKnopfStil, minHeight: 52 }}>
-            <DeviceMobile size={19} weight="fill" />Zeig mir wie
-          </button>
-          <button type="button" onClick={karteWeg} style={{ alignSelf: 'center', border: 'none', background: 'transparent', padding: '4px 8px', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, color: 'var(--ink-500)', cursor: 'pointer' }}>Später</button>
-        </div>
-        {blattElement}
-      </>
-    );
-  }
-
-  if (modus === 'hinweis') {
-    /* 1a / 2a: schmaler Hinweis mit X */
-    return (
-      <>
-        <div style={{ position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px 12px 12px', borderRadius: 16, background: 'var(--weiss)', border: '1.5px solid var(--gold)', boxShadow: '0 6px 18px rgba(166,132,62,0.18)' }}>
-            <Logo groesse={44} />
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>Wirtschaftln aufs Handy holen</span>
-              <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4, color: 'var(--ink-500)' }}>{geraet.startsWith('ios') ? 'Am iPhone gehen Benachrichtigungen nur so.' : 'Als App auf dem Home-Bildschirm, ohne App Store.'}</span>
-            </div>
-            <button type="button" className="wn-press" onClick={zeigen} style={{ height: 34, padding: '0 14px', borderRadius: 10, border: 'none', background: 'var(--navy)', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, cursor: 'pointer', flex: 'none' }}>Zeigen</button>
-          </div>
-          <button type="button" onClick={hinweisWeg} aria-label="Hinweis ausblenden" style={{ position: 'absolute', right: -8, top: -8, width: 26, height: 26, borderRadius: 99, border: '2px solid var(--ink-50)', background: 'var(--ink-500)', color: '#fff', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 }}>
-            <X size={12} weight="bold" />
-          </button>
-        </div>
         {blattElement}
       </>
     );

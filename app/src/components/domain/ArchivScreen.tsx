@@ -4,12 +4,13 @@ import { useSenden } from '@/lib/senden';
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from '@phosphor-icons/react/dist/ssr/Plus';
 import { Minus } from '@phosphor-icons/react/dist/ssr/Minus';
-import { Avatar, Icon, Kachel, Zeile, ZeilenKarte } from '@/components/ds';
+import { Avatar, Icon, Zeile, ZeilenKarte } from '@/components/ds';
 import { ArchivKarte, type Standort, type KartenSteuerung } from '@/components/domain/ArchivKarte';
 import { WirtshausGfunden } from '@/components/domain/WirtshausGfunden';
 import type { BekanntesWirtshaus } from '@/lib/wirtshaus-abgleich';
 import { RichtungsKnopf } from '@/components/domain/RichtungsKnopf';
 import { HoamTitel } from '@/components/domain/HoamTitel';
+import { AlleAnzeigen } from '@/components/domain/AlleAnzeigen';
 import { KompaktStepper } from '@/components/domain/WertungFelder';
 import { goldKnopfStil, bereichHinweisStil } from '@/components/domain/hero-stil';
 import { navigationsUrl, ortsUrl } from '@/lib/google-maps';
@@ -105,10 +106,10 @@ function StatusChip({ e, mitDatum = false }: { e: ArchivEintrag; mitDatum?: bool
       : e.besuchtAm
         ? ['var(--navy)', 'var(--pergament)', mitDatum && e.datumLang ? `Besucht · ${e.datumLang}` : 'Besucht']
         : e.altbestand
-          ? ['var(--info-bg)', 'var(--muc-blau)', mitDatum ? 'Vor der App · Chronik seit 2019' : 'Vor der App']
+          ? ['var(--weiss)', 'var(--ink-700)', mitDatum ? 'Vor der App · Chronik seit 2019' : 'Vor der App']
           : e.vorbewertet
-            ? ['var(--info-bg)', 'var(--muc-blau)', 'Von Spezln bewertet']
-            : ['var(--ink-50)', 'var(--ink-500)', 'Vorschlag'];
+            ? ['var(--weiss)', 'var(--ink-700)', 'Von Spezln bewertet']
+            : ['var(--weiss)', 'var(--ink-700)', 'Vorschlag'];
   return (
     <span style={{ display: 'inline-flex', fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: bg, color: fg, whiteSpace: 'nowrap' }}>
       {text}
@@ -234,6 +235,22 @@ export function ArchivScreen({
     );
   };
 
+  // „Wirtshaus eintragen“ als Blatt, von der Karte und aus den Listen erreichbar
+  const eintragenDialog = eintragenAuf && bekannte ? (
+          <>
+            <div onClick={() => setEintragenAuf(false)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
+            <div role="dialog" aria-label="Wirtshaus eintragen" className="wn-fenster wn-scroll-still" style={{ position: 'fixed', inset: 0, zIndex: 81, background: 'var(--bg-app)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, ['--wn-fenster-breite' as string]: '560px' } as React.CSSProperties}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wirtshaus eintragen</span>
+                <button type="button" onClick={() => setEintragenAuf(false)} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                  <Icon name="x" size={17} />
+                </button>
+              </div>
+              <WirtshausGfunden bekannte={bekannte} />
+            </div>
+          </>
+  ) : null;
+
   /* ── KARTE (Responsive Redesign 3a/3b, 12.11.2026): am Handy Vollbild mit Ansichten,
         Status-Chips und Kärtchen; ab Tablet Kopf mit Suche, Stadtteil- und Status-Filter,
         Rang-Pins mit Legende und Zoom, rechts „Bestes“ und die Rang-Tabelle ── */
@@ -283,7 +300,7 @@ export function ArchivScreen({
             )}
             <StatusChips value={status} onChange={setStatus} zaehler={zaehler} />
             {bekannte && (
-              <button type="button" onClick={() => setEintragenAuf(true)} className="wn-press" style={{ ...goldKnopfStil, minHeight: 44, height: 44, padding: '0 18px', fontSize: 14, borderRadius: 12 }}>
+              <button type="button" onClick={() => setEintragenAuf(true)} className="wn-press" style={{ ...goldKnopfStil, minHeight: 44, height: 44, padding: '0 18px', fontSize: 14, borderRadius: 12, background: 'var(--navy)', color: 'var(--pergament)', boxShadow: 'none' }}>
                 <Icon name="plus" size={16} stroke={2.6} />
                 Wirtshaus eintragen
               </button>
@@ -302,7 +319,15 @@ export function ArchivScreen({
         {/* Handy: oben die Ansichten, drunter der Status-Filter (ab Tablet steht beides im Kopf) */}
         <div className="wn-nur-handy" style={{ position: 'absolute', left: 12, right: 12, top: 'calc(12px + var(--wn-oben))', zIndex: 5, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <Ansichten value={view} onChange={setView} ohneKarte={ohneKarte} aufKarte />
-          <StatusChips value={status} onChange={setStatus} zaehler={zaehler} aufKarte />
+          <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <StatusChips value={status} onChange={setStatus} zaehler={zaehler} aufKarte />
+            {bekannte && (
+              <button type="button" aria-label="Wirtshaus eintragen" onClick={() => setEintragenAuf(true)} className="wn-press" style={{ height: 32, padding: '0 12px', borderRadius: 999, border: '1.5px solid rgba(255,255,255,0.6)', background: 'rgba(255,255,255,0.94)', color: 'var(--muc-blau)', fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 800, cursor: 'pointer', boxShadow: 'var(--sh-sm)', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Icon name="plus" size={13} stroke={2.6} />
+                Neu
+              </button>
+            )}
+          </div>
         </div>
         {/* Legende ab Tablet (3a), links oben */}
         <div className="wn-nur-breit" style={{ position: 'absolute', left: 16, top: 16, zIndex: 5, display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.94)', padding: '8px 12px', borderRadius: 12, boxShadow: 'var(--sh-sm)', fontSize: 12, fontWeight: 700, color: 'var(--ink-700)' }}>
@@ -373,20 +398,7 @@ export function ArchivScreen({
           </aside>
         )}
         {detail && <DetailModal e={detail.e} rank={detail.rank} onClose={() => setDetail(null)} ich={ich} reservieren={reservieren} />}
-        {eintragenAuf && bekannte && (
-          <>
-            <div onClick={() => setEintragenAuf(false)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
-            <div role="dialog" aria-label="Wirtshaus eintragen" className="wn-fenster wn-scroll-still" style={{ position: 'fixed', inset: 0, zIndex: 81, background: 'var(--bg-app)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, ['--wn-fenster-breite' as string]: '560px' } as React.CSSProperties}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wirtshaus eintragen</span>
-                <button type="button" onClick={() => setEintragenAuf(false)} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
-                  <Icon name="x" size={17} />
-                </button>
-              </div>
-              <WirtshausGfunden bekannte={bekannte} />
-            </div>
-          </>
-        )}
+        {eintragenDialog}
       </div>
     );
   }
@@ -453,6 +465,7 @@ export function ArchivScreen({
       )}
 
       <ZeilenKarte>
+        <AlleAnzeigen zuerst={10} knopfStil={{ borderTop: 'none' }}>
         {liste.map((e, i) => {
           const rang = (champ ? 2 : 1) + i;
           const ohneWertung = !e.stammhaus && !((e[feld] || 0) > 0);
@@ -478,7 +491,7 @@ export function ArchivScreen({
                   <span title="noch nicht bewertet" style={{ flex: 'none', fontSize: 15, fontWeight: 800, color: 'var(--ink-300)', whiteSpace: 'nowrap' }}>– <span style={{ color: 'var(--ink-200)' }}>★</span></span>
                 ) : (
                   <span className="wn-tnum" style={{ flex: 'none', fontSize: 15, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                    {dez(e[feld])}{!mc.art && <span style={{ color: 'var(--gold)' }}> ★</span>}
+                    {dez(e[feld])}{!mc.art && ' ★'}
                   </span>
                 )
               }
@@ -488,15 +501,25 @@ export function ArchivScreen({
             />
           );
         })}
+        </AlleAnzeigen>
         {ranked.length === 0 && (
           <div style={{ textAlign: 'center', padding: '30px 16px', color: 'var(--ink-500)', fontSize: 14, fontWeight: 600 }}>{mc.leer}</div>
         )}
         {ranked.length === 1 && champ && (
-          <div style={{ textAlign: 'center', padding: '20px 16px', color: 'var(--ink-500)', fontSize: 13, fontWeight: 600 }}>Mehr gibt’s no ned, kommt mit jedem Abend.</div>
+          <div style={{ textAlign: 'center', padding: '20px 16px', color: 'var(--ink-500)', fontSize: 13, fontWeight: 600 }}>Mehr gibt es noch nicht.</div>
         )}
       </ZeilenKarte>
 
+      {/* Wirtshaus gefunden: eine stille Zeile unter der Liste, öffnet dasselbe Blatt wie auf der Karte */}
+      {bekannte && (
+        <button type="button" onClick={() => setEintragenAuf(true)} className="wn-press wn-bereiche" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 58, padding: '10px 16px', textAlign: 'left', fontFamily: 'var(--font-ui)', cursor: 'pointer' }}>
+          <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>Wirtshaus gefunden?</span>
+          <Icon name="chevron" size={16} color="var(--ink-300)" />
+        </button>
+      )}
+
       {detail && <DetailModal e={detail.e} rank={detail.rank} onClose={() => setDetail(null)} ich={ich} reservieren={reservieren} />}
+      {eintragenDialog}
     </div>
   );
 }
@@ -710,7 +733,7 @@ export function DetailModal({
             return (
               <div key={f} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '14px 4px', borderLeft: i > 0 ? '1px solid var(--ink-50)' : 'none' }}>
                 <span className="wn-tnum wn-zahl" style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.1, color: leer ? 'var(--ink-200)' : 'var(--navy)' }}>
-                  {leer ? '–' : dez(wert)}{!leer && <span style={{ fontSize: 16, color: 'var(--gold)' }}> ★</span>}
+                  {leer ? '–' : dez(wert)}{!leer && <span style={{ fontSize: 16 }}> ★</span>}
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink-700)' }}>{label}</span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-300)', minHeight: 14 }}>{f === 'rating' && e.stammhaus ? 'außer Konkurrenz' : anzahlText(n, nurNach)}</span>
@@ -723,15 +746,13 @@ export function DetailModal({
         {e.besuchtAm && !e.stammhaus && (
           <ZeilenKarte>
             <Zeile
-              kachel={<Kachel><Icon name="calendar" size={19} /></Kachel>}
               titel={e.datumVoll ?? e.datumLang ?? e.besuchtAm}
               untertitel={e.organisator ? `organisiert von ${kurzName(e.organisator.name)}` : 'ohne Organisator'}
-              chip={e.orgaWp != null && e.organisator ? <span className="wn-tnum" style={{ flex: 'none', fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)' }}>+{e.orgaWp} WP</span> : null}
+              chip={e.orgaWp != null && e.organisator ? <span className="wn-tnum" style={{ flex: 'none', fontSize: 13, fontWeight: 700, color: 'var(--ink-500)' }}>+{e.orgaWp} WP</span> : null}
               pfeil={false}
               style={{ minHeight: 60 }}
             />
             <Zeile
-              kachel={<Kachel><Icon name="users" size={19} /></Kachel>}
               titel={`${e.teilnehmer.length} dabei · ${e.hoiben} Bier`}
               untertitel={e.abgeschlossenVon ? `abgeschlossen von ${kurzName(e.abgeschlossenVon)}` : null}
               pfeil={false}
@@ -742,16 +763,15 @@ export function DetailModal({
         )}
         {e.stammhaus && (
           <ZeilenKarte>
-            <Zeile kachel={<Kachel ton="gold"><Icon name="home" size={19} /></Kachel>} titel={`${e.abende ?? 0} Abende · ${e.hoiben} Bier`} untertitel={`euer Stammhaus${e.besuchtAm ? ` · zuletzt am ${e.besuchtAm}` : ''}`} pfeil={false} letzte style={{ minHeight: 60 }} />
+            <Zeile titel={`${e.abende ?? 0} Abende · ${e.hoiben} Bier`} untertitel={`euer Stammhaus${e.besuchtAm ? ` · zuletzt am ${e.besuchtAm}` : ''}`} pfeil={false} letzte style={{ minHeight: 60 }} />
           </ZeilenKarte>
         )}
         {(e.altbestand || offen) && (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px', borderRadius: 12, background: 'var(--info-bg)', fontSize: 12, fontWeight: 700, color: 'var(--navy)' }}>
-            <Icon name="info" size={18} color="var(--muc-blau)" style={{ flex: 'none' }} />
+          <span style={{ padding: '0 4px', fontSize: 13, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)' }}>
             {e.altbestand
-              ? 'Besucht vor der App-Zeit. Sterne zählen in der Wertung, Punkte gibt’s dafür keine.'
-              : `${e.gfundenVon ? `Entdeckt von ${kurzName(e.gfundenVon)}` : 'Entdeckt'} · noch kein Stammtisch dort. Wer schon dort war, bewertet hier, Punkte gibt’s dafür keine.`}
-          </div>
+              ? 'Besucht vor der App-Zeit.'
+              : `${e.gfundenVon ? `Entdeckt von ${kurzName(e.gfundenVon)}` : 'Entdeckt'}, noch kein Stammtisch dort. Wer schon dort war, bewertet hier.`}
+          </span>
         )}
 
         {/* Wer war dabei */}
@@ -765,7 +785,7 @@ export function DetailModal({
                   <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{kurzName(t.name)}</span>
                   {([['beer', t.hoiben], ['cookie', t.kaiserschmarrn], ['bowl', t.schweinsbraten]] as const).map(([icon, n]) => (
                     <span key={icon} className="wn-tnum" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 13, fontWeight: 800, color: n > 0 ? 'var(--navy)' : 'var(--ink-200)', minWidth: 34 }}>
-                      <Icon name={icon} size={15} color={n > 0 ? 'var(--gold-700)' : 'var(--ink-200)'} />
+                      <Icon name={icon} size={15} color={n > 0 ? 'var(--ink-500)' : 'var(--ink-200)'} />
                       {n}
                     </span>
                   ))}
@@ -778,11 +798,11 @@ export function DetailModal({
         {/* Hinweise der Spezln */}
         {e.hinweise.length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <HoamTitel action={<span style={bereichHinweisStil}>von den Spezln</span>}>Hinweise</HoamTitel>
+            <HoamTitel>Hinweise</HoamTitel>
             <div style={{ ...karteStil, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
               {e.hinweise.map((h, i) => (
                 <div key={i} style={{ display: 'flex', gap: 10 }}>
-                  <Icon name={h.art === 'kaisi' ? 'cookie' : h.art === 'brodn' ? 'bowl' : 'star'} size={18} color="var(--gold-700)" style={{ flex: 'none', marginTop: 2 }} />
+                  <Icon name={h.art === 'kaisi' ? 'cookie' : h.art === 'brodn' ? 'bowl' : 'star'} size={18} color="var(--ink-300)" style={{ flex: 'none', marginTop: 2 }} />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-700)' }}>„{h.text}“</span>
                     <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-300)' }}>{h.von} · {h.art === 'kaisi' ? 'Schmarrn' : h.art === 'brodn' ? 'Brodn' : 'Wirtshaus'}</span>
@@ -861,7 +881,7 @@ function Nachbewertung({ wirtshausId, name, meine, onFertig }: { wirtshausId: st
   const block = (icon: string, label: string, aktiv: boolean, setAktiv: ((a: boolean) => void) | null, wert: number, setWert: (v: number) => void, notiz: string, setNotiz: (t: string) => void, platzhalter: string) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 0', borderTop: '1px solid var(--ink-50)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Kachel ton="gold"><Icon name={icon} size={19} /></Kachel>
+        <Icon name={icon} size={19} color="var(--ink-300)" style={{ flex: 'none' }} />
         <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: 'var(--ink-900)' }}>{label}</span>
         {aktiv ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -873,7 +893,7 @@ function Nachbewertung({ wirtshausId, name, meine, onFertig }: { wirtshausId: st
             )}
           </div>
         ) : (
-          <button type="button" onClick={() => setAktiv?.(true)} style={{ fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, border: '1.5px dashed var(--gold)', background: 'none', color: 'var(--gold-700)', fontFamily: 'var(--font-ui)', cursor: 'pointer' }}>+ bewerten</button>
+          <button type="button" onClick={() => setAktiv?.(true)} style={{ fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, border: '1.5px solid var(--ink-200)', background: 'none', color: 'var(--muc-blau)', fontFamily: 'var(--font-ui)', cursor: 'pointer' }}>Bewerten</button>
         )}
       </div>
       {aktiv && <input value={notiz} onChange={(ev) => setNotiz(ev.target.value)} placeholder={platzhalter} maxLength={500} style={feld} />}
@@ -932,9 +952,9 @@ function RangKaertchen({ e, rang, onOpen }: { e: ArchivEintrag; rang: number | n
     e.organisator && e.naechstes ? `organisiert von ${kurzName(e.organisator.name)}` : null,
   ].filter(Boolean).join(' · ');
   const wert = (label: string, v: number, gold = false) => (
-    <div style={{ borderRadius: 12, background: gold ? 'var(--pergament)' : 'var(--info-bg)', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: gold ? '#8A6A2C' : 'var(--muc-blau)' }}>{label}</span>
-      <span className="wn-tnum" style={{ fontSize: 18, fontWeight: 800, lineHeight: 1, color: v > 0 ? 'var(--navy)' : 'var(--ink-200)' }}>{v > 0 ? dez(v) : '–'}</span>
+    <div style={{ borderRadius: 12, background: 'var(--ink-50)', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
+      <span className="wn-tnum wn-zahl" style={{ fontSize: 18, fontWeight: 800, lineHeight: 1, color: v > 0 ? 'var(--navy)' : 'var(--ink-200)' }}>{v > 0 ? dez(v) : '–'}</span>
     </div>
   );
   return (
@@ -942,7 +962,7 @@ function RangKaertchen({ e, rang, onOpen }: { e: ArchivEintrag; rang: number | n
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
         <span style={{ width: 64, height: 64, flex: 'none', borderRadius: 14, background: e.photoUrl ? `url(${JSON.stringify(e.photoUrl)}) center/cover` : streifen }} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{eyebrow}</span>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{eyebrow}</span>
           <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
           {zeile && <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{zeile}</span>}
         </div>
@@ -975,7 +995,7 @@ function BestesKarte({ titel, icon, e, wert, navy = false, onClick }: { titel: s
       className={onClick ? 'wn-press' : undefined}
       style={{ textAlign: 'left', borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, cursor: onClick ? 'pointer' : 'default', fontFamily: 'var(--font-ui)', border: navy ? 'none' : '1px solid var(--ink-100)', background: navy ? 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)' : 'var(--weiss)', boxShadow: 'var(--sh-sm)' }}
     >
-      <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: navy ? 'var(--gold)' : 'var(--gold-700)' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: navy ? 'var(--gold)' : 'var(--ink-500)' }}>
         <Icon name={icon} size={13} stroke={2.4} />
         {titel}
       </span>
@@ -1011,7 +1031,7 @@ function RangTabelle({ zeilen, sortKey, onSort, aktivId, onPick, onOpen, alle, o
   const kopf = (f: Feld, label: string) => {
     const an = sortKey === f;
     return (
-      <button type="button" aria-pressed={an} onClick={() => onSort(f)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '6px 6px', border: 'none', borderRadius: 8, background: an ? 'var(--pergament)' : 'transparent', color: an ? 'var(--gold-700)' : 'var(--ink-500)', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+      <button type="button" aria-pressed={an} onClick={() => onSort(f)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '6px 6px', border: 'none', borderRadius: 8, background: an ? 'var(--ink-50)' : 'transparent', color: an ? 'var(--navy)' : 'var(--ink-500)', fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', whiteSpace: 'nowrap' }}>
         {label}
         <span aria-hidden style={{ fontSize: 9, opacity: an ? 1 : 0.5 }}>{an ? '▼' : '↕'}</span>
       </button>
@@ -1022,7 +1042,7 @@ function RangTabelle({ zeilen, sortKey, onSort, aktivId, onPick, onOpen, alle, o
     if (e.stammhaus || !(v > 0)) return <span style={{ justifySelf: 'center', fontSize: 14, fontWeight: 800, color: 'var(--ink-200)' }}>–</span>;
     const top = v === best[f];
     return (
-      <span className="wn-tnum" style={{ justifySelf: 'center', fontSize: top ? 13 : 14, fontWeight: top ? 800 : 700, padding: top ? '3px 9px' : 0, borderRadius: 999, background: top ? 'var(--pergament)' : 'transparent', color: top ? 'var(--gold-700)' : 'var(--ink-900)' }}>
+      <span className="wn-tnum" style={{ justifySelf: 'center', fontSize: 14, fontWeight: top ? 800 : 600, color: top ? 'var(--navy)' : 'var(--ink-700)' }}>
         {dez(v)}
       </span>
     );
@@ -1050,7 +1070,7 @@ function RangTabelle({ zeilen, sortKey, onSort, aktivId, onPick, onOpen, alle, o
             onClick={() => onPick(e)}
             onDoubleClick={() => onOpen(e)}
             aria-current={an ? 'true' : undefined}
-            style={{ display: 'grid', gridTemplateColumns: spalten, gap: 6, alignItems: 'center', padding: '9px 10px', margin: '0 -10px', border: 'none', borderRadius: 12, background: an ? 'var(--info-bg)' : 'transparent', boxShadow: an ? 'none' : 'inset 0 -1px 0 var(--ink-50)', textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-ui)', color: 'var(--ink-900)' }}
+            style={{ display: 'grid', gridTemplateColumns: spalten, gap: 6, alignItems: 'center', padding: '9px 10px', margin: '0 -10px', border: 'none', borderRadius: 12, background: an ? 'var(--ink-50)' : 'transparent', boxShadow: an ? 'none' : 'inset 0 -1px 0 var(--ink-50)', textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-ui)', color: 'var(--ink-900)' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               {e.stammhaus ? (

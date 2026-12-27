@@ -2,10 +2,10 @@
 
 import { useSenden } from '@/lib/senden';
 import { useEffect, useState } from 'react';
-import { Icon, ZeilenKarte } from '@/components/ds';
+import { Icon } from '@/components/ds';
 import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
 import { HoamTitel } from '@/components/domain/HoamTitel';
-import { goldKnopfStil, bereichHinweisStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
+import { goldKnopfStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
 
 export type RegelZeile = {
   id: string;
@@ -56,14 +56,6 @@ const AUSLOESER: Array<{ wert: NonNullable<RegelZeile['ausloeser']>; label: stri
 
 /** Läuft die Strafe von allein? */
 const automatisch = (r: Pick<RegelZeile, 'art' | 'ausloeser'>) => r.art !== 'eigene' || !!r.ausloeser;
-
-function WannChip({ auto }: { auto: boolean }) {
-  return (
-    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, whiteSpace: 'nowrap', flex: 'none', background: auto ? 'var(--info-bg)' : 'var(--ink-50)', color: auto ? 'var(--muc-blau)' : 'var(--ink-500)' }}>
-      {auto ? 'automatisch' : 'von Hand'}
-    </span>
-  );
-}
 
 function Feld({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -228,29 +220,22 @@ export function StrafenKatalog({
       type="button"
       disabled={!darfPflegen}
       onClick={() => setOffen({ regel: r })}
-      style={{ display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', padding: '12px 0', border: 'none', borderBottom: i < n - 1 ? '1px solid var(--ink-50)' : 'none', background: 'none', textAlign: 'left', cursor: darfPflegen ? 'pointer' : 'default', fontFamily: 'var(--font-ui)', opacity: r.aktiv ? 1 : 0.5 }}
+      style={{ display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', padding: '12px 4px', border: 'none', borderBottom: i < n - 1 ? '1px solid var(--ink-50)' : 'none', background: 'none', textAlign: 'left', cursor: darfPflegen ? 'pointer' : 'default', fontFamily: 'var(--font-ui)', opacity: r.aktiv ? 1 : 0.5 }}
     >
-      <span style={{ width: 36, height: 36, flex: 'none', borderRadius: 10, background: r.art === 'eigene' ? 'var(--strafe-bg)' : 'var(--pergament)', color: r.art === 'eigene' ? 'var(--strafe)' : 'var(--gold-700)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Gavel size={18} weight="fill" />
-      </span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{r.name}{r.aktiv ? '' : ' · abgeschaltet'}</span>
-          <WannChip auto={automatisch(r)} />
-        </span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--strafe)' }}>{r.zusammenfassung}</span>
+        <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{r.name}{r.aktiv ? '' : ' · abgeschaltet'}</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>{r.zusammenfassung}</span>
         {r.detail && <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4, color: 'var(--ink-500)' }}>{r.detail}</span>}
-        {r.art === 'eigene' && r.ausloeser && <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muc-blau)' }}>Wenn: {AUSLOESER.find((a) => a.wert === r.ausloeser)?.feld.replace('…', r.ausloeser === 'orga_flop' ? `${r.ausloeserWert} Sterne` : `${r.ausloeserWert} Tage`)}</span>}
-        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-300)' }}>{ART_TEXT[r.art]}{r.erlassbar ? ' · erlassbar' : ' · nicht erlassbar'}{r.geaendert ? ` · ${r.geaendert}` : ''}</span>
+        {r.art === 'eigene' && r.ausloeser && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Wenn: {AUSLOESER.find((a) => a.wert === r.ausloeser)?.feld.replace('…', r.ausloeser === 'orga_flop' ? `${r.ausloeserWert} Sterne` : `${r.ausloeserWert} Tage`)}</span>}
+        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-300)' }}>{ART_TEXT[r.art]} · {automatisch(r) ? 'automatisch' : 'von Hand'}{r.erlassbar ? ' · erlassbar' : ' · nicht erlassbar'}{r.geaendert ? ` · ${r.geaendert}` : ''}</span>
       </span>
       {darfPflegen && <Icon name="chevron" size={18} color="var(--ink-300)" style={{ flex: 'none', marginTop: 8 }} />}
     </button>
   );
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel action={<span style={bereichHinweisStil}>{darfPflegen ? 'antippen zum Ändern' : 'gilt für alle'}</span>}>Strafenkatalog</HoamTitel>
-      <ZeilenKarte>{regeln.map((r, i) => zeile(r, i, regeln.length))}</ZeilenKarte>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div>{regeln.map((r, i) => zeile(r, i, regeln.length))}</div>
 
       {darfPflegen && (
         <>
@@ -307,6 +292,6 @@ export function StrafenKatalog({
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }

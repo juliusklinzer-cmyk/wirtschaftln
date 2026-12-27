@@ -25,7 +25,10 @@ import {
 import { datumMittel, datumKurz } from '@/lib/format';
 import { PTS, berlinTag, bierdeckelOffen, abschlussOffen, abschlussAb, ABEND_ENDE_UHRZEIT } from '@/lib/punkte';
 import { nowIso } from '@/lib/ids';
-import { Icon, Chip, Kachel, Zeile, ZeilenKarte, KlappenKopf } from '@/components/ds';
+import { Icon, Zeile, ZeilenKarte, KlappenKopf } from '@/components/ds';
+import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
+import { AlleAnzeigen } from '@/components/domain/AlleAnzeigen';
+import { AbstimmungsStand } from '@/components/domain/AbstimmungsStand';
 import { neuerTermin, wirtshausFestlegen, phaseSetzen, besuchAbschliessen, meineBewertung, orgaSchnappen, terminVerschieben, terminAbsagen } from './actions';
 import { type AbschlussWerte } from './abschluss-form';
 import { MeiBewertung } from '@/components/domain/MeiBewertung';
@@ -128,8 +131,8 @@ function WirtshausKarte({ w, ort }: { w: { name: string; adresse: string | null;
     <section style={karteStil}>
       <h2 style={kartenTitel}>{w.name}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {(w.adresse || w.bezirk) && <span style={zeile}><Icon name="pin" size={16} color="var(--gold-700)" />{w.adresse ?? w.bezirk}</span>}
-        <span style={zeile}><Icon name="beer" size={16} color="var(--gold-700)" />{[w.biersorte, w.weissbier ? `Weißbier: ${w.weissbier}` : null].filter(Boolean).join(' · ')}</span>
+        {(w.adresse || w.bezirk) && <span style={zeile}><Icon name="pin" size={16} color="var(--ink-300)" />{w.adresse ?? w.bezirk}</span>}
+        <span style={zeile}><Icon name="beer" size={16} color="var(--ink-300)" />{[w.biersorte, w.weissbier ? `Weißbier: ${w.weissbier}` : null].filter(Boolean).join(' · ')}</span>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <a href={navigationsUrl({ name: w.name, adresse: w.adresse, lat: w.lat, lng: w.lng }, ort)} target="_blank" rel="noopener noreferrer" className="wn-press" style={knopf}>
@@ -145,20 +148,26 @@ function WirtshausKarte({ w, ort }: { w: { name: string; adresse: string | null;
   );
 }
 
-/** Kopf der Termin-Karte: Eyebrow, Fraktur-Titel, Unterzeile, rechts die runden Knöpfe. */
-function HeroKopf({ eyebrow, titel, zeile, extra = null, rechts = null }: { eyebrow: string; titel: string; zeile: React.ReactNode; extra?: React.ReactNode; rechts?: React.ReactNode }) {
+/**
+ * Kopf der Termin-Karte wie auf Dahoam (Runde 3): der Stand als Überschrift, Datum und
+ * Uhrzeit darunter in normaler Schrift, dann höchstens eine Zeile (Adresse), rechts die runden Knöpfe.
+ */
+function HeroKopf({ eyebrow, datum, titel, zeile, extra = null, rechts = null }: { eyebrow?: string; datum?: string; titel: string; zeile?: React.ReactNode; extra?: React.ReactNode; rechts?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-        <span style={eyebrowStil}>{eyebrow}</span>
+        {eyebrow && <span style={eyebrowStil}>{eyebrow}</span>}
         <h2 style={{ ...titelStil, fontSize: titel.length > 16 ? 30 : 38, overflowWrap: 'anywhere' }}>{titel}</h2>
-        <span style={{ ...zeileStil, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>{zeile}</span>
+        {datum && <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--pergament)' }}>{datum}</span>}
+        {zeile && <span style={{ ...zeileStil, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>{zeile}</span>}
         {extra && <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.6)' }}>{extra}</span>}
       </div>
       {rechts && <div style={{ display: 'flex', gap: 8, flex: 'none' }}>{rechts}</div>}
     </div>
   );
 }
+
+const uhr = (zeit: string) => (zeit.endsWith(':00') ? `${Number(zeit.slice(0, 2))} Uhr` : `${zeit} Uhr`);
 
 export default async function TerminPage({ searchParams }: { searchParams: Promise<{ deckel?: string; abgesagt?: string }> }) {
   const { deckel: deckelParam, abgesagt } = await searchParams;
@@ -210,7 +219,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
     const bewertet = stammhausAbend ? daten.initial.kaisiProbiert || daten.initial.brodnGessen || !!daten.initial.kommentar : daten.initial.sterne != null;
     return (
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>{nachtragWirtshaus?.name ?? 'Stammtisch'} · {datumKurz(nachtrag.datum)}</span>}>Letzter Abend</HoamTitel>
+        <HoamTitel action={<span style={bereichHinweisStil}>{datumKurz(nachtrag.datum)}</span>}>Letzter Abend</HoamTitel>
         <LetzterAbendKarte
           deckel={{
             zeile: `${meinLetzter.hoiben} Bier${config.features.schnaps ? ` · ${meinLetzter.schnaps} Schnaps` : ''}`,
@@ -241,7 +250,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
           wertung={{
             zeile: bewertet
               ? stammhausAbend ? 'abgegeben' : `${dez(daten.initial.sterne ?? 0)} ★${daten.team.anzahl > 1 ? ` · Team Ø ${dez(daten.team.schnitt)}` : ''}`
-              : `noch nicht bewertet${stammhausAbend ? '' : ` · +${PTS.bewertung} WP`}`,
+              : 'noch nicht bewertet',
             inhalt: (
               <MeiBewertung
                 variante="abend"
@@ -260,7 +269,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
 
   const chronikTeil = chronik.length > 0 ? (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel action={<Link href="/karte" style={bereichHinweisStil}>alle im Archiv</Link>}>Chronik</HoamTitel>
+      <HoamTitel action={<Link href="/karte" style={{ ...bereichHinweisStil, color: 'var(--muc-blau)' }}>Archiv</Link>}>Chronik</HoamTitel>
       <ChronikListe eintraege={chronik} />
     </section>
   ) : null;
@@ -280,13 +289,8 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <HeroKarte>
-            <HeroKopf eyebrow="Nächster Stammtisch" titel="Noch nix ausgemacht" zeile={abgesagtParam ? 'Der letzte Termin ist abgesagt. Macht gleich einen neuen aus.' : 'Wer abgeschlossen hat, legt den nächsten Termin fest.'} />
+            <HeroKopf titel="Noch offen" zeile={abgesagtParam ? 'Der letzte Termin ist abgesagt, alle wissen Bescheid.' : 'Nächster Stammtisch'} />
           </HeroKarte>
-          {abgesagtParam && (
-            <div className="wn-toast-in wn-zwei-voll" style={{ padding: '10px 14px', borderRadius: 'var(--r-md)', textAlign: 'center', background: 'var(--erfolg-bg)', border: '1px solid var(--erfolg)', fontSize: 13, fontWeight: 800, color: 'var(--erfolg)' }}>
-              ✓ Abgesagt, alle bekommen Bescheid.
-            </div>
-          )}
           <div className="wn-spalte wn-spalte--l">
           <Platz n={1}>
           <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -303,7 +307,6 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
                 </label>
               </div>
               <SendeKnopf style={{ ...goldKnopfStil, minHeight: 52 }}>Termin anlegen</SendeKnopf>
-              <Hinweis>Alle bekommen Bescheid, den Organisator-Posten schnappt sich danach wer mag.</Hinweis>
             </form>
           </section>
           </Platz>
@@ -311,7 +314,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
           </div>
           {nachtragOrga && (
             <div className="wn-spalte wn-spalte--r">
-              <Platz n={2}><OrganisationKarte hint="Präsident · Admin" nachtrag={nachtragOrga} /></Platz>
+              <Platz n={2}><OrganisationKarte nachtrag={nachtragOrga} /></Platz>
             </div>
           )}
         </>
@@ -363,13 +366,19 @@ async function AktiverTermin({
   const abend = bierdeckelOffen(termin, jetzt);
   const abschluss = abschlussOffen(termin, jetzt);
 
+  // Derselbe Stand wie in der Dahoam-Karte: Wirtshaus, sonst wer organisiert, sonst die Frage danach
+  const stammhausOffen = !wirtshaus && !!stammhaus && planung;
   const adresseZeile = wirtshaus ? (
     <>
       <Icon name="pin" size={15} />
       {[wirtshaus.adresse, wirtshaus.bezirk].filter(Boolean).join(' · ') || 'Adresse folgt'}
     </>
-  ) : orgaFrei ? `Organisator gesucht · bis zu +${PTS.orgaMax} WP` : ichPlane ? 'Wirtshaus aussuchen und reservieren' : 'Wirtshaus wird gesucht';
-  const titel = wirtshaus ? wirtshaus.name : orgaFrei ? 'Wer regelt’s?' : ichPlane ? 'Du regelst’s' : `${planerName} regelt’s`;
+  ) : stammhausOffen ? 'noch nicht bestätigt' : orgaFrei ? null : 'Wirtshaus offen';
+  const titel = wirtshaus?.name
+    ?? (stammhausOffen ? stammhaus!.name
+      : planer ? (ichPlane ? 'Du organisierst' : `${planerName} organisiert’s`)
+        : 'Wer organisiert’s?');
+  const wann = `${heuteTag ? 'Heute' : datumMittel(termin.datum)} · ${uhr(termin.zeit)}`;
   const navi = wirtshaus && <RichtungsKnopf ziel={{ name: wirtshaus.name, adresse: wirtshaus.adresse, lat: wirtshaus.lat, lng: wirtshaus.lng }} style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'none', border: '1px solid rgba(255,255,255,0.25)', color: 'var(--pergament)' }} />;
   const kalender = (
     <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
@@ -420,7 +429,7 @@ async function AktiverTermin({
           kopfKurz={`Heute · ${wirtshaus?.bezirk ?? wirtshaus?.name ?? 'Stammtisch'}`}
           kopf={
             <HeroKopf
-              eyebrow={`${heuteTag ? 'Heute' : datumMittel(termin.datum)} · ${termin.zeit} Uhr`}
+              datum={wann}
               titel={titel}
               zeile={adresseZeile}
               extra={`${dabei.length} dabei${erster ? ` · ${anzeigeName(erster.member).split(' ')[0]} sitzt ${erster.checkin.platz ?? 'scho am Tisch'}` : ''}`}
@@ -436,7 +445,7 @@ async function AktiverTermin({
         {/* Mei Wertung, jeder für sich, scho am Abend (bis 7 Tag nach’m Abschluss) */}
         <Platz n={2}>
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>{bewertet ? '✓ abgegeben' : stammhausAbend ? 'Brodn? Schmarrn?' : 'jeder für sich'}</span>}>Deine Wertung</HoamTitel>
+          <HoamTitel action={bewertet ? <span style={bereichHinweisStil}>abgegeben</span> : null}>Deine Wertung</HoamTitel>
           <MeiBewertung variante="abend" wirtshausName={null} initial={daten.initial} team={daten.team} action={meineBewertung.bind(null, termin.id)} ohneSterne={stammhausAbend} />
         </section>
         </Platz>
@@ -481,9 +490,9 @@ async function AktiverTermin({
             <>
               <Link href="/termin/abschluss" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>
                 <Icon name="calendar-plus" size={20} />
-                Nächsten Termin ausmachen · +{PTS.terminAusmachen} WP
+                Nächsten Termin ausmachen
               </Link>
-              <Hinweis>Nur „Wer war da“ und das Datum, bewerten geht extra. Der Erste bekommt die Punkte, der Deckel bleibt offen bis {ABEND_ENDE_UHRZEIT} Uhr.</Hinweis>
+              <Hinweis>Nur „Wer war da“ und das Datum. Der Deckel bleibt offen bis {ABEND_ENDE_UHRZEIT} Uhr.</Hinweis>
             </>
           ) : (
             <>
@@ -503,8 +512,6 @@ async function AktiverTermin({
   /* ---------- Vorher: Termin-Karte, Reservieren, Abstimmung, Organisation (1a, 2b–2e) ---------- */
   const offene = getOffeneWirtshaeuser();
   const gesperrt = orgaMussAussetzen(meId);
-  const stimmeHint = meinVote === 'zu' ? 'du bist dabei' : meinVote === 'ab' ? 'du hast abgesagt' : 'noch nicht abgestimmt';
-  const orgaRollen = [planer ? planerName : null, 'Präsident', 'Admin'].filter(Boolean).join(' · ');
   const anmeldungSchliessen = darfVerwalten && termin.phase === 'reserviert' && heuteTag ? phaseSetzen.bind(null, termin.id, 'heute') : null;
   const verschieben = darfVerwalten && !termin.erfasstVon
     ? { action: terminVerschieben.bind(null, termin.id), datum: termin.datum, zeit: termin.zeit, heute: berlinTag(nowIso()) }
@@ -522,37 +529,20 @@ async function AktiverTermin({
     : null;
 
   const ort = config.geo?.suchSuffix ?? null;
-  const deckelWann = `${heuteTag ? 'heute' : datumMittel(termin.datum)} ab ${termin.zeit} Uhr`;
-
-  return (
+  const zeigtReservieren = planung && !!termin.planerId && darfVerwalten;
+  // Als eigener Schritt in Karten, in der Klappe ohne Rahmen
+  const reservierenStil: React.CSSProperties = ichPlane ? karteStil : { display: 'flex', flexDirection: 'column', gap: 14, padding: '0 4px' };
+  const reservierenInhalt = zeigtReservieren ? (
     <>
-      <HeroKarte bild={wirtshaus?.photoUrl ?? null}>
-        <HeroKopf
-          eyebrow={`${heuteTag ? 'Heute' : datumMittel(termin.datum)} · ${termin.zeit} Uhr`}
-          titel={titel}
-          zeile={adresseZeile}
-          rechts={<>{kalender}{navi}</>}
-        />
-        {orgaFrei && !gesperrt && (
-          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} label="Ich übernehm’s" icon={<Icon name="hand" size={20} />} />
-        )}
-      </HeroKarte>
-
-      <div className="wn-spalte wn-spalte--l">
-      {/* Reservieren: die eigene Aufgabe direkt unter der Karte (2c) */}
-      {planung && termin.planerId && darfVerwalten && (
-        <Platz n={2}>
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>{ichPlane ? 'deine Aufgabe' : 'Orga-Team'}</span>}>Reservieren</HoamTitel>
           {stammhaus ? (
             <>
-              <form action={wirtshausFestlegen.bind(null, termin.id)} style={karteStil}>
+              <form action={wirtshausFestlegen.bind(null, termin.id)} style={reservierenStil}>
                 <input type="hidden" name="vorhandenesWirtshausId" value={stammhaus.id} />
-                <button type="submit" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>Wia immer im {stammhaus.name}</button>
+                <button type="submit" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>Wie immer im {stammhaus.name}</button>
                 <Hinweis>Alle bekommen Push und Mail.</Hinweis>
               </form>
-              <details style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', overflow: 'hidden' }}>
-                <KlappenKopf icon={<Icon name="pin-plus" size={20} />}>Ausflug: heit amoi wo anders</KlappenKopf>
+              <details className="wn-weich" style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', overflow: 'hidden' }}>
+                <KlappenKopf>Ausflug: heute mal woanders</KlappenKopf>
                 <div style={{ padding: '4px 18px 18px' }}>
                   <form action={wirtshausFestlegen.bind(null, termin.id)} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <WirtshausSuche bekannte={getBekannteWirtshaeuser()} />
@@ -564,23 +554,24 @@ async function AktiverTermin({
               </details>
             </>
           ) : (
-            <div style={karteStil}>
+            <div style={reservierenStil}>
               {offene.length > 0 && (
                 <div>
+                  <AlleAnzeigen zuerst={3} knopfStil={{ borderTop: 'none' }}>
                   {offene.map(({ wirtshaus: w, finder }, i) => (
                     <form key={w.id} action={wirtshausFestlegen.bind(null, termin.id)}>
                       <input type="hidden" name="vorhandenesWirtshausId" value={w.id} />
                       <Zeile
                         submit
-                        kachel={<Kachel ton="gold"><Icon name="pin" size={19} /></Kachel>}
                         titel={w.name}
                         untertitel={finder ? `vorgeschlagen von ${anzeigeName(finder).split(' ')[0]}` : (w.bezirk ?? 'auf der Karte')}
-                        chip={<Chip ton="gold">wählen</Chip>}
+                        chip={<span style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--muc-blau)' }}>Wählen</span>}
                         pfeil={false}
                         letzte={i === offene.length - 1}
                       />
                     </form>
                   ))}
+                  </AlleAnzeigen>
                 </div>
               )}
               <form action={wirtshausFestlegen.bind(null, termin.id)} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -590,17 +581,44 @@ async function AktiverTermin({
               </form>
             </div>
           )}
+    </>
+  ) : null;
+  const deckelWann = `${heuteTag ? 'heute' : datumMittel(termin.datum)} ab ${termin.zeit} Uhr`;
+
+  return (
+    <>
+      <HeroKarte bild={wirtshaus?.photoUrl ?? null}>
+        <HeroKopf datum={wann} titel={titel} zeile={adresseZeile} rechts={<>{kalender}{navi}</>} />
+        {/* Der eine Schritt der Phase: erst die eigene Zu- oder Absage, sonst die Organisation übernehmen */}
+        {orgaFrei
+          ? !gesperrt && <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} />
+          : <AbstimmungsStand knapp terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />}
+      </HeroKarte>
+
+      <div className="wn-spalte wn-spalte--l">
+      {/* Reservieren: für den Organisator der eine Schritt unter der Karte, fürs übrige Orga-Team zugeklappt */}
+      {zeigtReservieren && ichPlane && (
+        <Platz n={2}>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <HoamTitel>Reservieren</HoamTitel>
+          {reservierenInhalt}
         </section>
         </Platz>
       )}
 
-      {/* Abstimmung: sobald wer organisiert (geht scho vor der Reservierung) */}
+      {/* Wer kommt: zusammengefasst, die Gesichter beim Antippen (abgestimmt wird oben in der Karte) */}
       {!orgaFrei && (
         <Platz n={3}>
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>{stimmeHint}</span>}>Abstimmung</HoamTitel>
-          <AbstimmungKarte terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} dabei={dabei} offen={offen} abgesagt={abgesagt} fristHinweis={fristHinweis} />
-        </section>
+          <div className="wn-bereiche">
+            {zeigtReservieren && !ichPlane && (
+              <ErledigenPunkt titel="Wirtshaus eintragen" unter={`Für ${planerName}, als Orga-Team`}>
+                {reservierenInhalt}
+              </ErledigenPunkt>
+            )}
+            <ErledigenPunkt titel="Wer kommt" unter={`${dabei.length} dabei · ${abgesagt.length} abgesagt · ${offen.length} offen`} zahl={dabei.length}>
+              <AbstimmungKarte nurListen terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} dabei={dabei} offen={offen} abgesagt={abgesagt} />
+            </ErledigenPunkt>
+          </div>
         </Platz>
       )}
       {unten}
@@ -610,13 +628,13 @@ async function AktiverTermin({
       {orgaFrei && gesperrt && (
         <Platz n={1}>
         <ZeilenKarte>
-          <Zeile kachel={<Kachel ton="grau"><Icon name="lock" size={19} /></Kachel>} titel="Diesmal nicht du" untertitel="Du hast den letzten Abend organisiert" pfeil={false} letzte />
+          <Zeile titel="Diesmal organisiert ein anderer" untertitel="Du hast den letzten Abend organisiert" pfeil={false} letzte />
         </ZeilenKarte>
         </Platz>
       )}
 
       <Platz n={4}>
-        <OrganisationKarte hint={orgaRollen} anmeldungSchliessen={anmeldungSchliessen} reservierung={reservierung} verschieben={verschieben} absagen={absagen} nachtrag={nachtragOrga} />
+        <OrganisationKarte anmeldungSchliessen={anmeldungSchliessen} reservierung={reservierung} verschieben={verschieben} absagen={absagen} nachtrag={nachtragOrga} />
       </Platz>
       {/* Nur breit: Deckel-Vorschau und das Wirtshaus (Responsive 2a) */}
       <div className="wn-nur-breit" style={{ order: 5 }}>

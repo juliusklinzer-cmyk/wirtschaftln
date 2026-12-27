@@ -39,7 +39,7 @@ const zeileStil: React.CSSProperties = {
  * mit verschwindet.
  */
 export function ErledigenPunkt({
-  titel, unter, zahl, rot = false, aktion, href, onClick, nachher = null, children, aktiv = true, erledigt = 'Erledigt', startOffen = false, gesperrt = false,
+  titel, unter, zahl, rot = false, aktion, href, onClick, nachher = null, children, aktiv = true, erledigt = 'Erledigt', startOffen = false, gesperrt = false, offen: offenVonAussen, onOffen, ankerId,
 }: {
   titel: string;
   unter?: string;
@@ -58,8 +58,15 @@ export function ErledigenPunkt({
   erledigt?: string;
   startOffen?: boolean;
   gesperrt?: boolean;
+  /** Von außen gesteuert (Formulare, die sich nach dem Speichern selbst schließen) */
+  offen?: boolean;
+  onOffen?: (offen: boolean) => void;
+  /** Sprungziel (#wackler) */
+  ankerId?: string;
 }) {
-  const [offen, setOffen] = useState(startOffen);
+  const [offenSelbst, setOffenSelbst] = useState(startOffen);
+  const offen = offenVonAussen ?? offenSelbst;
+  const setOffen = (f: (o: boolean) => boolean) => { const neu = f(offen); setOffenSelbst(neu); onOffen?.(neu); };
   const [war, setWar] = useState(aktiv);
   const id = useId();
   if (aktiv && !war) setWar(true);
@@ -89,7 +96,7 @@ export function ErledigenPunkt({
   );
 
   return (
-    <div className="wn-todo-punkt">
+    <div className="wn-todo-punkt" id={ankerId} style={ankerId ? { scrollMarginTop: 12 } : undefined}>
       <div style={{ display: 'flex', alignItems: 'center' }}>
         {href && !klappbar ? (
           <Link href={href} className="wn-press" style={zeileStil}>{inhalt}</Link>

@@ -21,11 +21,11 @@ import { datumKurz } from '@/lib/format';
 import { Avatar } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { BadgeBild } from '@/components/domain/BadgeBild';
-import { bereichHinweisStil } from '@/components/domain/hero-stil';
 import { StammdatenKlappe } from './stammdaten-klappe';
 import { StrafenKatalog } from './strafen-katalog';
 import { PraesidentVerwaltung } from './praesident-verwaltung';
 import { PflichtenKlappe } from './pflichten-klappe';
+import { BereichZeile } from './bereich-zeile';
 import { kodexText, kodexSaetze } from '@/lib/aufnahme';
 import { praesidentGewaehlt, eingetragenerPraesident } from '@/lib/praesident';
 import { offeneWahl } from '@/lib/praesident-wahl';
@@ -34,15 +34,13 @@ import { regelSpeichern } from '../kasse/actions';
 export const metadata = { title: 'Unser Stammtisch' };
 
 const karteStil: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 20, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)' };
-const ikon = { size: 20, color: 'var(--gold-700)', style: { width: 22, flex: 'none' } as React.CSSProperties };
 
 type Mitglied = ReturnType<typeof getAktiveMitglieder>[number];
 
-/** Zeile im Steckbrief: Icon, Begriff, Wert (mit Logo oder Avatar). */
-function Zeile({ icon, label, children, letzte }: { icon: React.ReactNode; label: string; children: React.ReactNode; letzte?: boolean }) {
+/** Zeile im Steckbrief: Begriff, Wert (mit Logo oder Avatar). */
+function Zeile({ label, children, letzte }: { label: string; children: React.ReactNode; letzte?: boolean }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 0', borderBottom: letzte ? 'none' : '1px solid var(--ink-50)' }}>
-      {icon}
       <span style={{ width: 92, flex: 'none', fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>{label}</span>
       <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: 'var(--ink-900)', display: 'flex', alignItems: 'center', gap: 8 }}>{children}</span>
     </div>
@@ -63,8 +61,9 @@ function Person({ m, zusatz }: { m: Mitglied; zusatz?: string }) {
 
 /**
  * „Unser Stammtisch“ (04.11.2026): das Profil vom Stammtisch, für alle.
- * Steckbrief, Ämter, Badges, Strafenkatalog, Rekorde. Bearbeiten dürfen
- * Präsident und Admin (Stammdaten und Strafen).
+ * Steckbrief offen, Kodex, Ämter und Badges, Strafenkatalog und Rekorde als
+ * zusammengefasste Zeilen zum Aufklappen. Bearbeiten dürfen Präsident und Admin
+ * (Stammdaten und Strafen), die Verwaltung steht am Ende.
  */
 export default async function StammtischPage() {
   const me = (await getCurrentMember())!;
@@ -94,6 +93,8 @@ export default async function StammtischPage() {
       .map((t) => ({ key: `amt:${t}`, name: t, icon: AEMTER_INFO[t].icon, slug: AEMTER_INFO[t].slug as string | null, traeger: t === 'Präsident' ? nameVon(praesidentId) : t === 'Kassenwart' ? nameVon(kassenwart?.id) : null })),
     ...saisonBadges().map((b) => ({ key: b.key, name: b.name, icon: b.icon, slug: b.slug, traeger: nameVon(vergabe.get(b.key)) })),
   ];
+  const vergeben = badges.filter((b) => b.traeger).length;
+  const kodex = kodexSaetze();
   const rekorde = stammtischRekorde();
   // Präsident nach WP oder gewählt (06.11.2026)
   const gewaehlt = praesidentGewaehlt();
@@ -139,52 +140,36 @@ export default async function StammtischPage() {
         </div>
       </div>
 
-      {/* Steckbrief */}
+      {/* Steckbrief: was nicht schon im Kopf steht, dazu wer den Laden schmeißt */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <HoamTitel>Steckbrief</HoamTitel>
         <div style={{ ...karteStil, padding: '2px 16px' }}>
-          <Zeile icon={<MapPin {...ikon} />} label="Stadt">{gruppe.stadt ?? '–'}</Zeile>
-          <Zeile icon={<CalendarBlank {...ikon} />} label="Gegründet">{gruppe.gruendungsjahr ?? '–'}</Zeile>
-          <Zeile icon={<HouseLine {...ikon} />} label="Art">{config.typ === 'stammhaus' ? 'Fest im Stammhaus' : 'Jedes Mal ein anderes Wirtshaus'}</Zeile>
-          <Zeile icon={<BeerStein {...ikon} />} label="Bier">
+          <Zeile label="Art">{config.typ === 'stammhaus' ? 'Fest im Stammhaus' : 'Jedes Mal ein anderes Wirtshaus'}</Zeile>
+          <Zeile label="Bier">
             {logo && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt="" style={{ width: 24, height: 24, objectFit: 'contain', flex: 'none' }} />
             )}
             <span style={{ minWidth: 0 }}>{config.bierName}</span>
           </Zeile>
-          <Zeile icon={<Wine {...ikon} />} label="Schnaps">{config.features.schnaps ? 'Wird gschnapselt' : 'Nein'}</Zeile>
-          <Zeile icon={<Cards {...ikon} />} label="Schafkopf">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/vereine/eichel.png" alt="" style={{ width: 24, height: 24, objectFit: 'contain', flex: 'none' }} />
-            <span>{schafkopfer === 0 ? 'Noch keiner' : `${schafkopfer} von ${mitglieder.length} Spezln`}</span>
-          </Zeile>
-          <Zeile icon={<UsersThree {...ikon} />} label="Spezln" letzte={!darfBearbeiten}>{mitglieder.length}</Zeile>
-          {darfBearbeiten && (
-            <Zeile icon={<Key {...ikon} />} label="Aufnahme" letzte>{gruppe.gruendungscode ? `Code ${gruppe.gruendungscode}` : 'zu'}</Zeile>
-          )}
-        </div>
-      </section>
-
-      {/* Leute */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel>Wer den Laden schmeißt</HoamTitel>
-        <div style={{ ...karteStil, padding: '2px 16px' }}>
-          <Zeile icon={<span style={{ width: 22, textAlign: 'center', fontSize: 18 }}>{AEMTER_INFO['Präsident'].icon}</span>} label="Präsident" letzte={!kassenwart && !gruender && !einladung}>
+          <Zeile label="Schnaps">{config.features.schnaps ? 'Ja' : 'Nein'}</Zeile>
+          <Zeile label="Schafkopf">{schafkopfer === 0 ? 'Noch keiner' : `${schafkopfer} von ${mitglieder.length} Spezln`}</Zeile>
+          {darfBearbeiten && <Zeile label="Aufnahme">{gruppe.gruendungscode ? `Code ${gruppe.gruendungscode}` : 'zu'}</Zeile>}
+          <Zeile label="Präsident" letzte={!kassenwart && !gruender && !einladung}>
             {praesident ? <Person m={praesident} zusatz={praesidentZusatz} /> : <span>Noch keiner</span>}
           </Zeile>
           {kassenwart && (
-            <Zeile icon={<span style={{ width: 22, textAlign: 'center', fontSize: 18 }}>{AEMTER_INFO['Kassenwart'].icon}</span>} label="Kassenwart" letzte={!gruender && !einladung}>
+            <Zeile label="Kassenwart" letzte={!gruender && !einladung}>
               <Person m={kassenwart} />
             </Zeile>
           )}
           {gruender && (
-            <Zeile icon={<span style={{ width: 22, textAlign: 'center', fontSize: 18 }}>📱</span>} label="App-Gründer" letzte={!einladung}>
+            <Zeile label="App-Gründer" letzte={!einladung}>
               <Person m={gruender} zusatz={`seit ${datumKurz(gruender.createdAt.slice(0, 10))} in der App`} />
             </Zeile>
           )}
           {einladung && (
-            <Zeile icon={<span style={{ width: 22, textAlign: 'center', fontSize: 18 }}>✉️</span>} label="Eingeladen" letzte>
+            <Zeile label="Eingeladen" letzte>
               <span style={{ display: 'flex', flexDirection: 'column' }}>
                 <span>von {einladung.vonName}</span>
                 <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>{einladung.gruppeName}{einladung.widmung ? ` · „${einladung.widmung}“` : ''}</span>
@@ -192,79 +177,89 @@ export default async function StammtischPage() {
             </Zeile>
           )}
         </div>
-        {darfBearbeiten && (
-          <StammdatenKlappe
-            werte={{
-              name: gruppe.name,
-              motto: gruppe.motto ?? '',
-              stadt: gruppe.stadt ?? '',
-              gruendungsjahr: gruppe.gruendungsjahr ? String(gruppe.gruendungsjahr) : '',
-              gruendungscode: gruppe.gruendungscode ?? '',
-              logo: config.logo,
-              bierName: config.bierName,
-              schnaps: config.features.schnaps,
-              doppelOrga: config.features.doppelOrga,
-              auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),
-              praesidentModus: me.role === 'admin' ? config.praesidentModus : undefined,
-              praesidentWahlZeit: config.praesidentWahlZeit,
-              praesidentSpezln: me.role === 'admin' ? mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein })) : undefined,
-              praesidentId,
-              kodex: kodexText(),
-            }}
-          />
-        )}
-        {me.role === 'admin' && gewaehlt && (
-          <PraesidentVerwaltung
-            spezln={mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein }))}
-            praesidentId={praesidentId}
-            wahlOffen={!!wahl}
-            wahlZeit={config.praesidentWahlZeit}
-          />
-        )}
       </section>
 
-      {/* Kodex, den jeder Neue beim Beitritt bestätigt (WIR-013) */}
+      {/* Alles Weitere zusammengefasst, Details beim Antippen (Aufräumen Runde 3) */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel>Unser Kodex</HoamTitel>
-        <ol style={{ ...karteStil, margin: 0, padding: '14px 16px 14px 36px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {kodexSaetze().map((k) => (
-            <li key={k} style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4, color: 'var(--navy)' }}>{k}</li>
-          ))}
-        </ol>
+        <HoamTitel>Bei uns gilt</HoamTitel>
+        <div className="wn-bereiche">
+          {/* Kodex, den jeder Neue beim Beitritt bestätigt (WIR-013) */}
+          <BereichZeile anker="kodex" titel="Unser Kodex" zahl={kodex.length}>
+            <ol style={{ margin: 0, padding: '0 4px 0 24px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {kodex.map((k) => (
+                <li key={k} style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: 'var(--ink-900)' }}>{k}</li>
+              ))}
+            </ol>
+          </BereichZeile>
+          {/* Ämter & Badges, klein, darunter die Pflichten (WIR-003) */}
+          {badges.length > 0 && (
+            <BereichZeile anker="pflichten" titel="Ämter und Badges" unter={`${vergeben} von ${badges.length} vergeben`} zahl={badges.length}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px 6px', padding: '4px 0' }}>
+                  {badges.map((b) => (
+                    <div key={b.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center', minWidth: 0 }}>
+                      <BadgeBild slug={b.slug} icon={b.icon} name={b.name} size={40} />
+                      <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.2, color: 'var(--ink-900)' }}>{b.name}</span>
+                      <span style={{ fontSize: 10, fontWeight: 600, lineHeight: 1.2, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{b.traeger ?? 'frei'}</span>
+                    </div>
+                  ))}
+                </div>
+                <PflichtenKlappe wahl={pflichtenWahl()} darfPflegen={darfBearbeiten} />
+              </div>
+            </BereichZeile>
+          )}
+          <BereichZeile anker="strafen" sprung={['neue-strafe']} titel="Strafenkatalog" zahl={regeln.filter((r) => r.aktiv).length}>
+            <StrafenKatalog regeln={regeln} darfPflegen={darfBearbeiten} speichern={regelSpeichern} />
+          </BereichZeile>
+          {rekorde.length > 0 && (
+            <BereichZeile anker="rekorde" titel="Rekorde" zahl={rekorde.length}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {rekorde.map((r, i) => (
+                  <div key={r.titel} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 4px', borderTop: i ? '1px solid var(--ink-50)' : 'none' }}>
+                    <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-900)' }}>{r.titel}</span>
+                      {r.wer && <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)' }}>{r.wer}</span>}
+                    </span>
+                    <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 16, fontWeight: 800, color: 'var(--navy)' }}>{r.wert}</span>
+                  </div>
+                ))}
+              </div>
+            </BereichZeile>
+          )}
+        </div>
       </section>
 
-      {/* Ämter & Badges, klein, darunter die Pflichten (WIR-003) */}
-      {badges.length > 0 && (
-        <section id="pflichten" style={{ display: 'flex', flexDirection: 'column', gap: 12, scrollMarginTop: 'calc(var(--wn-kopf-h, 80px) + 16px)' }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>diese Saison</span>}>Ämter & Badges</HoamTitel>
-          <div style={{ ...karteStil, padding: 14, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px 6px' }}>
-            {badges.map((b) => (
-              <div key={b.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center', minWidth: 0 }}>
-                <BadgeBild slug={b.slug} icon={b.icon} name={b.name} size={40} />
-                <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.2, color: 'var(--ink-900)' }}>{b.name}</span>
-                <span style={{ fontSize: 10, fontWeight: 600, lineHeight: 1.2, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{b.traeger ?? 'frei'}</span>
-              </div>
-            ))}
-          </div>
-          <PflichtenKlappe wahl={pflichtenWahl()} darfPflegen={darfBearbeiten} />
-        </section>
-      )}
-
-      <StrafenKatalog regeln={regeln} darfPflegen={darfBearbeiten} speichern={regelSpeichern} />
-
-      {/* Rekorde ganz unten */}
-      {rekorde.length > 0 && (
+      {/* Verwaltung ans Ende (Präsident und Admin) */}
+      {darfBearbeiten && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>seit es die App gibt</span>}>Stammtisch-Rekorde</HoamTitel>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {rekorde.map((r) => (
-              <div key={r.titel} style={{ ...karteStil, borderRadius: 16, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{r.titel}</span>
-                <span className="wn-tnum wn-zahl" style={{ fontSize: 20, fontWeight: 800, color: 'var(--navy)' }}>{r.wert}</span>
-                {r.wer && <span style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)' }}>{r.wer}</span>}
-              </div>
-            ))}
-          </div>
+          <HoamTitel>Verwaltung</HoamTitel>
+        <StammdatenKlappe
+          werte={{
+            name: gruppe.name,
+            motto: gruppe.motto ?? '',
+            stadt: gruppe.stadt ?? '',
+            gruendungsjahr: gruppe.gruendungsjahr ? String(gruppe.gruendungsjahr) : '',
+            gruendungscode: gruppe.gruendungscode ?? '',
+            logo: config.logo,
+            bierName: config.bierName,
+            schnaps: config.features.schnaps,
+            doppelOrga: config.features.doppelOrga,
+            auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),
+            praesidentModus: me.role === 'admin' ? config.praesidentModus : undefined,
+            praesidentWahlZeit: config.praesidentWahlZeit,
+            praesidentSpezln: me.role === 'admin' ? mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein })) : undefined,
+            praesidentId,
+            kodex: kodexText(),
+          }}
+        />
+          {me.role === 'admin' && gewaehlt && (
+            <PraesidentVerwaltung
+              spezln={mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein }))}
+              praesidentId={praesidentId}
+              wahlOffen={!!wahl}
+              wahlZeit={config.praesidentWahlZeit}
+            />
+          )}
         </section>
       )}
     </div>

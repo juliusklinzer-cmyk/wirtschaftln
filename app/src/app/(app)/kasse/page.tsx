@@ -4,11 +4,10 @@ import { getSaldo, getKasseEintraege, getOffeneStrafen, getAktiveMitglieder, get
 import { tenantConfig } from '@/lib/tenant-config';
 import { euro, datumMitJahr } from '@/lib/format';
 import Link from 'next/link';
-import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
-import { Avatar, Icon, ZeilenKarte } from '@/components/ds';
+import { Avatar } from '@/components/ds';
+import { AlleAnzeigen } from '@/components/domain/AlleAnzeigen';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { KasseAktionen } from '@/components/domain/KasseAktionen';
-import { goldKnopfStil, bereichHinweisStil } from '@/components/domain/hero-stil';
 import { OffenKarte, type OffenPerson } from '@/components/domain/OffenKarte';
 import { strafeBuchenAction, forderungStatus, einzahlung, spenden, auslage, ausgabe, strafeErlassenFormular, strafeZuruecknehmenFormular, richtenAction, zahlungErinnernAction, alleErinnernAction } from './actions';
 import { katalog, folgeWort } from '@/lib/strafen-regeln';
@@ -24,12 +23,6 @@ export const metadata = { title: 'Kasse · Wirtschaftln' };
 const GRUENDER_PAYPAL_URL = process.env.NEXT_PUBLIC_PAYPAL_POOL_URL;
 
 const vorname = (name: string) => { const [a, ...r] = name.split(' '); return a.length <= 3 && r.length > 0 ? name : a; };
-
-/** Status-Chip: offen (Bernstein), beglichen (Grün), erlassen (Grau). */
-function StatusChip({ status }: { status: 'offen' | 'beglichen' | 'aufgehoben' }) {
-  const [bg, fg, text] = status === 'offen' ? ['var(--warnung-bg)', '#B7791F', 'offen'] : status === 'beglichen' ? ['var(--erfolg-bg)', 'var(--erfolg)', 'beglichen'] : ['var(--ink-50)', 'var(--ink-500)', 'erlassen'];
-  return <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: bg, color: fg, whiteSpace: 'nowrap', flex: 'none' }}>{text}</span>;
-}
 
 /**
  * Kasse (Redesign 14.10.2026): Kassenstand mit Kassenwart und Maßeinheit,
@@ -169,184 +162,124 @@ export default async function KassePage() {
 
   return (
     <>
-    {/* Am Handy: die Kasse wia bisher (Kasse-Redesign 14.10.2026) */}
+    {/* Am Handy (Aufräumen Runde 3): Kassenstand mit dem einen Hauptknopf, das eigene Offene,
+        die übrigen Aktionen als ruhige Zeilen, Offenes je Spezl, das Kassenbuch gekürzt */}
     <div className="wn-eintritt wn-nur-handy" style={{ padding: 'calc(16px + var(--wn-oben)) 16px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Kassenstand (ab Tablet über die ganze Breite) */}
-      <div className="wn-zwei-voll" style={{ borderRadius: 22, background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)', color: 'var(--pergament)', border: '1.5px solid var(--gold)', overflow: 'hidden', boxShadow: 'var(--sh-lg)' }}>
+      <div style={{ borderRadius: 22, background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)', color: 'var(--pergament)', border: '1.5px solid var(--gold)', overflow: 'hidden', boxShadow: 'var(--sh-lg)' }}>
         <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
           <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
-          {offene.length > 0 && (
-            <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
-              <Icon name="hourglass" size={15} style={{ flex: 'none', marginTop: 1 }} />
-              <span>noch einzutreiben: {offene.length} {offene.length === 1 ? 'Forderung' : 'Forderungen'} · <span style={{ whiteSpace: 'nowrap' }}>{euro(offeneSumme)}</span></span>
-            </span>
-          )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, paddingTop: 12, borderTop: '1px solid rgba(208,173,102,0.3)' }}>
-            {kassenwart ? (
-              <>
-                <span style={{ display: 'inline-flex', borderRadius: '50%', boxShadow: '0 0 0 2px var(--gold)', flex: 'none' }}>
-                  <Avatar src={kassenwart.photoUrl} name={kassenwart.name} size={30} />
-                </span>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.9)' }}>{kassenwart.id === me.id ? 'Du wahrst die Kasse' : `${kassenwartName} wahrt die Kasse`}</span>
-              </>
-            ) : (
-              <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.7)' }}>Noch kein Kassenwart gewählt</span>
-            )}
+          <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 600, color: 'rgba(246,240,226,0.75)' }}>
+            {[
+              offene.length > 0 ? `${euro(offeneSumme)} noch offen` : null,
+              kassenwart ? (kassenwart.id === me.id ? 'du wahrst die Kasse' : `${kassenwartName} wahrt die Kasse`) : 'noch kein Kassenwart',
+            ].filter(Boolean).join(' · ')}
+          </span>
+          <div style={{ marginTop: 10 }}>
+            <KasseAktionen {...kasseAktionenProps} variante="haupt" />
           </div>
         </div>
       </div>
 
-      {/* Ab Tablet: links das Kassenbuch, rechts Eigenes, Aktionen, Offenes und der Katalog (Responsive 4a) */}
-      <div className="wn-spalte wn-spalte--r">
-      {/* Eigene offene Forderung oder „sauber“ */}
-      <div style={{ order: 1 }}>
+      {/* Das eigene Offene: die einzige rote Zahl der Seite. Ohne Schuld eine stille Zeile. */}
       {meineOffenen.length > 0 ? (
-        <div style={{ borderRadius: 20, background: 'var(--strafe-bg)', border: '1.5px solid rgba(192,57,43,0.35)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="wn-bereiche" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ width: 40, height: 40, flex: 'none', borderRadius: 12, background: 'var(--strafe)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="warning" size={20} stroke={2.2} />
-            </span>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--strafe)' }}>Du hast {meineOffenen.length} offene {meineOffenen.length === 1 ? 'Forderung' : 'Forderungen'}</span>
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#7A3B33', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {meineOffenen[0].eintrag.grund}{meineOffenen[0].eintrag.gemeldetVon ? ` · gebucht von ${nameVon(meineOffenen[0].eintrag.gemeldetVon) ?? '?'}` : ' · von der App'}
-                {meineOffenen.length > 1 ? ` · +${meineOffenen.length - 1} weitere` : ''}
+              <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>Bei dir offen</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {meineOffenen[0].eintrag.grund}{meineOffenen.length > 1 ? ` und ${meineOffenen.length - 1} weitere` : ''}
               </span>
             </div>
             <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--strafe)', flex: 'none' }}>{euro(meineSumme)}</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: paypal ? '1fr 1fr' : '1fr', gap: 8 }}>
-            {paypal && (
-              <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>PayPal</a>
-            )}
-            <span style={{ height: 52, borderRadius: 14, border: '1.5px solid rgba(192,57,43,0.35)', background: 'var(--weiss)', color: 'var(--strafe)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, textAlign: 'center', padding: '0 10px' }}>
-              {kassenwartName ? `Bar bei ${kassenwartName}` : 'Bar beim Kassenwart'}
-            </span>
-          </div>
+          {paypal ? (
+            <>
+              <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ minHeight: 48, borderRadius: 14, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--muc-blau)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>Mit PayPal zahlen</a>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center' }}>{kassenwartName ? `oder bar bei ${kassenwartName}` : 'oder bar beim Kassenwart'}</span>
+            </>
+          ) : (
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{kassenwartName ? `Zahl bar bei ${kassenwartName}.` : 'Zahl bar beim Kassenwart.'}</span>
+          )}
         </div>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 16, background: 'var(--erfolg-bg)' }}>
-          <Icon name="check-circle" size={24} color="var(--erfolg)" stroke={2.2} />
-          <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--erfolg)' }}>Du bist sauber, nichts offen.</span>
-        </div>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center', margin: '-8px 0' }}>Bei dir ist nichts offen.</span>
       )}
-      </div>
 
-      <div style={{ order: 2 }}>
-      <KasseAktionen
-        mitglieder={mitglieder.map((m) => ({ id: m.id, name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein }))}
-        meId={me.id}
-        regeln={regeln.filter((r) => r.art === 'eigene' && r.aktiv && !r.ausloeser).map((r) => ({ id: r.id, name: r.name, detail: r.detail, folge: folgeWort(r.betragCents, -(r.wpStaffel[0] ?? 0)) }))}
-        darfKasse={darfKasse}
-        darfKatalog={darfErlassen}
-        actions={{ strafeBuchen: strafeBuchenAction, spenden, auslage, einzahlung, ausgabe }}
-      />
-      </div>
+      <KasseAktionen {...kasseAktionenProps} />
 
-      {/* Präsident und Kassenwart: Offenes je Spezl, richten und erinnern (auch am Handy) */}
+      {/* Präsident und Kassenwart: Offenes je Spezl, richten und erinnern */}
       {zeigtOffenKarte && (
-        <div style={{ order: 2 }}>
-          <OffenKarte
-            personen={personen}
-            meId={me.id}
-            darfRichten={darfErlassen}
-            darfErinnern={darfKasse}
-            actions={{ richten: richtenAction, erinnern: zahlungErinnernAction }}
-          />
-        </div>
+        <OffenKarte
+          personen={personen}
+          meId={me.id}
+          darfRichten={darfErlassen}
+          darfErinnern={darfKasse}
+          actions={{ richten: richtenAction, erinnern: zahlungErinnernAction }}
+        />
       )}
 
-      </div>
-
-      <div className="wn-spalte wn-spalte--l">
-      {/* Kassenbuch: alles aus Sicht der Kasse */}
-      <section style={{ order: 3, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>aus Sicht der Kasse</span>}>Kassenbuch</HoamTitel>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '0 4px' }}>
-          <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--erfolg-bg)', color: 'var(--erfolg)', whiteSpace: 'nowrap' }}>+ kommt rein</span>
-          <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--strafe-bg)', color: 'var(--strafe)', whiteSpace: 'nowrap' }}>− geht raus</span>
-          <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--warnung-bg)', color: '#B7791F', whiteSpace: 'nowrap' }}>offen = noch einzutreiben</span>
-        </div>
-        <ZeilenKarte>
+      {/* Kassenbuch: die letzten Bewegungen aus Sicht der Kasse, der Rest hinter „Alle anzeigen“ */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <HoamTitel>Kassenbuch</HoamTitel>
+        <div className="wn-bereiche">
           {eintraege.length === 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '20px 0', textAlign: 'center' }}>
-              <Icon name="book-open" size={32} color="var(--ink-200)" />
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-500)' }}>Noch keine Bewegungen, brav seid’s.</span>
-            </div>
+            <span style={{ display: 'block', padding: '18px 16px', fontSize: 14, fontWeight: 600, color: 'var(--ink-500)' }}>Noch keine Bewegungen.</span>
           )}
-          {eintraege.map(({ eintrag, member, melder, termin, wirtshaus, buchung }, i) => {
+          <AlleAnzeigen zuerst={6}>
+          {eintraege.map(({ eintrag, member, melder, termin, buchung }) => {
             const istForderung = eintrag.kind === 'strafe';
             const erlassen = eintrag.status === 'aufgehoben';
-            // Kassen-Perspektive: a Forderung is a Plus für d'Kasse, „offen" heißt nur, da Kassenwart hat's no ned kassiert
+            // Kassen-Perspektive: eine Forderung ist ein Plus für die Kasse, „offen“ heißt nur, der Kassenwart hat sie noch nicht kassiert
             const anzeigeCents = istForderung ? Math.abs(eintrag.betragCents) : eintrag.betragCents;
             const darfWeg = !!buchung && darfZuruecknehmen(me, buchung);
             const darfErl = buchung ? darfStrafeErlassen(me, buchung) : darfErlassen && erlassbarIm(eintrag.id);
-            const betragFarbe = erlassen ? 'var(--ink-300)' : istForderung ? (eintrag.status === 'beglichen' ? 'var(--erfolg)' : '#B7791F') : anzeigeCents < 0 ? 'var(--strafe)' : 'var(--erfolg)';
+            const meinOffenes = istForderung && eintrag.status === 'offen' && eintrag.memberId === me.id;
+            const stand = !istForderung
+              ? null
+              : erlassen
+                ? (eintrag.gerichtetVon ? `erlassen von ${nameVon(eintrag.gerichtetVon) ?? '?'}` : 'erlassen')
+                : eintrag.status === 'offen'
+                  ? (eintrag.gerichtetVon ? `offen, bleibt laut ${nameVon(eintrag.gerichtetVon) ?? '?'}` : 'offen')
+                  : null;
             const meta = [
               datumMitJahr((termin?.datum ?? eintrag.createdAt).slice(0, 10)).replace(/ \d{4}$/, ''),
-              wirtshaus?.name ?? null,
               istForderung
-                ? (melder ? `gebucht von ${vorname(anzeigeName(melder))}` : 'von der App')
+                ? (melder ? `von ${vorname(anzeigeName(melder))}` : 'von der App')
                 : eintrag.kind === 'ausgabe' && member
                   ? 'Auslage'
                   : melder && melder.id !== eintrag.memberId
-                    ? `gebucht von ${vorname(anzeigeName(melder))}`
+                    ? `von ${vorname(anzeigeName(melder))}`
                     : null,
+              stand,
             ].filter(Boolean);
             return (
-              <div key={eintrag.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderBottom: i < eintraege.length - 1 ? '1px solid var(--ink-50)' : 'none', opacity: erlassen ? 0.6 : 1 }}>
-                {member ? (
-                  <Avatar src={member.photoUrl} name={member.name} size={38} verein={member.verein} />
-                ) : (
-                  <span style={{ width: 38, height: 38, flex: 'none', borderRadius: '50%', background: 'var(--ink-50)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="bank" size={18} />
-                  </span>
-                )}
+              <div key={eintrag.id} className="wn-todo-punkt" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 16px', opacity: erlassen ? 0.6 : 1 }}>
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
-                      {member ? (member.id === me.id ? 'Du' : vorname(anzeigeName(member))) : 'Vereinskasse'}
-                    </span>
-                    {/* Strafen auf einen Blick (Julius, 04.11.2026) */}
-                    {istForderung && <span style={{ flex: 'none', fontSize: 10, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '2px 8px', borderRadius: 999, background: 'var(--strafe-bg)', color: 'var(--strafe)' }}>Strafe</span>}
+                  <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {member ? (member.id === me.id ? 'Du' : vorname(anzeigeName(member))) : 'Vereinskasse'}
+                    <span style={{ fontWeight: 600, color: 'var(--ink-700)' }}> · {eintrag.grund}</span>
                   </span>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{eintrag.grund}</span>
-                  <span className="wn-tnum" style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-300)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta.join(' · ')}</span>
-                  {istForderung && erlassen && (
-                    <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-700)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Icon name="crown" size={12} stroke={2.4} />
-                      {eintrag.gerichtetVon ? `erlassen von ${nameVon(eintrag.gerichtetVon) ?? '?'}` : 'erlassen'}
-                    </span>
-                  )}
-                  {istForderung && eintrag.status === 'offen' && eintrag.gerichtetVon && (
-                    <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--gold-700)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Icon name="crown" size={12} stroke={2.4} />
-                      bleibt, gerichtet von {nameVon(eintrag.gerichtetVon) ?? '?'}
-                    </span>
-                  )}
+                  <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta.join(' · ')}</span>
                   {istForderung && !erlassen && (darfKasse || darfErl || darfWeg) && (
                     <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
-                      {darfKasse && eintrag.status === 'offen' && <StatusKnopf id={eintrag.id} status="beglichen" label="✓ beglichen" farbe="var(--erfolg)" />}
-                      {darfKasse && eintrag.status === 'beglichen' && <StatusKnopf id={eintrag.id} status="offen" label="wieder offen" farbe="#B7791F" />}
-                      {darfErl && eintrag.status === 'offen' && (buchung ? <KleinKnopf action={strafeErlassenFormular.bind(null, buchung.id)} label="Erlassen" farbe="var(--gold-700)" /> : <StatusKnopf id={eintrag.id} status="aufgehoben" label="Erlassen" farbe="var(--gold-700)" />)}
-                      {darfWeg && buchung && <KleinKnopf action={strafeZuruecknehmenFormular.bind(null, buchung.id)} label="Zurücknehmen" farbe="var(--ink-500)" />}
+                      {darfKasse && eintrag.status === 'offen' && <StatusKnopf id={eintrag.id} status="beglichen" label="Beglichen" />}
+                      {darfKasse && eintrag.status === 'beglichen' && <StatusKnopf id={eintrag.id} status="offen" label="Wieder offen" />}
+                      {darfErl && eintrag.status === 'offen' && (buchung ? <KleinKnopf action={strafeErlassenFormular.bind(null, buchung.id)} label="Erlassen" /> : <StatusKnopf id={eintrag.id} status="aufgehoben" label="Erlassen" />)}
+                      {darfWeg && buchung && <KleinKnopf action={strafeZuruecknehmenFormular.bind(null, buchung.id)} label="Zurücknehmen" />}
                     </div>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flex: 'none' }}>
-                  <span className="wn-tnum wn-zahl" style={{ fontSize: 15, fontWeight: 800, color: betragFarbe, textDecoration: erlassen ? 'line-through' : undefined, whiteSpace: 'nowrap' }}>
-                    {anzeigeCents > 0 ? '+' : ''}{euro(anzeigeCents).replace('-', '−')}
-                  </span>
-                  {istForderung && <StatusChip status={eintrag.status} />}
-                </div>
+                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 15, fontWeight: 800, color: erlassen ? 'var(--ink-300)' : meinOffenes ? 'var(--strafe)' : 'var(--navy)', textDecoration: erlassen ? 'line-through' : undefined, whiteSpace: 'nowrap' }}>
+                  {anzeigeCents > 0 ? '+' : ''}{euro(anzeigeCents).replace('-', '−')}
+                </span>
               </div>
             );
           })}
-        </ZeilenKarte>
+          </AlleAnzeigen>
+        </div>
       </section>
-      </div>
     </div>
 
     {/* Ab Tablet (Responsive Redesign 4a/4b, 12.11.2026): links Kassenstand und Saison,
@@ -371,13 +304,10 @@ export default async function KassePage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
               <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>
-                Stand heute · <span style={{ color: monatDelta < 0 ? '#F4A09A' : '#9FE2B8' }}>{vz(monatDelta)} im {monatName}</span>
+                Stand heute · {vz(monatDelta)} im {monatName}
               </span>
               {offene.length > 0 && (
-                <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.7)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Icon name="hourglass" size={14} style={{ flex: 'none' }} />
-                  noch einzutreiben: {offene.length} {offene.length === 1 ? 'Forderung' : 'Forderungen'} · {euro(offeneSumme)}
-                </span>
+                <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.7)' }}>{euro(offeneSumme)} noch offen</span>
               )}
             </div>
             <KasseAktionen {...kasseAktionenProps} variante="knoepfe" />
@@ -404,8 +334,8 @@ export default async function KassePage() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {[
-              { titel: 'Rein', summe: reinStrafen + reinSpenden + reinEinzahlungen, farbe: 'var(--erfolg)', zeilen: [['Strafen', reinStrafen], ['Spenden', reinSpenden], ['Einzahlungen', reinEinzahlungen]] as [string, number][] },
-              { titel: 'Raus', summe: -(rausAusgaben + rausAuslagen), farbe: 'var(--strafe)', zeilen: [['Ausgaben', rausAusgaben], ['Auslagen', rausAuslagen]] as [string, number][] },
+              { titel: 'Rein', summe: reinStrafen + reinSpenden + reinEinzahlungen, farbe: 'var(--navy)', zeilen: [['Strafen', reinStrafen], ['Spenden', reinSpenden], ['Einzahlungen', reinEinzahlungen]] as [string, number][] },
+              { titel: 'Raus', summe: -(rausAusgaben + rausAuslagen), farbe: 'var(--navy)', zeilen: [['Ausgaben', rausAusgaben], ['Auslagen', rausAuslagen]] as [string, number][] },
             ].map((k) => (
               <div key={k.titel} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 14, background: 'var(--ink-50)' }}>
                 <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{k.titel}</span>
@@ -420,22 +350,18 @@ export default async function KassePage() {
             ))}
           </div>
           {meineOffenen.length > 0 ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: 'var(--strafe-bg)' }}>
-              <Icon name="warning" size={20} color="var(--strafe)" stroke={2.2} style={{ flex: 'none' }} />
-              <span className="wn-tnum" style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--strafe)' }}>
-                Du hast {meineOffenen.length === 1 ? 'eine offene Forderung' : `${meineOffenen.length} offene Forderungen`} · {euro(meineSumme)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid var(--ink-100)' }}>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--ink-900)' }}>
+                Bei dir offen · <span className="wn-tnum wn-zahl" style={{ color: 'var(--strafe)' }}>{euro(meineSumme)}</span>
               </span>
               {paypal ? (
-                <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...goldKnopfStil, minHeight: 34, padding: '0 14px', fontSize: 13, borderRadius: 10 }}>PayPal</a>
+                <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...outlineKnopf, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'var(--muc-blau)' }}>Mit PayPal zahlen</a>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{kassenwartName ? `Bar bei ${kassenwartName}` : 'Bar beim Kassenwart'}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', whiteSpace: 'nowrap' }}>{kassenwartName ? `bar bei ${kassenwartName}` : 'bar beim Kassenwart'}</span>
               )}
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: 'var(--erfolg-bg)' }}>
-              <Icon name="check-circle" size={20} color="var(--erfolg)" stroke={2.2} style={{ flex: 'none' }} />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--erfolg)' }}>Keine offene Strafe bei dir</span>
-            </div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>Bei dir ist nichts offen.</span>
           )}
         </section>
 
@@ -450,7 +376,7 @@ export default async function KassePage() {
         {/* Offen (4a): je Forderung eine Zeile, Kassenwart hakt ab, Präsident erlässt, unten „Alle erinnern“ */}
         <section style={{ ...karteBreit, padding: '18px 20px 14px', gap: 2 }}>
           {kartenKopf('Offen', offene.length > 0
-            ? <span className="wn-tnum wn-zahl" style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--strafe-bg)', color: 'var(--strafe)' }}>{euro(offeneSumme)}</span>
+            ? <span className="wn-tnum wn-zahl" style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>{euro(offeneSumme)}</span>
             : <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>nix</span>)}
           {offene.length === 0 && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', padding: '8px 0' }}>Nix offen, alles beglichen.</span>}
           {offeneSortiert.map(({ eintrag, member }) => {
@@ -461,7 +387,7 @@ export default async function KassePage() {
                 {member ? <Avatar src={member.photoUrl} name={member.name} size={36} verein={member.verein} /> : <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--ink-50)', flex: 'none' }} />}
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
                   <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {member ? (member.id === me.id ? 'Du' : vorname(anzeigeName(member))) : 'Vereinskasse'} <span className="wn-tnum" style={{ color: 'var(--strafe)' }}>· {euro(Math.abs(eintrag.betragCents))}</span>
+                    {member ? (member.id === me.id ? 'Du' : vorname(anzeigeName(member))) : 'Vereinskasse'} <span className="wn-tnum" style={{ color: member?.id === me.id ? 'var(--strafe)' : 'var(--ink-700)' }}>· {euro(Math.abs(eintrag.betragCents))}</span>
                   </span>
                   <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {eintrag.grund} · seit {datumMitJahr(eintrag.createdAt.slice(0, 10)).replace(/ \d{4}$/, '')}
@@ -474,7 +400,7 @@ export default async function KassePage() {
                 )}
                 {darfErl && !darfKasse && (
                   <form action={buchung ? strafeErlassenFormular.bind(null, buchung.id) : forderungStatus.bind(null, eintrag.id, 'aufgehoben')} style={{ flex: 'none' }}>
-                    <button type="submit" className="wn-press" style={{ ...outlineKnopf, color: 'var(--gold-700)', borderColor: 'var(--gold)' }}>Erlassen</button>
+                    <button type="submit" className="wn-press" style={outlineKnopf}>Erlassen</button>
                   </form>
                 )}
               </div>
@@ -497,9 +423,6 @@ export default async function KassePage() {
             const wp = -(r.wpStaffel[0] ?? 0);
             return (
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--ink-50)' }}>
-                <span style={{ width: 30, height: 30, borderRadius: 10, background: 'var(--pergament)', color: 'var(--gold-700)', display: 'grid', placeItems: 'center', flex: 'none' }}>
-                  <Gavel size={15} weight="fill" />
-                </span>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
                   <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)' }}>{r.name}</span>
                   {(r.betragCents > 0 && wp < 0) ? <span className="wn-tnum" style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>dazu {wp} WP</span> : r.detail ? <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>{r.detail}</span> : null}
@@ -522,22 +445,20 @@ export default async function KassePage() {
 const karteBreit: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 18, display: 'flex', flexDirection: 'column', gap: 6 };
 const breitTitel: React.CSSProperties = { margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' };
 
-function KleinKnopf({ action, label, farbe }: { action: () => Promise<void>; label: string; farbe: string }) {
+const kleinKnopfStil: React.CSSProperties = { minHeight: 32, padding: '5px 12px', borderRadius: 999, border: '1.5px solid var(--ink-200)', background: 'transparent', color: 'var(--muc-blau)', fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-ui)' };
+
+function KleinKnopf({ action, label }: { action: () => Promise<void>; label: string }) {
   return (
     <form action={action}>
-      <button type="submit" className="wn-press" style={{ padding: '5px 10px', borderRadius: 999, border: `1.5px solid ${farbe}`, background: 'transparent', color: farbe, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
-        {label}
-      </button>
+      <button type="submit" className="wn-press" style={kleinKnopfStil}>{label}</button>
     </form>
   );
 }
 
-function StatusKnopf({ id, status, label, farbe }: { id: string; status: 'offen' | 'beglichen' | 'aufgehoben'; label: string; farbe: string }) {
+function StatusKnopf({ id, status, label }: { id: string; status: 'offen' | 'beglichen' | 'aufgehoben'; label: string }) {
   return (
     <form action={forderungStatus.bind(null, id, status)}>
-      <button type="submit" className="wn-press" style={{ padding: '5px 10px', borderRadius: 999, border: `1.5px solid ${farbe}`, background: 'transparent', color: farbe, fontSize: 11, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
-        {label}
-      </button>
+      <button type="submit" className="wn-press" style={kleinKnopfStil}>{label}</button>
     </form>
   );
 }

@@ -14,6 +14,9 @@ import { XCircle } from '@phosphor-icons/react/dist/ssr/XCircle';
 import { Plus } from '@phosphor-icons/react/dist/ssr/Plus';
 import { goldKnopfStil } from '@/components/domain/hero-stil';
 
+/** Hauptknopf auf hellem Grund: Navy statt Gold (Farbregel Runde 3) */
+const hauptKnopfStil: React.CSSProperties = { ...goldKnopfStil, background: 'var(--navy)', color: '#fff', boxShadow: 'none', border: 'none' };
+
 export type TokenAnzeige = {
   token: string;
   link: string;
@@ -31,11 +34,6 @@ const karteStil: React.CSSProperties = { background: 'var(--weiss)', borderRadiu
 const feldStil: React.CSSProperties = { width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '12px 14px', borderRadius: 14, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-900)', outline: 'none' };
 const nebenKnopfStil: React.CSSProperties = { height: 48, borderRadius: 14, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
 const fehlerStil: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: 'var(--strafe)' };
-
-function Kachel({ ton, children }: { ton: 'gold' | 'gruen' | 'grau'; children: React.ReactNode }) {
-  const f = { gold: { bg: 'var(--pergament)', fg: 'var(--gold-700)' }, gruen: { bg: 'var(--erfolg-bg)', fg: 'var(--erfolg)' }, grau: { bg: '#EEF1F5', fg: 'var(--ink-300)' } }[ton];
-  return <span style={{ width: 44, height: 44, borderRadius: 12, background: f.bg, color: f.fg, display: 'grid', placeItems: 'center', flex: 'none' }}>{children}</span>;
-}
 
 /**
  * Gründungs-Tokens im Profil (Token-Verzeichnis-Redesign 1a–1e): offene
@@ -114,16 +112,8 @@ export function TokenKarte({
 }
 
 export function AnfrageChip({ status }: { status: AnfrageAnzeige['status'] }) {
-  const f = status === 'offen'
-    ? { bg: '#FBF1D6', fg: '#B7791F', icon: <HourglassMedium size={13} weight="fill" />, text: 'Anfrage läuft' }
-    : status === 'freigegeben'
-      ? { bg: 'var(--erfolg-bg)', fg: 'var(--erfolg)', icon: <CheckCircle size={13} weight="fill" />, text: 'Freigegeben' }
-      : { bg: '#EEF1F5', fg: 'var(--ink-500)', icon: <XCircle size={13} weight="fill" />, text: 'Abgelehnt' };
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 99, background: f.bg, color: f.fg, whiteSpace: 'nowrap', flex: 'none' }}>
-      {f.icon}{f.text}
-    </span>
-  );
+  const text = status === 'offen' ? 'Anfrage läuft' : status === 'freigegeben' ? 'Freigegeben' : 'Abgelehnt';
+  return <span style={{ fontSize: 13, fontWeight: 700, color: status === 'freigegeben' ? 'var(--ink-900)' : 'var(--ink-500)', whiteSpace: 'nowrap', flex: 'none' }}>{text}</span>;
 }
 
 function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; eigene: boolean; frei: number; einziger: boolean; widmen: (token: string, widmung: string) => Promise<{ fehler?: string }> }) {
@@ -157,7 +147,6 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
     return (
       <div style={karteStil}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Kachel ton="gruen"><CheckCircle size={22} weight="fill" /></Kachel>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{t.eingeloest.gruppeName} gegründet</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>
@@ -184,19 +173,17 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
         }}
       >
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Kachel ton="gold"><Ticket size={22} weight="fill" /></Kachel>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>{eigene ? 'Dein Gründungs-Token' : 'Euer Gründungs-Token'}</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{frei} Token frei · noch niemandem gewidmet</span>
           </div>
         </div>
-        <span style={{ fontSize: 12, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.5, color: 'var(--ink-500)' }}>Ein Token ist eine Ehren-Einladung. Überlegt’s euch gemeinsam, wen ihr dabei haben wollt.</span>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Für wen ist der Token?</span>
           <input value={widmung} onChange={(e) => setWidmung(e.target.value)} placeholder="Sepp aus Regensburg" maxLength={60} required style={feldStil} />
         </label>
         {fehler && <span style={fehlerStil}>{fehler}</span>}
-        <button type="submit" className="wn-press" disabled={laeuft} style={{ ...goldKnopfStil, minHeight: 52, fontSize: 15, opacity: laeuft ? 0.7 : 1 }}>
+        <button type="submit" className="wn-press" disabled={laeuft} style={{ ...hauptKnopfStil, minHeight: 52, fontSize: 15, opacity: laeuft ? 0.7 : 1 }}>
           <SealCheck size={18} weight="fill" />{laeuft ? 'Moment …' : 'Widmen'}
         </button>
       </form>
@@ -207,19 +194,18 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
   return (
     <div style={karteStil}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Kachel ton="gold"><Ticket size={22} weight="fill" /></Kachel>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-700)' }}>Gewidmet</span>
+          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Gewidmet</span>
           <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>Für {t.widmung}</span>
           {t.gewidmetZeile && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{t.gewidmetZeile}</span>}
         </div>
       </div>
-      <button type="button" onClick={kopieren} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', borderRadius: 14, background: 'var(--pergament)', border: '1px dashed var(--gold)', cursor: 'pointer', fontFamily: 'var(--font-ui)', textAlign: 'left' }}>
+      <button type="button" onClick={kopieren} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', borderRadius: 14, background: 'var(--ink-50)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', textAlign: 'left' }}>
         <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--navy)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.link.replace(/^https?:\/\//, '')}</span>
-        <Copy size={18} color="var(--gold-700)" style={{ flex: 'none' }} />
+        <Copy size={18} color="var(--muc-blau)" style={{ flex: 'none' }} />
       </button>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button type="button" onClick={teilen} className="wn-press" style={{ ...goldKnopfStil, minHeight: 48, fontSize: 15 }}>
+        <button type="button" onClick={teilen} className="wn-press" style={{ ...hauptKnopfStil, minHeight: 48, fontSize: 15 }}>
           <ShareNetwork size={18} weight="fill" />Teilen
         </button>
         <button type="button" onClick={kopieren} className="wn-press" style={nebenKnopfStil}>
@@ -239,16 +225,15 @@ function anredeAus(widmung: string): string {
 function FristKarte({ frist, fristen, gruendung }: { frist: FristAnzeige; fristen: FristAnzeige[]; gruendung: string }) {
   const punkt = (label: string, datum: string, erreicht: boolean) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-      <span style={{ width: 12, height: 12, borderRadius: 99, background: erreicht ? 'var(--gold)' : '#fff', border: `2px solid ${erreicht ? 'var(--gold)' : 'var(--ink-200)'}` }} />
-      <span style={{ fontSize: 10, fontWeight: 800, color: erreicht ? 'var(--gold-700)' : 'var(--ink-300)' }}>{label}</span>
+      <span style={{ width: 12, height: 12, borderRadius: 99, background: erreicht ? 'var(--navy)' : '#fff', border: `2px solid ${erreicht ? 'var(--navy)' : 'var(--ink-200)'}` }} />
+      <span style={{ fontSize: 10, fontWeight: 800, color: erreicht ? 'var(--navy)' : 'var(--ink-300)' }}>{label}</span>
       <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--ink-300)' }}>{datum}</span>
     </div>
   );
   const linie = <span style={{ flex: 1, height: 2, background: 'var(--ink-100)', borderRadius: 2 }} />;
   return (
-    <div style={{ ...karteStil, background: '#F7F9FB' }}>
+    <div style={karteStil}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Kachel ton="grau"><LockSimple size={22} weight="fill" /></Kachel>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-500)' }}>Euer nächster Token kommt am {frist.abLang}</span>
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-300)' }}>{frist.monate} Monate nach der Gründung</span>
@@ -291,7 +276,7 @@ function AnfrageFormular({ schicken }: { schicken: (grund: string) => Promise<{ 
       </div>
       <textarea value={grund} onChange={(e) => setGrund(e.target.value)} rows={3} maxLength={300} required placeholder="z. B. Mein Schwager will in Passau einen Stammtisch aufmachen, die Runde ist schon beisammen." style={{ ...feldStil, minHeight: 88, resize: 'vertical' }} />
       {fehler && <span style={fehlerStil}>{fehler}</span>}
-      <button type="submit" className="wn-press" disabled={laeuft} style={{ ...goldKnopfStil, minHeight: 52, fontSize: 15, opacity: laeuft ? 0.7 : 1 }}>
+      <button type="submit" className="wn-press" disabled={laeuft} style={{ ...hauptKnopfStil, minHeight: 52, fontSize: 15, opacity: laeuft ? 0.7 : 1 }}>
         <PaperPlaneTilt size={18} weight="fill" />{laeuft ? 'Moment …' : 'Anfrage schicken'}
       </button>
     </form>

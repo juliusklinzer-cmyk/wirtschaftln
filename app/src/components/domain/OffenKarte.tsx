@@ -109,16 +109,13 @@ export function OffenKarte({
                   <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>{p.grund}</span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{tagMonat(p.datum)}</span>
                 </span>
-                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{p.folge}</span>
+                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: person.spezl.id === meId ? 'var(--strafe)' : 'var(--navy)', whiteSpace: 'nowrap' }}>{p.folge}</span>
               </div>
               {p.bleibtVon ? (
-                <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--gold-700)', display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <Icon name="crown" size={13} stroke={2.4} />
-                  bleibt, gerichtet von {p.bleibtVon}
-                </span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>bleibt, gerichtet von {p.bleibtVon}</span>
               ) : darfRichten && p.darfRichten ? (
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" disabled={pending} className="wn-press" onClick={() => ausfuehren(() => actions.richten(p.typ, p.id, 'erlassen'), 'Erlassen!')} style={kleinKnopf('var(--gold-700)', true)}>
+                  <button type="button" disabled={pending} className="wn-press" onClick={() => ausfuehren(() => actions.richten(p.typ, p.id, 'erlassen'), 'Erlassen!')} style={kleinKnopf('var(--navy)', true)}>
                     Erlassen
                   </button>
                   <button type="button" disabled={pending} className="wn-press" onClick={() => ausfuehren(() => actions.richten(p.typ, p.id, 'bleibt'), 'Bleibt!')} style={kleinKnopf('var(--navy)', false)}>
@@ -150,13 +147,10 @@ export function OffenKarte({
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <HoamTitel action={<span style={bereichHinweisStil}>{gesamtRichten > 0 ? `${gesamtRichten} zu richten` : darfErinnern ? 'Kassenwart' : 'Präsident'}</span>}>Offen</HoamTitel>
+      <HoamTitel action={gesamtRichten > 0 ? <span style={bereichHinweisStil}>{gesamtRichten} zu richten</span> : null}>Offen</HoamTitel>
       <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: '4px 16px' }}>
         {personen.length === 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 0' }}>
-            <Icon name="check-circle" size={20} color="var(--erfolg)" stroke={2.2} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-500)' }}>Nix offen, alles beglichen.</span>
-          </div>
+          <span style={{ display: 'block', padding: '14px 0', fontSize: 14, fontWeight: 600, color: 'var(--ink-500)' }}>Nichts offen, alles beglichen.</span>
         )}
         {personen.map((p, i) => {
           const n = zuRichten(p);
@@ -173,13 +167,10 @@ export function OffenKarte({
                 <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.spezl.id === meId ? 'Du' : p.spezl.name}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {p.posten.length === 1 ? p.posten[0].grund : `${p.posten.length} Strafen`}
-                  {p.heuteErinnert ? ' · heute erinnert' : ''}
+                  {n > 0 ? ' · zu richten' : ''}{p.heuteErinnert ? ' · heute erinnert' : ''}
                 </span>
               </span>
-              {n > 0 && (
-                <span style={{ flex: 'none', fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)', whiteSpace: 'nowrap' }}>richten</span>
-              )}
-              <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{wpOnly ? p.posten[0].folge : euro(p.summeCents)}</span>
+              <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: p.spezl.id === meId ? 'var(--strafe)' : 'var(--navy)', whiteSpace: 'nowrap' }}>{wpOnly ? p.posten[0].folge : euro(p.summeCents)}</span>
               <Icon name="chevron" size={15} color="var(--ink-300)" />
             </button>
           );

@@ -75,7 +75,6 @@ export function DaniModusSchalter() {
 
   return (
     <EinstellungZeile
-      icon={<MaskHappy size={19} weight="fill" />}
       titel="Gaudi-Modus"
       unter="der weiße Streifen vom Dani seim Handy, nur auf diesem Gerät"
       rechts={<Switch checked={an} onChange={umschalten} />}

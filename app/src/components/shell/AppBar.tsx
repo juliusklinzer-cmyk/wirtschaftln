@@ -32,7 +32,7 @@ export function AppBar({
   isAdmin,
   saison,
   wp,
-  rang,
+  serie,
   badges,
   amt,
   verzeichnis = null,
@@ -52,8 +52,8 @@ export function AppBar({
   saison: string;
   /** Eigene Saison-WP, steht als Pill neben dem Profilbild. */
   wp: number;
-  /** Eigener Platz in der Saison-Rangliste (0 = no koane Punkte). */
-  rang: number;
+  /** Eigene Serie: Abende in Folge dabei, negativ = in Folge gefehlt. */
+  serie: number;
   /** Getragene Badges + Ämter (fürs Profil-Menü). */
   badges: number;
   /** Aktuelles Amt („Präsident“), falls eins. */
@@ -178,7 +178,7 @@ export function AppBar({
           isAdmin={isAdmin}
           saison={saison}
           wp={wp}
-          rang={rang}
+          serie={serie}
           badges={badges}
           amt={amt}
           verzeichnis={verzeichnis}
@@ -202,7 +202,7 @@ function ProfilMenue({
   isAdmin,
   saison,
   wp,
-  rang,
+  serie,
   badges,
   amt,
   verzeichnis = null,
@@ -216,7 +216,7 @@ function ProfilMenue({
   isAdmin: boolean;
   saison: string;
   wp: number;
-  rang: number;
+  serie: number;
   badges: number;
   amt: string | null;
   verzeichnis?: { anfragen: number } | null;
@@ -298,14 +298,15 @@ function ProfilMenue({
           </button>
         </div>
 
+        {/* Drei ruhige Kennzahlen: Punkte (antippbar, öffnet „Meine WP“), Serie, Badges */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          <button type="button" onClick={onPunkte} className="wn-press" style={{ ...kachel, background: 'var(--navy)', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-ui)' }}>
-            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--gold-bright)' }}>{wp}</span>
-            <span style={{ ...kachelLabel, color: 'rgba(246,240,226,0.7)' }}>Punkte</span>
+          <button type="button" onClick={onPunkte} className="wn-press" style={{ ...kachel, background: 'var(--weiss)', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-ui)' }}>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{wp}</span>
+            <span style={{ ...kachelLabel, color: 'var(--muc-blau)', display: 'inline-flex', alignItems: 'center', gap: 2 }}>Punkte<CaretRight size={10} weight="bold" /></span>
           </button>
           <div style={{ ...kachel, background: 'var(--weiss)' }}>
-            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{rang > 0 ? `${rang}.` : '–'}</span>
-            <span style={{ ...kachelLabel, color: 'var(--ink-500)' }}>Platz</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{Math.abs(serie)}</span>
+            <span style={{ ...kachelLabel, color: 'var(--ink-500)' }}>{serie < 0 ? 'gefehlt' : 'in Folge'}</span>
           </div>
           <div style={{ ...kachel, background: 'var(--weiss)' }}>
             <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{badges}</span>

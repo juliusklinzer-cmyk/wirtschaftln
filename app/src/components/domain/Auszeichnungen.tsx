@@ -5,7 +5,6 @@ import { Snowflake } from '@phosphor-icons/react/dist/ssr/Snowflake';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { BadgeBild } from '@/components/domain/BadgeBild';
 import { amtKey } from '@/components/domain/BadgeInfo';
-import { bereichHinweisStil } from '@/components/domain/hero-stil';
 import { SERIEN_ABZEICHEN } from '@/lib/serien';
 
 /** Ein Amt, das wer grad trägt, mit Patron-Grafik (slug null = eigenes Amt ohne Grafik). */
@@ -43,7 +42,7 @@ export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                     <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>{a.titel}</span>
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Amt in dieser Saison</span>
-                    {a.patron && <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--gold-700)' }}>Patron · {a.patron}</span>}
+                    {a.patron && <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Patron · {a.patron}</span>}
                   </div>
                 </div>
               );
@@ -62,11 +61,11 @@ export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo 
       )}
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>Abzeichen bleiben für immer</span>}>Serie</HoamTitel>
+        <HoamTitel>Serie</HoamTitel>
         <div style={{ ...karteStil, padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'stretch' }}>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <span className="wn-tnum wn-zahl" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 32, fontWeight: 800, lineHeight: 1, color: streak < 0 ? 'var(--muc-blau)' : 'var(--navy)' }}>
+              <span className="wn-tnum wn-zahl" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>
                 {streak > 0 ? <Flame size={26} weight="fill" color="#E8833A" /> : streak < 0 ? <Snowflake size={26} weight="fill" color="#8EC5E8" /> : null}
                 {Math.abs(streak)}
               </span>
@@ -74,19 +73,19 @@ export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo 
             </div>
             <span style={{ width: 1, background: 'var(--ink-100)' }} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <span className="wn-tnum wn-zahl" style={{ fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--gold-700)' }}>{bestStreak}</span>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{bestStreak}</span>
               <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Rekord</span>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SERIEN_ABZEICHEN.length}, 1fr)`, gap: 4, paddingTop: 14, borderTop: '1px solid var(--ink-50)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SERIEN_ABZEICHEN.length}, minmax(0, 1fr))`, gap: 4, paddingTop: 14, borderTop: '1px solid var(--ink-50)' }}>
             {SERIEN_ABZEICHEN.map((a) => {
               const hab = bestStreak >= a.ab;
               return (
                 <div key={a.ab} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, textAlign: 'center' }}>
                   <div style={{ filter: hab ? 'none' : 'grayscale(1)', opacity: hab ? 1 : 0.4 }}>
-                    <BadgeBild slug={`serie-${a.ab}`} icon={a.icon} name={a.name} size={56} />
+                    <BadgeBild slug={`serie-${a.ab}`} icon={a.icon} name={a.name} size={48} />
                   </div>
-                  <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.2, color: hab ? 'var(--navy)' : 'var(--ink-300)' }}>{a.name}</span>
+                  <span style={{ fontSize: 10, fontWeight: 800, lineHeight: 1.2, overflowWrap: 'anywhere', color: hab ? 'var(--navy)' : 'var(--ink-300)' }}>{a.name}</span>
                   <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--ink-300)' }}>{a.ab} in Folge</span>
                 </div>
               );

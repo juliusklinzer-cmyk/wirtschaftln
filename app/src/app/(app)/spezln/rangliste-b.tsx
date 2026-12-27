@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Auszeichnungen } from '@/components/domain/Auszeichnungen';
 import { Avatar, Icon, Segment, ZeilenKarte } from '@/components/ds';
+import { ErledigenPunkt, Klappe } from '@/components/domain/ZuErledigen';
 import { BadgeInfo, amtKey, type BadgeInfoDaten } from '@/components/domain/BadgeInfo';
 import { PunkteInfo } from '@/components/domain/PunkteInfo';
 import { BadgeBild } from '@/components/domain/BadgeBild';
@@ -40,6 +41,7 @@ export function Rangliste({
   const [metrik, setMetrik] = useState<Metrik>('punkte');
   const [detailId, setDetailId] = useState<string | null>(null);
   const [infoKey, setInfoKey] = useState<string | null>(null);
+  const [alleOffen, setAlleOffen] = useState(false);
   // Rangwechsel-Animation: nur in der Saison-WP-Ansicht, einmal pro Gerät und Abend
   const wechsel = useRangWechsel(eintraege, letzterTerminId, zeitraum === 'saison' && metrik === 'punkte' && !detailId);
   const ebene = wechsel.t !== null && wechsel.t < ENDE_EBENE && zeitraum === 'saison' && metrik === 'punkte';
@@ -49,6 +51,22 @@ export function Rangliste({
   const detail = detailId ? ranked.find((e) => e.id === detailId) : null;
   const podest = [ranked[1], ranked[0], ranked[2]].filter(Boolean) as SpezlEintrag[];
   const rest = ranked.slice(3);
+  // Lange Liste gekürzt: bis zum eigenen Platz, mindestens fünf Zeilen, der Rest hinter „Alle anzeigen“
+  const KURZ = 5;
+  const zuerst = rest.length > KURZ + 2 ? Math.max(KURZ, rest.findIndex((e) => e.istIch) + 1) : rest.length;
+  const listenZeile = (e: SpezlEintrag, i: number) => (
+    <ListenZeile
+      key={e.id}
+      e={e}
+      rang={i + 4}
+      s={e[zeitraum]}
+      metrik={metrik}
+      einheit={einheit}
+      letzte={i === rest.length - 1}
+      onClick={() => setDetailId(e.id)}
+      onBadge={setInfoKey}
+    />
+  );
   const kurzLabel = zeitraum === 'saison' ? saisonLabel.replace(/^Saison \d+ · /, 'Saison ') : 'Allzeit';
 
   const podestSpalte = (e: SpezlEintrag) => {
@@ -116,19 +134,17 @@ export function Rangliste({
           {ebene ? (
             <ListeWechsel zeilen={wechsel.zeilen} t={wechsel.t!} einheit={einheit} />
           ) : (
-            rest.map((e, i) => (
-              <ListenZeile
-                key={e.id}
-                e={e}
-                rang={i + 4}
-                s={e[zeitraum]}
-                metrik={metrik}
-                einheit={einheit}
-                letzte={i === rest.length - 1}
-                onClick={() => setDetailId(e.id)}
-                onBadge={setInfoKey}
-              />
-            ))
+            <>
+              {rest.slice(0, zuerst).map((e, i) => listenZeile(e, i))}
+              {rest.length > zuerst && (
+                <>
+                  <Klappe id="rang-rest" offen={alleOffen}>{rest.slice(zuerst).map((e, i) => listenZeile(e, i + zuerst))}</Klappe>
+                  <button type="button" className="wn-press wn-alle-knopf" aria-expanded={alleOffen} aria-controls="rang-rest" onClick={() => setAlleOffen((o) => !o)}>
+                    {alleOffen ? 'Weniger anzeigen' : `Alle anzeigen (${ranked.length})`}
+                  </button>
+                </>
+              )}
+            </>
           )}
         </ZeilenKarte>
       )}
@@ -178,17 +194,13 @@ export function AemterUndBadges({
     const j = badgeInfos[key]?.jahressieger?.[0];
     if (!j) return null;
     return (
-      <span style={{ alignSelf: dunkel ? 'center' : 'flex-start', marginTop: dunkel ? 2 : 4, fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 99, whiteSpace: 'nowrap', background: dunkel ? 'rgba(230,198,132,0.16)' : 'var(--pergament)', color: dunkel ? 'var(--gold-bright)' : 'var(--gold-700)' }}>
+      <span style={{ alignSelf: dunkel ? 'center' : 'flex-start', marginTop: 2, fontSize: dunkel ? 10 : 11, fontWeight: dunkel ? 800 : 600, padding: dunkel ? '3px 8px' : 0, borderRadius: 99, whiteSpace: 'nowrap', background: dunkel ? 'rgba(230,198,132,0.16)' : 'none', color: dunkel ? 'var(--gold-bright)' : 'var(--ink-500)' }}>
         {j.jahr} · {j.name}
       </span>
     );
   };
-  return (
-    <>
-      {/* Die Ämter */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>gewählt & automatisch</span>}>Die Ämter</HoamTitel>
-        <ZeilenKarte>
+  const aemterZeilen = (
+        <>
           {aemter.map((a, i) => {
             const key = amtKey(a.titel);
             const halter = a.holder ? eintraege.find((e) => e.name === a.holder!.name) ?? null : null;
@@ -203,16 +215,15 @@ export function AemterUndBadges({
                 )}
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                   <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1, color: 'var(--navy)' }}>{a.titel}</span>
-                  {a.patron && <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--gold-700)' }}>Patron · {a.patron}</span>}
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, minWidth: 0 }}>
                     {a.holder ? (
                       <>
                         {halter ? <SpezlAvatar e={halter} size={22} /> : <Avatar src={a.holder.photoUrl} name={a.holder.name} size={22} />}
                         <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)', whiteSpace: 'nowrap' }}>{a.holder.name}</span>
-                        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-300)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {modus}</span>
+                        <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {modus}</span>
                       </>
                     ) : (
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)', fontStyle: 'italic' }}>Noch unbesetzt, wird nach dem ersten Stammtisch vergeben</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Noch unbesetzt</span>
                     )}
                   </span>
                   {key && jahrgang(key, false)}
@@ -221,12 +232,9 @@ export function AemterUndBadges({
               </div>
             );
           })}
-        </ZeilenKarte>
-      </section>
-
-      {/* Saison-Badges mit den echten Grafiken */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>wandern automatisch weiter</span>}>Saison-Badges</HoamTitel>
+        </>
+  );
+  const badgesRaster = (
         <div style={{ display: 'grid', gridTemplateColumns: breit ? 'repeat(auto-fill, minmax(170px, 1fr))' : '1fr 1fr', gap: 10 }}>
           {galerie.map((b) => {
             const halter = b.holder ? eintraege.find((e) => e.name === b.holder!.name) ?? null : null;
@@ -259,13 +267,10 @@ export function AemterUndBadges({
             );
           })}
         </div>
-      </section>
-
-      {/* Serien-Abzeichen: bleiben für immer, grau = no ned gschafft */}
-      {ich && (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <HoamTitel action={<span style={bereichHinweisStil}>bleiben für immer</span>}>Serien-Abzeichen</HoamTitel>
-          <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: '14px 10px', display: 'grid', gridTemplateColumns: `repeat(${SERIEN_ABZEICHEN.length}, 1fr)`, gap: 4 }}>
+  );
+  // Serien-Abzeichen: bleiben für immer, grau = noch nicht geschafft
+  const serienRaster = ich && (
+          <div style={{ padding: breit ? '14px 10px' : '6px 0 0', display: 'grid', gridTemplateColumns: `repeat(${SERIEN_ABZEICHEN.length}, 1fr)`, gap: 4 }}>
             {SERIEN_ABZEICHEN.map((a) => {
               const hab = ich.allzeit.bestStreak >= a.ab;
               return (
@@ -279,12 +284,51 @@ export function AemterUndBadges({
               );
             })}
           </div>
-          <div className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center' }}>
-            Du hast {ich.serien.length} von {SERIEN_ABZEICHEN.length} · dein Rekord: {ich.allzeit.bestStreak} {ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge
-          </div>
+  );
+  const vergeben = galerie.filter((b) => b.holder).length;
+  const besetzt = aemter.filter((a) => a.holder);
+  const karte: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)' };
+
+  // Ab Tablet im Fenster „Ämter & Badges“: alles offen, ruhige Überschriften
+  if (breit) {
+    return (
+      <>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <HoamTitel>Die Ämter</HoamTitel>
+          <ZeilenKarte>{aemterZeilen}</ZeilenKarte>
         </section>
-      )}
-    </>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <HoamTitel>Saison-Badges</HoamTitel>
+          {badgesRaster}
+        </section>
+        {ich && (
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <HoamTitel action={<span className="wn-tnum" style={bereichHinweisStil}>{ich.serien.length} von {SERIEN_ABZEICHEN.length}</span>}>Serien-Abzeichen</HoamTitel>
+            <div style={karte}>{serienRaster}</div>
+          </section>
+        )}
+      </>
+    );
+  }
+
+  // Am Handy (Aufräumen Runde 3): drei zusammengefasste Bereiche, Details beim Antippen
+  return (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <HoamTitel>Ämter und Badges</HoamTitel>
+      <div className="wn-bereiche">
+        <ErledigenPunkt titel="Die Ämter" unter={besetzt.length > 0 ? besetzt.map((a) => `${a.titel} ${a.holder!.name}`).join(', ') : 'Noch keines besetzt'} zahl={`${besetzt.length}/${aemter.length}`}>
+          <div style={{ padding: '0 4px' }}>{aemterZeilen}</div>
+        </ErledigenPunkt>
+        <ErledigenPunkt titel="Saison-Badges" unter={`${vergeben} von ${galerie.length} vergeben`} zahl={`${vergeben}/${galerie.length}`}>
+          {badgesRaster}
+        </ErledigenPunkt>
+        {ich && (
+          <ErledigenPunkt titel="Serien-Abzeichen" unter={`Dein Rekord: ${ich.allzeit.bestStreak} ${ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge`} zahl={`${ich.serien.length}/${SERIEN_ABZEICHEN.length}`}>
+            {serienRaster}
+          </ErledigenPunkt>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -335,7 +379,7 @@ export function SpezlDetail({
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
           <span className="wn-tnum wn-zahl" style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)' }}>{s.punkte}</span>
           <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--gold)' }}>WP</span>
-          <DeltaText s={s} mitPunkten size={13} />
+          <DeltaText s={s} mitPunkten size={13} dunkel />
         </div>
         {(s.streak !== 0 || s.bestStreak > 0) && (
           <span className="wn-tnum" style={{ marginTop: 4, fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', color: 'var(--pergament)', whiteSpace: 'nowrap' }}>
@@ -347,23 +391,20 @@ export function SpezlDetail({
 
       <div style={{ padding: '20px 16px calc(32px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 24 }}>
         {wackelt && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 16, background: 'var(--strafe-bg)', border: '1.5px solid var(--strafe)' }}>
-            <Icon name="warning" size={24} color="var(--strafe)" />
-            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--strafe)', lineHeight: 1.4 }}>{s.unentschuldigtStreak}× unentschuldigt gefehlt, {e.istIch ? 'du wackelst' : `${e.name} wackelt`}.</span>
-          </div>
+          <span style={{ fontSize: 14, fontWeight: 700, color: e.istIch ? 'var(--strafe)' : 'var(--ink-700)', lineHeight: 1.4, padding: '0 4px' }}>{s.unentschuldigtStreak}× unentschuldigt gefehlt, {e.istIch ? 'du wackelst' : `${e.name} wackelt`}.</span>
         )}
 
         {/* Zahlen: 3 Spalten, Schweinsbraten über die volle Breite */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', overflow: 'hidden' }}>
           {stats.map(([icon, wert, label], i) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '14px 4px', borderLeft: i % 3 ? '1px solid var(--ink-50)' : 'none', borderTop: i >= 3 ? '1px solid var(--ink-50)' : 'none' }}>
-              <Icon name={icon} size={19} color="var(--gold-700)" />
+              <Icon name={icon} size={19} color="var(--ink-300)" />
               <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
             </div>
           ))}
           <div style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--ink-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '12px 4px' }}>
-            <Icon name="bowl" size={19} color="var(--gold-700)" />
+            <Icon name="bowl" size={19} color="var(--ink-300)" />
             <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{s.schweinsbraten}</span>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Schweinsbraten</span>
           </div>

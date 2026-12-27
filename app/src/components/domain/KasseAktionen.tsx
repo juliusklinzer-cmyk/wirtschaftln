@@ -4,9 +4,7 @@ import { useSenden } from '@/lib/senden';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/ds';
-import { Gavel } from '@phosphor-icons/react/dist/ssr/Gavel';
-import { HoamTitel } from '@/components/domain/HoamTitel';
-import { goldKnopfStil, bereichHinweisStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
+import { goldKnopfStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
 import { StrafeBuchen, type StrafWahl, type StrafAntwort } from '@/components/domain/StrafeBuchen';
 
 export type KasseSpezl = { id: string; name: string; photoUrl: string | null; verein: string | null };
@@ -25,8 +23,8 @@ function Feld({ label, children }: { label: string; children: React.ReactNode })
 }
 
 /**
- * Aktionen der Kasse (Kasse-Redesign 14.10.2026): Kacheln für Strafe, Spenden,
- * Auslage (alle) und Einzahlung, Ausgabe (Kassenwart). Jede öffnet ein Sheet
+ * Aktionen der Kasse: „Strafe buchen“ als Hauptknopf, Spenden, Auslage (alle)
+ * und Einzahlung, Ausgabe (Kassenwart) als ruhige Zeilen. Jede öffnet ein Sheet
  * von unten, nach dem Speichern kurz die Erfolgsmeldung, dann schließt’s sich.
  */
 export function KasseAktionen({
@@ -35,7 +33,7 @@ export function KasseAktionen({
   regeln,
   darfKasse,
   darfKatalog = false,
-  variante = 'kacheln',
+  variante = 'zeilen',
   actions,
 }: {
   mitglieder: KasseSpezl[];
@@ -46,10 +44,11 @@ export function KasseAktionen({
   /** Präsident oder Admin → „Neue Strafe erstellen“ im Buchen-Sheet */
   darfKatalog?: boolean;
   /**
-   * Responsive 4a (12.11.2026): `knoepfe` = nur „Melden“ und „Spenden“ als Knöpfe in der
-   * Kassenstand-Karte, `weitere` = die übrigen Kacheln (Auslage, Kassenwart: Einzahlung, Ausgabe).
+   * `haupt` = nur der Hauptknopf „Strafe buchen“ (Kassenstand-Karte am Handy), `zeilen` = die
+   * übrigen Aktionen als ruhige Zeilen. Ab Tablet: `knoepfe` = „Strafe buchen“ und „Spenden“ in
+   * der Kassenstand-Karte, `weitere` = der Rest als Zeilen (Auslage, Kassenwart: Einzahlung, Ausgabe).
    */
-  variante?: 'kacheln' | 'knoepfe' | 'weitere';
+  variante?: 'zeilen' | 'haupt' | 'knoepfe' | 'weitere';
   actions: { strafeBuchen: (fd: FormData) => Promise<StrafAntwort>; spenden: Action; auslage: Action; einzahlung: Action; ausgabe: Action };
 }) {
   const [offen, setOffen] = useState<Aktion | null>(null);
@@ -77,20 +76,22 @@ export function KasseAktionen({
       setErfolg(meldung);
     });
 
-  const kachel = (a: Aktion, icon: React.ReactNode, farben: [string, string], titel: string, sub: string) => (
+  // Ruhige Zeile statt Kachel (Runde 3): Titel, eine kurze Unterzeile, Pfeil
+  const zeile = (a: Aktion, titel: string, sub: string) => (
+    <div key={a} className="wn-todo-punkt">
     <button
-      key={a}
       type="button"
       className="wn-press"
       onClick={() => oeffnen(a)}
-      style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, padding: 14, borderRadius: 18, background: 'var(--weiss)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-ui)', minWidth: 0 }}
+      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 58, padding: '10px 16px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-ui)', WebkitTapHighlightColor: 'transparent' }}
     >
-      <span style={{ width: 40, height: 40, borderRadius: 12, background: farben[0], color: farben[1], display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-        {icon}
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.25, color: 'var(--ink-900)' }}>{titel}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
       </span>
-      <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{titel}</span>
-      <span style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)' }}>{sub}</span>
+      <Icon name="chevron" size={16} color="var(--ink-300)" style={{ flex: 'none' }} />
     </button>
+    </div>
   );
 
   const outlineKnopf: React.CSSProperties = { height: 48, borderRadius: 14, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 };
@@ -161,10 +162,7 @@ export function KasseAktionen({
         </Feld>
         <Feld label="Grund"><input name="grund" maxLength={200} placeholder="Hüttn-Sparbeitrag …" style={feldStil} /></Feld>
         <Feld label="Betrag (€)"><input name="betrag" type="number" step="0.50" min="0.50" required placeholder="0,00" style={feldStil} /></Feld>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, background: 'var(--info-bg)' }}>
-          <Icon name="info" size={18} color="var(--muc-blau)" style={{ flex: 'none' }} />
-          <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--navy)' }}>Bar gezahlte Strafe? Nicht hier buchen, im Kassenbuch auf „beglichen“ setzen.</span>
-        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)', padding: '0 4px' }}>Bar gezahlte Strafe? Nicht hier buchen, im Kassenbuch auf „Beglichen“ setzen.</span>
         <button type="submit" disabled={pending} className="wn-press" style={{ ...goldKnopfStil, minHeight: 52, opacity: pending ? 0.7 : 1 }}>{pending ? 'Wird eingetragen …' : 'Eintragen'}</button>
       </form>
     );
@@ -182,42 +180,27 @@ export function KasseAktionen({
   const knopf: React.CSSProperties = { height: 46, borderRadius: 14, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800 };
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: variante === 'knoepfe' ? 0 : 12 }}>
-      {variante === 'knoepfe' ? (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {variante === 'haupt' ? (
+        <button type="button" className="wn-press" onClick={() => oeffnen('strafe')} style={{ ...goldKnopfStil, width: '100%' }}>
+          Strafe buchen
+        </button>
+      ) : variante === 'knoepfe' ? (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <button type="button" className="wn-press" onClick={() => oeffnen('strafe')} style={{ ...knopf, background: 'var(--strafe)', color: '#fff' }}>
-            <Gavel size={18} weight="fill" />Melden
+          <button type="button" className="wn-press" onClick={() => oeffnen('strafe')} style={{ ...knopf, background: 'var(--grad-gold)', color: 'var(--navy-900)', boxShadow: 'var(--sh-gold)' }}>
+            Strafe buchen
           </button>
-          <button type="button" className="wn-press" onClick={() => oeffnen('spenden')} style={{ ...knopf, background: 'var(--grad-gold)', color: 'var(--navy-900)', boxShadow: 'var(--sh-gold)' }}>
-            <Icon name="heart" size={18} stroke={2.2} />Spenden
+          <button type="button" className="wn-press" onClick={() => oeffnen('spenden')} style={{ ...knopf, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.3)', color: 'var(--pergament)' }}>
+            Spenden
           </button>
         </div>
-      ) : variante === 'weitere' ? (
-        <>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)', padding: '0 4px' }}>
-            {darfKasse ? 'Weitere Aktionen · Kassenwart' : 'Weitere Aktionen'}
-          </span>
-          <div style={{ display: 'grid', gridTemplateColumns: darfKasse ? 'repeat(3, 1fr)' : '1fr', gap: 8 }}>
-            {kachel('auslage', <Icon name="receipt" size={20} stroke={2.2} />, ['var(--info-bg)', 'var(--muc-blau)'], 'Auslage', 'Privat für den Verein bezahlt')}
-            {darfKasse && kachel('einzahlung', <Icon name="hand-coins" size={20} stroke={2.2} />, ['var(--navy)', 'var(--gold-bright)'], 'Einzahlung', 'Bares digital machen')}
-            {darfKasse && kachel('ausgabe', <Icon name="cart" size={20} stroke={2.2} />, ['var(--navy)', 'var(--gold-bright)'], 'Ausgabe', 'Aus der Kasse bezahlt')}
-          </div>
-        </>
       ) : (
-        <>
-          <HoamTitel action={darfKasse ? <span style={bereichHinweisStil}>Kassenwart</span> : null}>Aktionen</HoamTitel>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {kachel('strafe', <Gavel size={22} weight="fill" />, ['var(--strafe-bg)', 'var(--strafe)'], 'Strafe', 'aus dem Katalog buchen')}
-            {kachel('spenden', <Icon name="heart" size={20} stroke={2.2} />, ['var(--pergament)', 'var(--gold-700)'], 'Spenden', 'Geld für die Kasse')}
-            {kachel('auslage', <Icon name="receipt" size={20} stroke={2.2} />, ['var(--info-bg)', 'var(--muc-blau)'], 'Auslage', 'Privat für den Verein bezahlt')}
-          </div>
-          {darfKasse && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              {kachel('einzahlung', <Icon name="hand-coins" size={20} stroke={2.2} />, ['var(--navy)', 'var(--gold-bright)'], 'Einzahlung', 'Bares digital machen')}
-              {kachel('ausgabe', <Icon name="cart" size={20} stroke={2.2} />, ['var(--navy)', 'var(--gold-bright)'], 'Ausgabe', 'Aus der Kasse bezahlt')}
-            </div>
-          )}
-        </>
+        <div className="wn-bereiche">
+          {variante !== 'weitere' && zeile('spenden', 'Spenden', 'Geld für die Kasse')}
+          {zeile('auslage', 'Auslage eintragen', 'Privat für den Verein bezahlt')}
+          {darfKasse && zeile('einzahlung', 'Einzahlung', 'Bares in die Kasse buchen')}
+          {darfKasse && zeile('ausgabe', 'Ausgabe', 'Aus der Kasse bezahlt')}
+        </div>
       )}
 
       {offen && createPortal(

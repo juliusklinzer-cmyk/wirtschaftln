@@ -15,7 +15,6 @@ import { Avatar } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { SchrumpfKopf, MiniKopfLeiste } from '@/components/domain/SchrumpfKopf';
 import { Steckbrief, steckbriefLeer } from '@/components/domain/Steckbrief';
-import { bereichHinweisStil } from '@/components/domain/hero-stil';
 import { ProfilBearbeiten } from './profil-bearbeiten';
 import { ProfilForm, type ProfilWerte } from './profil-form';
 import { Einstellungen } from './einstellungen';
@@ -169,7 +168,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
 
       {/* ── Steckbrief (1a) bzw. leer (2f) ── */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <HoamTitel action={<span style={bereichHinweisStil}>so sehen dich die Spezln</span>}>Steckbrief</HoamTitel>
+        <HoamTitel>Steckbrief</HoamTitel>
         {leer ? (
           <div style={{ ...karteStil, padding: 16 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '14px 0', textAlign: 'center' }}>

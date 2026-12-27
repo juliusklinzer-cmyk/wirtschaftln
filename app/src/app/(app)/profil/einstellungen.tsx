@@ -52,7 +52,6 @@ export function Einstellungen({ gaudi, logout, kontoLoeschen, feedback, mails }:
         <>
           <span id="mails" aria-hidden style={{ display: 'block', scrollMarginTop: 12 }} />
           <EinstellungZeile
-            icon={<EnvelopeSimple size={19} weight="fill" />}
             titel="Mails"
             unter={mailUnter(mailWerte)}
             letzte={letzte}
@@ -69,7 +68,6 @@ export function Einstellungen({ gaudi, logout, kontoLoeschen, feedback, mails }:
       key: 'feedback',
       zeile: (letzte) => (
         <EinstellungZeile
-          icon={<ChatCircleText size={19} weight="fill" />}
           titel="Feedback zur App"
           unter="Wünsche und Verbesserungen"
           letzte={letzte}
@@ -85,8 +83,6 @@ export function Einstellungen({ gaudi, logout, kontoLoeschen, feedback, mails }:
     key: 'konto',
     zeile: (letzte) => (
       <EinstellungZeile
-        icon={<UserMinus size={19} weight="fill" />}
-        iconFarbe="var(--strafe)"
         titel="Konto löschen"
         unter="Aus dem Stammtisch ausscheiden"
         letzte={letzte}
@@ -101,7 +97,7 @@ export function Einstellungen({ gaudi, logout, kontoLoeschen, feedback, mails }:
     zeile: () => (
       <form action={logout}>
         <button type="submit" style={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer' }}>
-          <EinstellungZeile icon={<SignOut size={19} weight="fill" />} iconFarbe="var(--strafe)" titel="Abmelden" letzte />
+          <EinstellungZeile titel="Abmelden" letzte />
         </button>
       </form>
     ),

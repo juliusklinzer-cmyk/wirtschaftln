@@ -29,11 +29,11 @@ export function PraesidentVerwaltung({ spezln, praesidentId, wahlOffen, wahlZeit
   const gewaehlt = spezln.find((s) => s.id === wer);
 
   return (
-    <details style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
-      <KlappenKopf icon={<span style={{ fontSize: 18 }}>👑</span>}>Präsident verwalten</KlappenKopf>
+    <details className="wn-weich" style={{ background: 'var(--weiss)', border: '1px solid var(--ink-100)', borderRadius: 'var(--r-md)', overflow: 'hidden' }}>
+      <KlappenKopf>Präsident verwalten</KlappenKopf>
       <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)' }}>
-          Die Wahl startet von allein {WANN[wahlZeit]}. Gleichstand vorn gibt a Stichwahl. Hier kannst du das Amt selber eintragen oder eine Wahl jetzt starten.
+          Die Wahl startet von allein {WANN[wahlZeit]}. Bei Gleichstand vorn gibt es eine Stichwahl.
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Präsident eintragen</span>
@@ -43,10 +43,10 @@ export function PraesidentVerwaltung({ spezln, praesidentId, wahlOffen, wahlZeit
               const amt = s.id === praesidentId;
               return (
                 <button key={s.id} type="button" onClick={() => setWer(s.id)} aria-pressed={an} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 'none', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'var(--font-ui)' }}>
-                  <span style={{ display: 'inline-flex', borderRadius: '50%', boxShadow: an ? '0 0 0 3px var(--gold-700)' : 'none' }}>
+                  <span style={{ display: 'inline-flex', borderRadius: '50%', boxShadow: an ? '0 0 0 3px var(--navy)' : 'none' }}>
                     <Avatar src={s.photoUrl} name={s.name} size={44} verein={s.verein} />
                   </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: an ? 'var(--gold-700)' : 'var(--ink-500)', whiteSpace: 'nowrap' }}>{amt ? `👑 ${vorname(s.name)}` : vorname(s.name)}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: an ? 'var(--navy)' : 'var(--ink-500)', whiteSpace: 'nowrap' }}>{amt ? `${vorname(s.name)} (im Amt)` : vorname(s.name)}</span>
                 </button>
               );
             })}
@@ -56,15 +56,15 @@ export function PraesidentVerwaltung({ spezln, praesidentId, wahlOffen, wahlZeit
           </button>
         </div>
         {wahlOffen ? (
-          <button type="button" disabled={pending} onClick={() => los(praesidentWahlBeenden)} className="wn-press" style={{ ...knopf, border: '1.5px solid var(--gold)', background: 'var(--pergament)', color: 'var(--gold-700)' }}>
+          <button type="button" disabled={pending} onClick={() => los(praesidentWahlBeenden)} className="wn-press" style={{ ...knopf, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)' }}>
             Laufende Wahl jetzt auszählen
           </button>
         ) : (
-          <button type="button" disabled={pending} onClick={() => los(praesidentWahlStarten)} className="wn-press" style={{ ...knopf, border: '1.5px solid var(--gold)', background: 'var(--pergament)', color: 'var(--gold-700)' }}>
+          <button type="button" disabled={pending} onClick={() => los(praesidentWahlStarten)} className="wn-press" style={{ ...knopf, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)' }}>
             Wahl jetzt starten (eine Woche offen)
           </button>
         )}
-        {antwort && <span style={{ fontSize: 13, fontWeight: 700, color: antwort.ok ? 'var(--erfolg)' : 'var(--strafe)' }}>{antwort.meldung}</span>}
+        {antwort && <span style={{ fontSize: 13, fontWeight: 700, color: antwort.ok ? 'var(--ink-700)' : 'var(--strafe)' }}>{antwort.meldung}</span>}
       </div>
     </details>
   );

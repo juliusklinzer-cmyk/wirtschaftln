@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Icon } from '@/components/ds';
 import { pushAbonnieren } from '@/app/(app)/termin/actions';
 import { ErledigenPunkt } from '@/components/domain/ZuErledigen';
 
@@ -12,10 +11,10 @@ function base64ToUint8Array(base64: string): Uint8Array {
 }
 
 /**
- * Hinweis-Zeile über der Termin-Karte (Zustand 3b), solange das Gerät noch
+ * Zeile unter „Zu erledigen“ auf Dahoam, solange das Gerät noch
  * keine Push-Benachrichtigungen abonniert hat. Verschwindet nach dem Einschalten.
  */
-export function PushAktivieren({ variante = 'karte' }: { variante?: 'karte' | 'zeile' } = {}) {
+export function PushAktivieren() {
   const [zeigen, setZeigen] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
 
@@ -49,39 +48,14 @@ export function PushAktivieren({ variante = 'karte' }: { variante?: 'karte' | 'z
     }
   };
 
-  if (variante === 'zeile') {
-    /* Dahoam, „Zu erledigen“: eine Zeile, Tipp schaltet ein */
-    return (
-      <ErledigenPunkt
-        titel="Benachrichtigungen"
-        unter="Sobald reserviert ist"
-        aktion={laeuft ? 'Moment…' : 'Einschalten'}
-        gesperrt={laeuft}
-        onClick={aktivieren}
-      />
-    );
-  }
-
+  /* Dahoam, „Zu erledigen“: eine Zeile, Tipp schaltet ein */
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 'var(--r-md)', background: 'var(--info-bg)' }}>
-      <Icon name="bell-ring" size={22} color="var(--muc-blau)" />
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>Benachrichtigungen an?</span>
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Wir sagen dir, sobald reserviert ist.</span>
-      </div>
-      <button
-        type="button"
-        className="wn-press"
-        onClick={aktivieren}
-        disabled={laeuft}
-        style={{
-          flex: 'none', height: 34, padding: '0 14px', border: 'none', borderRadius: 'var(--r-sm)',
-          background: 'var(--muc-blau)', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800,
-          cursor: laeuft ? 'default' : 'pointer', opacity: laeuft ? 0.7 : 1,
-        }}
-      >
-        {laeuft ? 'Moment…' : 'Einschalten'}
-      </button>
-    </div>
+    <ErledigenPunkt
+      titel="Benachrichtigungen"
+      unter="Sobald reserviert ist"
+      aktion={laeuft ? 'Moment…' : 'Einschalten'}
+      gesperrt={laeuft}
+      onClick={aktivieren}
+    />
   );
 }

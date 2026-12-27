@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr/CheckCircle';
-import { Handshake } from '@phosphor-icons/react/dist/ssr/Handshake';
 
 export type AufnahmeZeile = { id: string; name: string; seit: string; buergeName: string | null; ichBuerge: boolean };
 type Entscheidung = 'buergen' | 'kenneNicht' | 'aufnehmen' | 'ablehnen';
@@ -32,11 +31,11 @@ export function AufnahmeKarte({ antraege, entscheider, entscheiden }: { antraege
     setMeldung({ ok: r.ok, text });
   };
 
-  const knopf = (farbe: 'gold' | 'navy' | 'hell' | 'rot'): React.CSSProperties => ({
+  const knopf = (farbe: 'navy' | 'hell' | 'rot'): React.CSSProperties => ({
     flex: 1, minHeight: 44, borderRadius: 12, fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'var(--font-ui)',
     border: farbe === 'hell' ? '1.5px solid var(--ink-200)' : 'none',
-    background: farbe === 'gold' ? 'var(--grad-gold)' : farbe === 'navy' ? 'var(--navy)' : farbe === 'rot' ? 'var(--strafe)' : 'var(--weiss)',
-    color: farbe === 'hell' ? 'var(--navy)' : farbe === 'gold' ? 'var(--navy-900)' : '#fff',
+    background: farbe === 'navy' ? 'var(--navy)' : farbe === 'rot' ? 'var(--strafe)' : 'var(--weiss)',
+    color: farbe === 'hell' ? 'var(--navy)' : '#fff',
     opacity: laeuft ? 0.6 : 1,
   });
 
@@ -45,13 +44,9 @@ export function AufnahmeKarte({ antraege, entscheider, entscheiden }: { antraege
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {antraege.length > 0 && (
-        <div style={{ background: 'var(--weiss)', border: '1.5px solid var(--gold)', borderRadius: 'var(--r-lg)', boxShadow: 'var(--sh-sm)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Handshake size={22} weight="fill" color="var(--gold-700)" />
-            <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink-900)' }}>{antraege.length === 1 ? 'Einer will rein' : `${antraege.length} wollen rein`}</span>
-          </div>
-          {antraege.map((a) => (
-            <div key={a.id} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid var(--ink-50)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '0 4px' }}>
+          {antraege.map((a, i) => (
+            <div key={a.id} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: i ? 12 : 0, borderTop: i ? '1px solid var(--ink-50)' : 'none' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{a.name}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.4, color: 'var(--ink-500)' }}>
@@ -69,7 +64,7 @@ export function AufnahmeKarte({ antraege, entscheider, entscheiden }: { antraege
               ) : a.ichBuerge ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button type="button" disabled={laeuft} onClick={() => void los(a, 'kenneNicht')} style={knopf('hell')}>Kenn ich nicht</button>
-                  <button type="button" disabled={laeuft} onClick={() => void los(a, 'buergen')} style={knopf('gold')}>Ich bürge</button>
+                  <button type="button" disabled={laeuft} onClick={() => void los(a, 'buergen')} style={knopf('navy')}>Ich bürge</button>
                 </div>
               ) : entscheider ? (
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -82,9 +77,9 @@ export function AufnahmeKarte({ antraege, entscheider, entscheiden }: { antraege
         </div>
       )}
       {meldung && (
-        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 16, background: meldung.ok ? 'var(--erfolg-bg)' : 'var(--strafe-bg)' }}>
-          <CheckCircle size={22} weight="fill" color={meldung.ok ? 'var(--erfolg)' : 'var(--strafe)'} />
-          <span style={{ fontSize: 14, fontWeight: 800, color: meldung.ok ? 'var(--erfolg)' : 'var(--strafe)' }}>{meldung.text}</span>
+        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px', color: meldung.ok ? 'var(--ink-700)' : 'var(--strafe)' }}>
+          {meldung.ok && <CheckCircle size={18} weight="fill" />}
+          <span style={{ fontSize: 14, fontWeight: 700 }}>{meldung.text}</span>
         </div>
       )}
     </section>

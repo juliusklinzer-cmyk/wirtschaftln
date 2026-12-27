@@ -23,11 +23,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (me.erstanmeldung && !me.onboardingGesehen) redirect('/willkommen');
   // Tenant-Config einmal fürs Layout + als Props für Client-Komponenten
   const config = { ...publicTenantConfig(), strafen: strafenUebersicht() };
-  // Eigene Saison-WP + Platz für Header-Pill und Profil-Menü
+  // Eigene Saison-WP für Header-Pill und Profil-Menü
   const saison = aktuelleSaison();
   const rangliste = getStats({ abDatum: saison.start }).sort((a, b) => b.punkte - a.punkte);
   const meineWp = rangliste.find((s) => s.member.id === me.id)?.punkte ?? 0;
-  const meinRang = rangliste.findIndex((s) => s.member.id === me.id) + 1;
+  // Serie über alle Saisons, wie im Profil
+  const meineSerie = getStats().find((s) => s.member.id === me.id)?.streak ?? 0;
   // Badges & Ämter, die i grad trag (fürs Profil-Menü), Amt-Titel fürs Kopf-Untertitel
   const vergabe = getVergabeStand();
   const meineBadges = [...vergabe.values()].filter((id) => id === me.id).length;
@@ -76,7 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           isAdmin={me.role === 'admin'}
           saison={saison.label}
           wp={meineWp}
-          rang={meinRang}
+          serie={meineSerie}
           badges={meineBadges}
           amt={meinAmt ? AMT_TITEL[meinAmt] : null}
           verzeichnis={verzeichnis}

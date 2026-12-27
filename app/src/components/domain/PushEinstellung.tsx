@@ -117,28 +117,20 @@ export function PushEinstellung() {
     : an ? 'auf diesem Gerät an' : 'auf diesem Gerät aus';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
       <EinstellungZeile
-        icon={an ? <BellRinging size={19} weight="fill" /> : <BellSlash size={19} weight="fill" />}
-        iconFarbe={an ? 'var(--navy)' : 'var(--ink-500)'}
         titel="Benachrichtigungen"
         unter={unter}
         rechts={(stand === 'an' || stand === 'aus') ? <Switch checked={an} onChange={(neu: boolean) => (laeuft ? undefined : neu ? void einschalten() : void ausschalten())} /> : null}
       />
       {stand === 'aus' && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, background: 'var(--info-bg)', marginBottom: 8 }}>
-          <Info size={18} color="var(--muc-blau)" style={{ flex: 'none' }} />
-          <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--navy)' }}>Ohne Benachrichtigung verpasst du Umfragen und den Check-in.</span>
-        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)', paddingBottom: 10 }}>Ohne Benachrichtigung verpasst du Umfragen und den Check-in.</span>
       )}
       {stand === 'unmoeglich' && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, background: 'var(--info-bg)', marginBottom: 8 }}>
-          <Info size={18} color="var(--muc-blau)" style={{ flex: 'none' }} />
-          <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--navy)' }}>Am iPhone: die App erst zum Home-Bildschirm hinzufügen, dann geht’s.</span>
-        </div>
+        <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)', paddingBottom: 10 }}>Am iPhone: die App erst zum Home-Bildschirm hinzufügen, dann geht’s.</span>
       )}
       {stand === 'blockiert' && (
-        <div style={{ padding: '10px 12px', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', borderRadius: 12, fontSize: 12, fontWeight: 600, color: 'var(--ink-700)', lineHeight: 1.5, marginBottom: 8 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.5, paddingBottom: 10 }}>
           {ios ? (
             <>
               <b>iPhone:</b> Einstellungen, Mitteilungen, in der Liste die App auswählen, „Mitteilungen erlauben“ einschalten. Danach hier nochmal vorbeischauen.

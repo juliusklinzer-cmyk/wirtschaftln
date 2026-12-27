@@ -46,39 +46,34 @@ export function EinladenKarte({
   const whatsapp = () => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', gap: 8 }}>
-        <Button type="button" variant="gold" onClick={whatsapp} style={{ flex: 1 }}>
-          💬 Per WhatsApp
+        <Button type="button" onClick={whatsapp} style={{ flex: 1 }}>
+          Per WhatsApp
         </Button>
         <Button type="button" variant="secondary" onClick={teilen} style={{ flex: 1 }}>
-          Teilen…
+          Teilen
         </Button>
       </div>
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center' }}>
-        In d’WhatsApp-Gruppe posten oder einzeln an d’Spezln schicken — jeder tritt mit dem Link selber bei.
-      </div>
 
-      <div style={{ padding: '12px 14px', borderRadius: 'var(--r-md)', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Beitritts-Link</div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)', wordBreak: 'break-all' }}>{link}</div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Button type="button" variant="secondary" onClick={() => kopieren('link')} style={{ flex: 1 }}>
-            {kopiert === 'link' ? '✓ Kopiert' : 'Link kopieren'}
-          </Button>
-          <Button type="button" variant="secondary" onClick={() => kopieren('text')} style={{ flex: 1 }}>
-            {kopiert === 'text' ? '✓ Kopiert' : 'Text kopieren'}
-          </Button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 14, borderTop: '1px solid var(--ink-50)' }}>
+        <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Beitritts-Link</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-900)', wordBreak: 'break-all' }}>{link}</span>
+        <div style={{ display: 'flex', gap: 20 }}>
+          <button type="button" className="wn-press" onClick={() => kopieren('link')} style={textKnopf}>{kopiert === 'link' ? 'Kopiert' : 'Link kopieren'}</button>
+          <button type="button" className="wn-press" onClick={() => kopieren('text')} style={textKnopf}>{kopiert === 'text' ? 'Kopiert' : 'Text kopieren'}</button>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingTop: 14, borderTop: '1px solid var(--ink-50)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={qrSvg} alt="QR-Code zum Beitreten" width={120} height={120} style={{ width: 120, height: 120, borderRadius: 10, border: '1px solid var(--ink-100)', background: '#fff', flex: 'none' }} />
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.5 }}>
-          <b style={{ color: 'var(--ink-900)' }}>Am Tisch:</b> QR-Code scannen lassen, der Gründungscode <b className="wn-tnum">{code}</b> steht scho drin.
-        </div>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.5 }}>
+          Am Tisch: QR-Code scannen lassen. Der Code <b className="wn-tnum" style={{ color: 'var(--ink-900)' }}>{code}</b> ist schon drin.
+        </span>
       </div>
     </div>
   );
 }
+
+const textKnopf: React.CSSProperties = { minHeight: 44, padding: 0, border: 'none', background: 'none', color: 'var(--muc-blau)', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, cursor: 'pointer' };

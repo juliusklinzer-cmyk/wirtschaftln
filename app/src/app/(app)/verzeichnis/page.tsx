@@ -51,7 +51,7 @@ export default async function VerzeichnisPage() {
 
   const kachel = (wert: number, label: string, gold = false) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '12px 6px', borderRadius: 14, background: gold ? 'rgba(230,198,132,0.18)' : 'rgba(255,255,255,0.07)', border: gold ? '1px solid rgba(230,198,132,0.5)' : 'none', alignItems: 'center', textAlign: 'center' }}>
-      <span className="wn-tnum" style={{ fontSize: 24, fontWeight: 800, lineHeight: 1, color: gold ? 'var(--gold-bright)' : 'var(--pergament)' }}>{wert}</span>
+      <span className="wn-tnum wn-zahl" style={{ fontSize: 24, fontWeight: 800, lineHeight: 1, color: gold ? 'var(--gold-bright)' : 'var(--pergament)' }}>{wert}</span>
       <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.65)' }}>{label}</span>
     </div>
   );

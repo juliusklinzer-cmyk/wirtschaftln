@@ -127,7 +127,7 @@ export function Siegel({ badge, size = 48, mitLabel = true }: { badge: SpezlBadg
 export function Delta({ s, gross = false }: { s: StatsBlock; gross?: boolean }) {
   if (s.deltaPunkte === 0 && s.deltaRang === 0) return null;
   return (
-    <div className="wn-tnum" style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', fontSize: gross ? 13 : 11, fontWeight: 800 }}>
+    <div className="wn-tnum wn-zahl" style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', fontSize: gross ? 13 : 11, fontWeight: 800 }}>
       {s.deltaPunkte !== 0 && (
         <span style={{ color: s.deltaPunkte > 0 ? 'var(--erfolg)' : 'var(--strafe)' }}>
           {s.deltaPunkte > 0 ? '+' : ''}{s.deltaPunkte}

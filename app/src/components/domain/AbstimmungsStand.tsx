@@ -17,12 +17,15 @@ export function AbstimmungsStand({
   terminDatum,
   meinVote,
   fristHinweis,
+  knapp = false,
 }: {
   terminId: string;
   terminDatum: string;
   meinVote: 'zu' | 'vielleicht' | 'ab' | null;
   /** Absage-Frist aus dem Strafenkatalog (lib/strafen-regeln absageHinweis) */
   fristHinweis?: string | null;
+  /** Dahoam (Runde 2): nur die zwei Knöpfe, ohne Frage und WP-Hinweis; nach der Stimme eine stille Zeile */
+  knapp?: boolean;
 }) {
   // Legacy-„vielleicht" zählt wie keine Antwort
   const stimme = meinVote === 'zu' || meinVote === 'ab' ? meinVote : null;
@@ -53,7 +56,7 @@ export function AbstimmungsStand({
   if (stimme === null || aendern) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <span role={keinNetz ? 'alert' : undefined} style={{ fontSize: 13, fontWeight: 800, color: 'var(--gold-bright)' }}>{keinNetz ? 'Keine Verbindung. Probier es gleich nochmal.' : 'Hast du Zeit?'}</span>
+        {(!knapp || keinNetz) && <span role={keinNetz ? 'alert' : undefined} style={{ fontSize: 13, fontWeight: 800, color: 'var(--gold-bright)' }}>{keinNetz ? 'Keine Verbindung. Probier es gleich nochmal.' : 'Hast du Zeit?'}</span>}
         <div className="wn-hero-knoepfe" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 8, position: 'relative' }}>
           {frischVerdient && (
             <>
@@ -97,8 +100,8 @@ export function AbstimmungsStand({
             {pending && geklickt === 'ab' ? '…' : 'Absagen'}
           </button>
         </div>
-        {fristHinweis && <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'var(--gold-bright)' }}>{fristHinweis}</span>}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        {fristHinweis && <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: knapp ? 'rgba(246,240,226,0.75)' : 'var(--gold-bright)' }}>{fristHinweis}</span>}
+        {(!knapp || aendern) && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(246,240,226,0.6)' }}>
             {stimme === null && fristOffen
               ? `Bis 3 Tage vorher abstimmen bringt +${PTS.abstimmen} WP.`
@@ -113,12 +116,26 @@ export function AbstimmungsStand({
               Doch ned ändern
             </button>
           )}
-        </div>
+        </div>}
       </div>
     );
   }
 
   const dabei = stimme === 'zu';
+  if (knapp) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
+          <Icon name={dabei ? 'check-circle' : 'x'} size={18} color="var(--pergament)" stroke={2.2} style={{ flex: 'none' }} />
+          <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, color: 'var(--pergament)' }}>{dabei ? 'Du bist dabei' : 'Du hast abgesagt'}</span>
+          <button type="button" onClick={() => setAendern(true)} style={{ flex: 'none', border: 'none', background: 'none', padding: '6px 0 6px 12px', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, color: 'var(--pergament)', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+            Ändern
+          </button>
+        </div>
+        {fristHinweis && <span style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.4, color: 'rgba(246,240,226,0.75)' }}>{fristHinweis}</span>}
+      </div>
+    );
+  }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
     <div

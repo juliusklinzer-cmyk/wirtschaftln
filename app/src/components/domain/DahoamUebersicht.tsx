@@ -14,20 +14,21 @@ const kachelStil: React.CSSProperties = {
 };
 
 function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zeile, zeileFarbe = 'var(--ink-500)', pfeil }: {
-  eyebrow: string; zahl: string; vor?: string; nach?: string; zahlFarbe?: string; zeile: string; zeileFarbe?: string; pfeil: React.ReactNode;
+  eyebrow: string; zahl: string; vor?: string; nach?: string; zahlFarbe?: string; zeile?: string; zeileFarbe?: string; pfeil: React.ReactNode;
 }) {
   return (
     <>
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-        <span style={{ minWidth: 0, fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
+        <span style={{ minWidth: 0, fontSize: 'clamp(9.5px, 2.9vw, 11px)', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
         {pfeil}
       </span>
-      <span className="wn-tnum wn-kachel-zahl" style={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: zahlFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <span className="wn-tnum wn-zahl wn-kachel-zahl" style={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: zahlFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {vor && <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--ink-500)' }}>{vor} </span>}
         {zahl}
-        {nach && <span style={{ fontSize: 13, letterSpacing: 0, color: 'var(--gold-700)' }}> {nach}</span>}
+        {nach && <span style={{ fontSize: 13, letterSpacing: 0, opacity: 0.6 }}> {nach}</span>}
       </span>
-      <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.35, color: zeileFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{zeile}</span>
+      {/* Die Unterzeile hält ihren Platz, damit alle Kacheln gleich hoch sind */}
+      <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.35, minHeight: '1.35em', color: zeileFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{zeile}</span>
     </>
   );
 }
@@ -35,15 +36,15 @@ function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zei
 const pfeilRechts = <Icon name="chevron" size={14} color="var(--ink-300)" style={{ flex: 'none' }} />;
 
 export type UebersichtDaten = {
-  stand: { platz: number; wp: number; serie: number };
-  letzter: { wp: number; datum: string; wirtshaus: string } | null;
+  serie: { laeuft: number; rekord: number };
+  letzter: { wp: number; wirtshaus: string } | null;
   kasse: { stand: string; offen: string | null };
-  umfragen: { laufend: number; offen: number; beantwortet: number };
+  umfragen: { laufend: number };
 };
 
 /**
  * „Übersicht“ auf Dahoam (Aufräumen Dez. 2026): vier Kacheln mit je einer
- * Kernzahl. „Dein Stand“ und „Kasse“ führen in ihren Tab, „Letzter Abend“ und
+ * Kernzahl. „Deine Serie“ und „Kasse“ führen in ihren Tab, „Letzter Abend“ und
  * „Umfragen“ klappen die volle Karte unter dem Raster auf. Ab Tablet gibt es
  * die Kacheln nicht (Rang und Kasse stehen dort als Spalten), die beiden
  * Karten sind dann immer offen.
@@ -64,9 +65,9 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
     return () => window.clearTimeout(t);
   }, [offen]);
 
-  const { stand, kasse } = daten;
+  const { serie, kasse } = daten;
   const klappPfeil = (an: boolean) => (
-    <span className="wn-kachel-pfeil" data-offen={an ? 'true' : 'false'} style={{ flex: 'none', display: 'inline-flex', color: an ? 'var(--muc-blau)' : 'var(--ink-300)' }}>
+    <span className="wn-kachel-pfeil" data-offen={an ? 'true' : 'false'} style={{ flex: 'none', display: 'inline-flex', color: an ? 'var(--navy)' : 'var(--ink-300)' }}>
       <Icon name="chevron" size={14} />
     </span>
   );
@@ -78,10 +79,9 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
       <div className="wn-nur-handy" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
         <Link href="/spezln" className="wn-press" style={kachelStil}>
           <KachelInhalt
-            eyebrow="Dein Stand"
-            vor={stand.platz > 0 ? 'Platz' : undefined}
-            zahl={stand.platz > 0 ? String(stand.platz) : '–'}
-            zeile={stand.platz > 0 ? `${stand.wp} WP${stand.serie > 1 ? ` · ${stand.serie}er-Serie` : ''}` : 'Noch keine WP'}
+            eyebrow="Deine Serie"
+            zahl={String(serie.laeuft)}
+            zeile={serie.rekord > 0 ? `Rekord ${serie.rekord}` : undefined}
             pfeil={pfeilRechts}
           />
         </Link>
@@ -91,21 +91,20 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
               eyebrow="Letzter Abend"
               zahl={`${daten.letzter.wp >= 0 ? '+' : '−'}${Math.abs(daten.letzter.wp)}`}
               nach="WP"
-              zahlFarbe={daten.letzter.wp >= 0 ? 'var(--muc-blau)' : 'var(--strafe)'}
-              zeile={`${daten.letzter.datum} · ${daten.letzter.wirtshaus}`}
+              zeile={daten.letzter.wirtshaus}
               pfeil={klappPfeil(offen === 'letzter')}
             />
           </button>
         ) : (
           <Link href="/termin" className="wn-press" style={kachelStil}>
-            <KachelInhalt eyebrow="Letzter Abend" zahl="–" zeile="Noch kein Stammtisch" pfeil={pfeilRechts} />
+            <KachelInhalt eyebrow="Letzter Abend" zahl="–" pfeil={pfeilRechts} />
           </Link>
         )}
         <Link href="/kasse" className="wn-press" style={kachelStil}>
           <KachelInhalt
             eyebrow="Kasse"
             zahl={kasse.stand}
-            zeile={kasse.offen ? `Bei dir offen: ${kasse.offen}` : 'Bei dir ist nichts offen'}
+            zeile={kasse.offen ? `Bei dir offen: ${kasse.offen}` : undefined}
             zeileFarbe={kasse.offen ? 'var(--strafe)' : 'var(--ink-500)'}
             pfeil={pfeilRechts}
           />
@@ -114,9 +113,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
           <KachelInhalt
             eyebrow="Umfragen"
             zahl={String(u.laufend)}
-            nach={u.laufend > 0 ? 'laufend' : undefined}
-            zeile={u.offen > 0 ? (u.offen === 1 ? 'Deine Stimme fehlt' : `${u.offen} warten auf dich`) : u.laufend > 0 ? `${u.beantwortet} beantwortet` : 'Neue starten'}
-            zeileFarbe={u.offen > 0 ? 'var(--gold-700)' : 'var(--ink-500)'}
+            zeile={u.laufend > 0 ? 'laufend' : 'Neue starten'}
             pfeil={klappPfeil(offen === 'umfragen')}
           />
         </button>

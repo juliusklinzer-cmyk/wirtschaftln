@@ -160,7 +160,7 @@ export function KassenbuchBreit({
         <div key={g.key}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0 6px' }}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{g.label}</span>
-            <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 800, color: g.summe < 0 ? 'var(--strafe)' : 'var(--erfolg)' }}>{vorzeichen(g.summe)}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 12, fontWeight: 800, color: g.summe < 0 ? 'var(--strafe)' : 'var(--erfolg)' }}>{vorzeichen(g.summe)}</span>
           </div>
           {g.zeilen.map((z) => {
             const a = ART[z.art];
@@ -192,7 +192,7 @@ export function KassenbuchBreit({
                 </div>
                 <span style={{ fontSize: 11, fontWeight: 800, color: chipFg, justifySelf: 'start', padding: '3px 8px', borderRadius: 999, background: chipBg, whiteSpace: 'nowrap' }}>{chipText}</span>
                 <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', whiteSpace: 'nowrap' }}>{tagMonat(z.datum)}</span>
-                <span className="wn-tnum" style={{ fontSize: 14, fontWeight: 800, color: betragFarbe, textAlign: 'right', whiteSpace: 'nowrap', textDecoration: erlassen ? 'line-through' : undefined }}>{vorzeichen(z.cents)}</span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 14, fontWeight: 800, color: betragFarbe, textAlign: 'right', whiteSpace: 'nowrap', textDecoration: erlassen ? 'line-through' : undefined }}>{vorzeichen(z.cents)}</span>
               </div>
             );
           })}

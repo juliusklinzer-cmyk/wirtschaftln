@@ -731,7 +731,7 @@ export function Bierdeckel({
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
       <div style={{ display: 'flex', gap: gross ? 40 : 28, alignItems: 'flex-start', justifyContent: 'center' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <span key={`h${hoiben}`} className="wn-tnum wn-hoiben-pop" style={{ fontSize: gross ? 56 : 40, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)', letterSpacing: '-0.02em' }}>{hoiben}</span>
+          <span key={`h${hoiben}`} className="wn-tnum wn-zahl wn-hoiben-pop" style={{ fontSize: gross ? 56 : 40, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)', letterSpacing: '-0.02em' }}>{hoiben}</span>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.7)' }}>
             Bier{weissbier > 0 ? ` · ${weissbier} Weiße` : ''}
           </span>
@@ -739,7 +739,7 @@ export function Bierdeckel({
         </div>
         {schnapsAnzeigen && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <span key={`s${schnaps}`} className="wn-tnum wn-hoiben-pop" style={{ fontSize: gross ? 56 : 40, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', letterSpacing: '-0.02em' }}>{schnaps}</span>
+            <span key={`s${schnaps}`} className="wn-tnum wn-zahl wn-hoiben-pop" style={{ fontSize: gross ? 56 : 40, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', letterSpacing: '-0.02em' }}>{schnaps}</span>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.7)' }}>Schnaps</span>
             {schnapsAusgegebenAktuell > 0 && <AusgegebenZeile anzahl={schnapsAusgegebenAktuell} von={ausgegebenVon.schnaps} />}
           </div>
@@ -889,7 +889,7 @@ export function Bierdeckel({
                 chip={
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
                     <MiniStrichliste anzahl={s.hoiben} gold={Math.min(s.hoibenAusgegeben ?? 0, s.hoiben)} />
-                    <span className="wn-tnum" style={{ width: 24, textAlign: 'right', fontSize: 16, fontWeight: 800, color: 'var(--navy)' }}>{s.hoiben}</span>
+                    <span className="wn-tnum wn-zahl" style={{ width: 24, textAlign: 'right', fontSize: 16, fontWeight: 800, color: 'var(--navy)' }}>{s.hoiben}</span>
                   </span>
                 }
                 pfeil={false}

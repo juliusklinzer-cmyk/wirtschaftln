@@ -25,7 +25,7 @@ export function KassenKarte({ meId }: { meId: string }) {
     <section style={{ background: 'var(--weiss)', borderRadius: 22, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Vereinskasse</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span className="wn-tnum" style={{ fontSize: 'clamp(24px, 13vw, 40px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--navy)' }}>{euro(saldo)}</span>
+        <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(24px, 13vw, 40px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--navy)' }}>{euro(saldo)}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>
           {kassenwart ? (kassenwart.id === meId ? 'Du wahrst die Kasse' : `${vorname(anzeigeName(kassenwart))} wahrt die Kasse`) : 'Noch kein Kassenwart gewählt'}
         </span>
@@ -63,7 +63,7 @@ export function KassenKarte({ meId }: { meId: string }) {
                   <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{member ? (member.id === meId ? 'Du' : vorname(anzeigeName(member))) : 'Vereinskasse'}</span>
                   <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{eintrag.grund}</span>
                 </span>
-                <span className="wn-tnum" style={{ flex: 'none', fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', color: cents < 0 ? 'var(--strafe)' : 'var(--erfolg)' }}>
+                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', color: cents < 0 ? 'var(--strafe)' : 'var(--erfolg)' }}>
                   {cents > 0 ? '+' : ''}{euro(cents).replace('-', '−')}
                 </span>
               </div>

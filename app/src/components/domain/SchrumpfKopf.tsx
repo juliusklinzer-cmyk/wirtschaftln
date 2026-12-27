@@ -78,7 +78,7 @@ export function MiniKopfLeiste({
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px 8px 8px', borderRadius: 999, background: 'var(--navy)', border: '1.5px solid var(--gold)', boxShadow: '0 8px 20px rgba(12,43,90,0.25)' }}>
       <Avatar src={photoUrl} name={name} size={36} verein={verein} />
       <span style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-fraktur)', fontSize: 20, color: 'var(--gold-bright)', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
-      <span className="wn-tnum" style={{ flex: 'none', fontSize: 16, fontWeight: 800, color: 'var(--gold-bright)' }}>
+      <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 16, fontWeight: 800, color: 'var(--gold-bright)' }}>
         {wp}<span style={{ fontSize: 10, marginLeft: 3, color: 'var(--gold)' }}>WP</span>
       </span>
       {rechts}

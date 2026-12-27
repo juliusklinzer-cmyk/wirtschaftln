@@ -109,7 +109,7 @@ export function OffenKarte({
                   <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>{p.grund}</span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{tagMonat(p.datum)}</span>
                 </span>
-                <span className="wn-tnum" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{p.folge}</span>
+                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{p.folge}</span>
               </div>
               {p.bleibtVon ? (
                 <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--gold-700)', display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -179,7 +179,7 @@ export function OffenKarte({
               {n > 0 && (
                 <span style={{ flex: 'none', fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)', whiteSpace: 'nowrap' }}>richten</span>
               )}
-              <span className="wn-tnum" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{wpOnly ? p.posten[0].folge : euro(p.summeCents)}</span>
+              <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--strafe)', whiteSpace: 'nowrap' }}>{wpOnly ? p.posten[0].folge : euro(p.summeCents)}</span>
               <Icon name="chevron" size={15} color="var(--ink-300)" />
             </button>
           );

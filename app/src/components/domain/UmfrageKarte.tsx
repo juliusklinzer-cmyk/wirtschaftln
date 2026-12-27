@@ -43,9 +43,9 @@ export function UmfrageKarte({ daten, meId, meRole }: { daten: UmfrageDaten; meI
     // Zwei kurze Antworten nebeneinander, sonst untereinander
     const zweispaltig = umfrage.antworten.length === 2 && umfrage.antworten.every((a) => a.length <= 14);
     return (
-      <div style={{ background: 'var(--pergament)', borderRadius: 'var(--r-lg)', padding: 18, border: '1.5px solid var(--gold)', boxShadow: '0 6px 18px rgba(166,132,62,0.22)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', padding: 18, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold-700)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             von {ersteller ? anzeigeName(ersteller) : '—'} · {stimmenText(total)}
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flex: 'none' }}>
@@ -54,9 +54,7 @@ export function UmfrageKarte({ daten, meId, meRole }: { daten: UmfrageDaten; meI
                 Doch ned
               </button>
             ) : (
-              <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--grad-gold)', color: 'var(--navy-900)', whiteSpace: 'nowrap' }}>
-                Deine Stimme fehlt
-              </span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)', whiteSpace: 'nowrap' }}>Umfrage</span>
             )}
             {loeschKnopf}
           </span>
@@ -73,8 +71,8 @@ export function UmfrageKarte({ daten, meId, meRole }: { daten: UmfrageDaten; meI
               className="wn-press"
               style={{
                 minHeight: 46, padding: '0 12px', borderRadius: 'var(--r-md)', background: 'var(--weiss)',
-                border: `1.5px solid ${meineStimme === i ? 'var(--gold)' : 'var(--pergament-edge)'}`,
-                color: 'var(--navy)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer',
+                border: `1.5px solid ${meineStimme === i ? 'var(--navy)' : 'var(--ink-200)'}`,
+                color: 'var(--muc-blau)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, cursor: 'pointer',
                 textAlign: zweispaltig ? 'center' : 'left',
               }}
             >
@@ -100,14 +98,14 @@ export function UmfrageKarte({ daten, meId, meRole }: { daten: UmfrageDaten; meI
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 700, color: 'var(--ink-900)' }}>
               <span style={{ minWidth: 0 }}>
                 {antwort}
-                {meine && <span style={{ color: 'var(--gold-700)' }}> · deine Wahl</span>}
+                {meine && <span style={{ color: 'var(--ink-500)' }}> · deine Wahl</span>}
               </span>
               <span className="wn-tnum" style={{ flex: 'none', color: 'var(--ink-500)' }}>{stimmenText(counts[i])}</span>
             </div>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--ink-100)', overflow: 'hidden' }}>
               <div
                 style={{
-                  height: '100%', borderRadius: 999, background: meine ? 'var(--gold)' : 'var(--muc-blau)',
+                  height: '100%', borderRadius: 999, background: meine ? 'var(--navy)' : 'var(--ink-300)',
                   // scaleX statt width: läuft auf der GPU, koa Layout-Arbeit
                   transformOrigin: 'left', transform: `scaleX(${pct / 100})`, width: '100%',
                   transition: 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)',

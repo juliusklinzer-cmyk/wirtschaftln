@@ -82,7 +82,7 @@ export function AbstimmungKarte({
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: farbe, flex: 'none' }} />
         <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{titel}</span>
-        <span className="wn-tnum" style={{ fontSize: 15, fontWeight: 800, color: farbe }}>{liste.length}</span>
+        <span className="wn-tnum wn-zahl" style={{ fontSize: 15, fontWeight: 800, color: farbe }}>{liste.length}</span>
       </div>
       {liste.length === 0 ? (
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{leer}</span>

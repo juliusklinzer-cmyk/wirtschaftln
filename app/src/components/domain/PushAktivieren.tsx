@@ -53,9 +53,8 @@ export function PushAktivieren({ variante = 'karte' }: { variante?: 'karte' | 'z
     /* Dahoam, „Zu erledigen“: eine Zeile, Tipp schaltet ein */
     return (
       <ErledigenPunkt
-        icon={<Icon name="bell-ring" size={20} />}
         titel="Benachrichtigungen"
-        unter="Wir sagen dir, sobald reserviert ist"
+        unter="Sobald reserviert ist"
         aktion={laeuft ? 'Moment…' : 'Einschalten'}
         gesperrt={laeuft}
         onClick={aktivieren}

@@ -260,7 +260,7 @@ export default async function StammtischPage() {
             {rekorde.map((r) => (
               <div key={r.titel} style={{ ...karteStil, borderRadius: 16, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{r.titel}</span>
-                <span className="wn-tnum" style={{ fontSize: 20, fontWeight: 800, color: 'var(--navy)' }}>{r.wert}</span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 20, fontWeight: 800, color: 'var(--navy)' }}>{r.wert}</span>
                 {r.wer && <span style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)' }}>{r.wer}</span>}
               </div>
             ))}

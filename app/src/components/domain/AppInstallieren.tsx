@@ -113,9 +113,8 @@ export function AppInstallieren({ variante }: { variante: 'hoam' | 'profil' | 'z
     return (
       <>
         <ErledigenPunkt
-          icon={<DeviceMobile size={20} weight="fill" />}
           titel="App aufs Handy"
-          unter={geraet.startsWith('ios') ? 'Am iPhone gehen Benachrichtigungen nur so' : 'Auf den Home-Bildschirm, ohne App Store'}
+          unter={geraet.startsWith('ios') ? 'Nötig für Benachrichtigungen' : 'Auf den Home-Bildschirm'}
           onClick={zeigen}
           nachher={
             <button type="button" onClick={modus === 'karte' ? karteWeg : hinweisWeg} aria-label="Hinweis ausblenden" style={{ flex: 'none', width: 44, height: 44, marginRight: 4, border: 'none', background: 'none', color: 'var(--ink-300)', display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 }}>

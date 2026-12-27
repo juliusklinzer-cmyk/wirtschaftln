@@ -23,8 +23,6 @@ import {
 import { offeneAntraege, darfEntscheiden } from '@/lib/aufnahme';
 import { AufnahmeKarte, type AufnahmeZeile } from '@/components/domain/AufnahmeKarte';
 import { aufnahmeEntscheiden } from './spezln/actions';
-import { Scroll } from '@phosphor-icons/react/dist/ssr/Scroll';
-import { Handshake } from '@phosphor-icons/react/dist/ssr/Handshake';
 import { PTS, WACKELT_AB_UNENTSCHULDIGT, checkinOffen, bierdeckelOffen, abschlussOffen, berlinTag } from '@/lib/punkte';
 import { nowIso } from '@/lib/ids';
 import { aktuelleSaison } from '@/lib/saison';
@@ -59,7 +57,7 @@ import { UmfragenBereich } from '@/components/domain/UmfrageNeu';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { OrgaKnopf } from '@/components/domain/OrgaKnopf';
 import { VorschlagenKnopf } from '@/components/domain/VorschlagenKnopf';
-import { eyebrowStil, titelStil, zeileStil, hinweisStil, goldKnopfStil, rundKnopfStil, blockStil } from '@/components/domain/hero-stil';
+import { eyebrowStil, titelStil, zeileStil, hinweisStil, goldKnopfStil, rundKnopfStil } from '@/components/domain/hero-stil';
 import { HeroBand } from '@/components/domain/HeroBand';
 import { KassenKarte } from '@/components/domain/KassenKarte';
 import { RangSpalte } from './spezln/rang-spalte';
@@ -271,12 +269,22 @@ export default async function HomePage() {
   let heroBild: string | null = null;
   // „Wer kommt“: am Handy unten in der Karte, ab Desktop rechts neben dem Titel (Responsive 1a)
   let heroRechts: React.ReactNode = null;
+  // Am Handy gibt es keine Kopfzeile mehr (Runde 2): Logo und Name vom Stammtisch stehen oben in der Karte
+  const logoSrc = config.istGruender ? '/brand/wappen-256.png' : config.logoUrl ? `${config.logoUrl}?s=128` : '/brand/rauten-256.png';
+  const heroKopf = (
+    <div className="wn-nur-handy" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottom: '1px solid rgba(246,240,226,0.16)' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logoSrc} alt="" width={30} height={30} style={{ height: 30, width: logoSrc.startsWith('/brand/') ? 'auto' : 30, borderRadius: logoSrc.startsWith('/brand/') ? 0 : 8, objectFit: 'cover', flex: 'none' }} />
+      <span style={{ minWidth: 0, fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
+    </div>
+  );
+  const uhr = (zeit: string) => (zeit.endsWith(':00') ? `${Number(zeit.slice(0, 2))} Uhr` : `${zeit} Uhr`);
   if (!termin) {
     heroInhalt = (
       <>
-        <span style={eyebrowStil}>Nächster Stammtisch</span>
-        <h2 style={{ ...titelStil, fontSize: 38 }}>Noch nix ausgemacht</h2>
-        <span style={zeileStil}>Leg einen Termin an, dann kann sich einer den Organisator-Posten schnappen.</span>
+        {heroKopf}
+        <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>Nächster Stammtisch</span>
+        <h2 style={{ ...titelStil, fontSize: 36 }}>Noch kein Termin</h2>
         <Link href="/termin" className="wn-press" style={goldKnopfStil}>Termin anlegen</Link>
       </>
     );
@@ -302,199 +310,116 @@ export default async function HomePage() {
     const heuteTag = termin.datum === heute;
     const vorbei = termin.datum < heute;
 
-    const kalenderKnopf = (
-      <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
-        <Icon name="calendar-plus" size={20} />
-      </a>
-    );
-
     const checkin = checkinOffen(termin, jetzt);
     const abend = bierdeckelOffen(termin, jetzt);
     const abschluss = abschlussOffen(termin, jetzt);
     const stammtischTag = checkin || abend || abschluss;
+    const planung = termin.phase === 'planung';
+    const ichPlane = planer?.id === me.id;
     // Zusagen/Absagen gehen ab dem Moment, wo der Termin steht, auch ohne Wirtshaus:
     // der Organisator muss wissen, für wie viele er reserviert. Am Stammtisch-Tag is die Abstimmung durch.
-    const abstimmung = !stammtischTag && !vorbei
-      ? <AbstimmungsStand terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />
-      : null;
+    const abstimmbar = !stammtischTag && !vorbei;
+    const gestimmt = meinVote === 'zu' || meinVote === 'ab';
 
-    if (termin.phase === 'planung' && !termin.planerId) {
-      /* 2a: Termin steht, Orga frei */
-      const orgaGesperrt = orgaMussAussetzen(me.id);
-      heroInhalt = (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <span style={eyebrowStil}>Nächster Stammtisch</span>
-            {kalenderKnopf}
-          </div>
-          {/* Das Datum steht schon, nur der Organisator fehlt */}
-          <h2 style={{ ...titelStil, fontSize: 38 }}>Wer organisiert’s?</h2>
-          <span style={zeileStil}>
-            {datumMittel(termin.datum)} · {termin.zeit} · {orgaGesperrt ? 'Der Posten ist noch frei.' : `Der Posten ist frei und bringt bis zu +${PTS.orgaMax} WP.`}
+    /* Die Karte in allen Phasen nach einem Muster (Runde 2): was ausgemacht ist als Überschrift
+       (Datum und Uhrzeit), eine Statuszeile (Wirtshaus, wer organisiert), ein Hauptknopf.
+       Alles Weitere (Kalender, Route, Ausflug, Vorschlagen) gibt es mit einem Tipp auf die Karte im Termin-Tab. */
+    const ort = wirtshaus?.name ?? (stammhaus && planung ? `${stammhaus.name}, noch nicht bestätigt` : 'Wirtshaus offen');
+    const statusZeile = (
+      <span style={{ ...zeileStil, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}>
+        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{ort}</span>
+        <span aria-hidden>·</span>
+        {planer ? (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            <Avatar src={planer.photoUrl} name={anzeigeName(planer)} size={20} verein={planer.verein} />
+            {ichPlane ? 'du organisierst' : `${anzeigeName(planer)} organisiert`}
           </span>
-          <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={orgaGesperrt} />
-          {abstimmung}
-        </>
-      );
-    } else if (termin.phase === 'planung') {
-      /* 2b: Planung, Wirtshaus wird gesucht */
-      const ichPlane = planer?.id === me.id;
-      const planerName = planer ? anzeigeName(planer) : 'der Organisator';
-      heroInhalt = stammhaus ? (
-        /* 5b: Stammhaus steht scho drin, ein Tipp bestätigt den Tisch, oder man trägt einen Ausflug ein */
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <span style={eyebrowStil}>{datumMittel(termin.datum)} · {termin.zeit}</span>
-            {kalenderKnopf}
-          </div>
-          <h2 style={{ ...titelStil, fontSize: 36 }}>{ichPlane ? 'Wo geht’s hin?' : `${planerName} reglt’s`}</h2>
-          <span style={zeileStil}>{ichPlane ? 'Du organisierst diesmal.' : 'Der Tisch wird noch bestätigt.'}</span>
-          {ichPlane && (
-            <>
-              <form action={wirtshausFestlegen.bind(null, termin.id)} style={{ display: 'flex', flexDirection: 'column' }}>
-                <input type="hidden" name="vorhandenesWirtshausId" value={stammhaus.id} />
-                <button type="submit" className="wn-press" style={{ ...goldKnopfStil, minHeight: 52 }}>
-                  <Icon name="check-circle" size={20} />Wie immer im {stammhaus.name}
-                </button>
-              </form>
-              <Link href="/termin" className="wn-press" style={{ ...goldKnopfStil, minHeight: 48, background: 'transparent', boxShadow: 'none', border: '1.5px solid rgba(246,240,226,0.3)', color: 'var(--pergament)', fontSize: 15, fontWeight: 700 }}>
-                <Icon name="pin-plus" size={18} />Ausflug: heute mal woanders
-              </Link>
-            </>
-          )}
-          {abstimmung}
-        </>
+        ) : (
+          <span>noch kein Organisator</span>
+        )}
+      </span>
+    );
+
+    // Der eine Hauptknopf: erst die eigene Zu- oder Absage, danach der Schritt, der zur Phase passt
+    let knopf: React.ReactNode = null;
+    if (abstimmbar && !gestimmt) knopf = null;
+    else if (planung && !termin.planerId) {
+      // 2a: Orga frei. Wer zuletzt organisiert hat, sieht keinen Knopf
+      knopf = orgaMussAussetzen(me.id) ? null : <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} />;
+    } else if (planung && ichPlane) {
+      knopf = stammhaus ? (
+        /* 5b: Stammhaus steht schon drin, ein Tipp bestätigt den Tisch */
+        <form action={wirtshausFestlegen.bind(null, termin.id)} style={{ display: 'flex', flexDirection: 'column' }}>
+          <input type="hidden" name="vorhandenesWirtshausId" value={stammhaus.id} />
+          <button type="submit" className="wn-press" style={goldKnopfStil}>
+            <Icon name="check-circle" size={20} />Wie immer im {stammhaus.name}
+          </button>
+        </form>
       ) : (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <span style={eyebrowStil}>Nächster Stammtisch · Planung</span>
-            {kalenderKnopf}
-          </div>
-          <h2 style={{ ...titelStil, fontSize: 38 }}>{ichPlane ? 'Du suchst noch' : `${planerName} sucht noch`}</h2>
-          <span style={zeileStil}>{datumMittel(termin.datum)} · {termin.zeit} · Wirtshaus wird gesucht</span>
-          {ichPlane ? (
-            <Link href="/termin" className="wn-press" style={goldKnopfStil}>Wirtshaus reservieren</Link>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 'var(--r-md)', background: 'rgba(255,255,255,0.08)', border: '1px dashed rgba(208,173,102,0.5)' }}>
-              <Icon name="pin-plus" size={22} color="var(--gold-bright)" />
-              <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: 'var(--pergament)' }}>
-                Du kennst ein gutes? Schlag’s {planerName} vor.
-              </span>
-              <VorschlagenKnopf />
-            </div>
-          )}
-          {abstimmung}
-        </>
+        <Link href="/termin" className="wn-press" style={goldKnopfStil}>Wirtshaus reservieren</Link>
       );
-    } else {
-      /* 2c–2h: reserviert, Stammtisch-Tag, Abend vorbei */
-      const eingecheckte = checkin
-        ? getCheckinsFuerTermin(termin.id).map(({ checkin: c, member: m }) => ({
-            name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein, platz: c.platz, istIch: m.id === me.id,
-          }))
-        : [];
-      const meinBesuch = abend ? getBesucheFuerTermin(termin.id).find((b) => b.memberId === me.id) : undefined;
-      const naechster = termin.erfasstVon ? getNaechsterTermin(termin) : null;
-      const name = wirtshaus?.name ?? (planer ? `${anzeigeName(planer)} reglt’s` : 'Stammtisch');
-      // Stammhaus-Abend („wie immer“) oder Ausflug woanders hin (5a/5c)
-      const stammhausAbend = !!stammhaus && wirtshaus?.id === stammhaus.id;
-      const ausflug = !!stammhaus && !!wirtshaus && !stammhausAbend;
-      heroInhalt = (
-        <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-              <span style={eyebrowStil}>
-                {heuteTag ? 'Heute ist Stammtisch' : vorbei ? 'Der Abend ist vorbei' : stammhausAbend ? 'Nächster Stammtisch · Stammhaus' : 'Nächster Stammtisch'}
-                {/* Ab Tablet steht das Datum scho im Eyebrow (Responsive 1a) */}
-                <span className="wn-nur-breit"> · {heuteTag ? 'Heute' : datumMittel(termin.datum)} · {termin.zeit}</span>
-              </span>
-              <h2 style={{ ...titelStil, fontSize: name.length > 16 ? 30 : 40, overflowWrap: 'anywhere' }}>{name}</h2>
-              <span style={zeileStil}>
-                <span className="wn-nur-handy">
-                  {heuteTag ? 'Heute' : datumMittel(termin.datum)} · {termin.zeit}
-                  {stammhausAbend ? ' · wie immer' : wirtshaus?.bezirk ? ` · ${wirtshaus.bezirk}` : ''}
-                </span>
-                {/* Ab Tablet: Adresse mit Pin und Status-Chip (1a) */}
-                <span className="wn-nur-breit wn-hero-ort">
-                  <Icon name="pin" size={16} style={{ flex: 'none' }} />
-                  <span>{wirtshaus?.adresse ?? wirtshaus?.bezirk ?? (stammhausAbend ? 'wie immer' : config.stadt)} ·</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, whiteSpace: 'nowrap', background: heuteTag ? 'rgba(230,198,132,0.25)' : vorbei ? 'rgba(246,240,226,0.14)' : 'rgba(46,139,87,0.35)', color: heuteTag ? 'var(--gold-bright)' : vorbei ? 'rgba(246,240,226,0.85)' : '#9FE2B8' }}>
-                    {heuteTag ? 'Heute' : vorbei ? 'Vorbei' : stammhausAbend ? 'Wie immer' : 'Reserviert'}
-                  </span>
-                </span>
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flex: 'none' }}>
-              {ausflug && (
-                <span style={{ fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--grad-gold)', color: 'var(--navy-900)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Icon name="compass" size={13} />Ausflug
-                </span>
-              )}
-            <div style={{ display: 'flex', gap: 8, flex: 'none' }}>
-              {!stammtischTag && kalenderKnopf}
-              {wirtshaus && (
-                <RichtungsKnopf
-                  ziel={{ name: wirtshaus.name, adresse: wirtshaus.adresse, lat: wirtshaus.lat, lng: wirtshaus.lng }}
-                  style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'none', border: '1px solid rgba(255,255,255,0.25)', color: 'var(--pergament)' }}
-                />
-              )}
-            </div>
-            </div>
-          </div>
-
-          {/* Vorher: Zusagen/Absagen. Am Stammtisch-Tag is die Abstimmung durch. */}
-          {abstimmung}
-          {!stammtischTag && stammhausAbend && planer && (
-            <span style={hinweisStil}>Tisch bestätigt von {anzeigeName(planer)}</span>
-          )}
-
-          {/* Stammtisch-Tag ab 2 Stund’ vor Beginn: Wer is scho da? */}
-          {checkin && <CheckinKarte terminId={termin.id} eingecheckte={eingecheckte} />}
-
-          {/* Ab der Termin-Uhrzeit: Dein Deckel als Kurzinfo, gstrichelt wird im Termin-Tab */}
-          {abend && (
-            <Link
-              href="/termin"
-              className="wn-press wn-hero-block"
-              aria-label="Deinen Deckel öffnen"
-              style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', borderRadius: 'var(--r-md)', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'inherit', textDecoration: 'none' }}
-            >
-              <span style={{ width: 52, height: 52, flex: 'none', borderRadius: '50%', background: 'var(--pergament)', border: '3px double var(--gold)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="beer" size={24} stroke={2.2} />
-              </span>
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="wn-tnum" style={{ fontSize: 15, fontWeight: 800, color: 'var(--pergament)' }}>
-                  {meinBesuch?.hoiben ?? 0} Hoibe{config.features.schnaps ? ` · ${meinBesuch?.schnaps ?? 0} Schnaps` : ''}
-                </span>
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(246,240,226,0.7)' }}>Dein Deckel heute</span>
-              </div>
-              <Icon name="chevron" size={20} style={{ color: 'var(--gold-bright)', flex: 'none' }} />
-            </Link>
-          )}
-
-          {/* Nach’m Essen: wer „Wer war da“ abhakt und den nächsten Termin ausmacht, kriegt die WP.
-              Der Deckel bleibt offen bis 3 Uhr früh, dann schließt sich der Abend von allein. */}
-          {abschluss && !termin.erfasstVon && (
-            <div style={blockStil}>
-              <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--gold-bright)' }}>Wer macht den nächsten Termin aus?</span>
-              <span style={{ ...hinweisStil, color: 'rgba(246,240,226,0.75)' }}>
-                Wer zuerst abhakt, wer da war, bekommt +{PTS.terminAusmachen} WP.
-              </span>
-              <Link href="/termin/abschluss" className="wn-press" style={goldKnopfStil}>Nächsten Termin ausmachen</Link>
-            </div>
-          )}
-          {abend && termin.erfasstVon && naechster && (
-            <span style={{ ...hinweisStil, color: 'rgba(246,240,226,0.75)' }}>
-              Nächster Stammtisch steht: {datumMittel(naechster.datum)} · {naechster.zeit} Uhr
-            </span>
-          )}
-
-        </>
-      );
+    } else if (!planung && abschluss && !termin.erfasstVon) {
+      /* Nach dem Essen: wer „Wer war da“ abhakt, macht auch den nächsten Termin aus */
+      knopf = <Link href="/termin/abschluss" className="wn-press" style={goldKnopfStil}>Nächsten Termin ausmachen</Link>;
     }
+
+    const eingecheckte = checkin
+      ? getCheckinsFuerTermin(termin.id).map(({ checkin: c, member: m }) => ({
+          name: anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein, platz: c.platz, istIch: m.id === me.id,
+        }))
+      : [];
+    const meinBesuch = abend ? getBesucheFuerTermin(termin.id).find((b) => b.memberId === me.id) : undefined;
+    const naechster = termin.erfasstVon ? getNaechsterTermin(termin) : null;
+
+    heroInhalt = (
+      <>
+        {heroKopf}
+        <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>
+          {heuteTag ? 'Heute ist Stammtisch' : vorbei ? 'Der Abend ist vorbei' : 'Nächster Stammtisch'}
+        </span>
+        <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05 }}>{heuteTag ? 'Heute' : datumMittel(termin.datum)}, {uhr(termin.zeit)}</h2>
+        {statusZeile}
+        {/* Ab Tablet bleiben Kalender und Route direkt im Band */}
+        <div className="wn-nur-breit" style={{ display: 'flex', gap: 8 }}>
+          <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
+            <Icon name="calendar-plus" size={20} />
+          </a>
+          {wirtshaus && (
+            <RichtungsKnopf
+              ziel={{ name: wirtshaus.name, adresse: wirtshaus.adresse, lat: wirtshaus.lat, lng: wirtshaus.lng }}
+              style={{ background: 'rgba(255,255,255,0.12)', boxShadow: 'none', border: '1px solid rgba(255,255,255,0.25)', color: 'var(--pergament)' }}
+            />
+          )}
+        </div>
+        {knopf}
+        {abstimmbar && <AbstimmungsStand knapp terminId={termin.id} terminDatum={termin.datum} meinVote={meinVote} fristHinweis={fristHinweis} />}
+
+        {/* Stammtisch-Tag ab 2 Stund’ vor Beginn: Wer is scho da? */}
+        {!planung && checkin && <CheckinKarte terminId={termin.id} eingecheckte={eingecheckte} />}
+
+        {/* Ab der Termin-Uhrzeit: Dein Deckel als Kurzinfo, gstrichelt wird im Termin-Tab */}
+        {!planung && abend && (
+          <Link
+            href="/termin"
+            className="wn-press wn-hero-block"
+            aria-label="Deinen Deckel öffnen"
+            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 'var(--r-md)', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', color: 'inherit', textDecoration: 'none' }}
+          >
+            <Icon name="beer" size={22} stroke={2.2} style={{ flex: 'none', color: 'var(--pergament)' }} />
+            <span className="wn-tnum" style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800, color: 'var(--pergament)' }}>
+              Dein Deckel: {meinBesuch?.hoiben ?? 0} Hoibe{config.features.schnaps ? ` · ${meinBesuch?.schnaps ?? 0} Schnaps` : ''}
+            </span>
+            <Icon name="chevron" size={18} style={{ color: 'rgba(246,240,226,0.6)', flex: 'none' }} />
+          </Link>
+        )}
+        {abend && termin.erfasstVon && naechster && (
+          <span style={hinweisStil}>Nächster Stammtisch: {datumMittel(naechster.datum)}, {uhr(naechster.zeit)}</span>
+        )}
+      </>
+    );
     /* Wer kommt: Avatare der Zugesagten + Zählerstand, Tipp zeigt alle Zu- und Absagen */
     heroRechts = (
-        <ZusagenAuf listen={zusagenListen} style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid rgba(208,173,102,0.3)' }}>
+        <ZusagenAuf listen={zusagenListen} style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 12, borderTop: '1px solid rgba(246,240,226,0.16)' }}>
           {zugesagte.length > 0 && (
             <span style={{ display: 'inline-flex', flex: 'none' }}>
               {zugesagte.slice(0, 6).map((s, i) => (
@@ -517,7 +442,7 @@ export default async function HomePage() {
     );
   }
 
-  const hero = <HeroBand bild={heroBild} rechts={heroRechts}>{heroInhalt}</HeroBand>;
+  const hero = <HeroBand bild={heroBild} rechts={heroRechts} href="/termin">{heroInhalt}</HeroBand>;
 
   // Ab Tablet steht der Rang links auf Dahoam (Responsive Redesign 1a/1b)
   const rang = ladeRanglisteDaten(me.id);
@@ -539,12 +464,19 @@ export default async function HomePage() {
       {hero}
 
       {/* Alles, was auf mich wartet, als eine Liste. Ohne Zeile fällt der Block weg (auch die Zeilen, die erst im Browser entscheiden). */}
+      <div className="wn-hinweise wn-dahoam-oben">
+      {/* Offene Umfragen, bei denen meine Stimme fehlt: am Handy ganz oben über der Termin-Karte (order in globals.css), sofort abstimmbar */}
+      {offeneUmfragen.length > 0 && (
+        <section className="wn-dahoam-umfragen" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {offeneUmfragen.map((u) => (
+            <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
+          ))}
+        </section>
+      )}
       <ZuErledigen>
         <ErledigenPunkt
           aktiv={antraege.length > 0}
           erledigt="Alles entschieden"
-          ton="gold"
-          icon={<Handshake size={20} weight="fill" />}
           titel={antraege.length > 1 ? 'Aufnahmeanträge' : 'Aufnahmeantrag'}
           unter={antraege.length === 1 ? `${antraege[0].name} will in die Runde` : `${antraege.length} wollen in die Runde`}
           zahl={antraege.length}
@@ -554,16 +486,12 @@ export default async function HomePage() {
         {pflichtenHinweis && (
           <ErledigenPunkt
             href="/stammtisch#pflichten"
-            ton="gold"
-            icon={<Scroll size={20} weight="fill" />}
             titel="Pflichten fürs neue Jahr"
             unter={`Festlegen, wer ${pflichtenHinweis} was tun muss`}
           />
         )}
         {wahl && wahlInfo && (
           <ErledigenPunkt
-            ton="gold"
-            icon={<Icon name="crown" size={20} />}
             titel={wahl.stichwahl ? 'Stichwahl' : 'Präsidentenwahl'}
             unter={`${wahlInfo.meineStimme ? 'Du hast gewählt' : 'Deine Stimme fehlt'}, offen bis ${new Date(wahl.ende).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' })}`}
           >
@@ -582,8 +510,7 @@ export default async function HomePage() {
         {/* 3c: ab 3× unentschuldigt in Folge (Strafe laut Katalog) */}
         {wackelt && (
           <ErledigenPunkt
-            ton="rot"
-            icon={<Icon name="warning" size={20} />}
+            rot
             titel="Du wackelst"
             unter={`${unentschuldigt}× unentschuldigt gefehlt`}
           >
@@ -604,8 +531,7 @@ export default async function HomePage() {
         {strafSumme > 0 && (
           <ErledigenPunkt
             href={PAYPAL_POOL_URL ? undefined : '/kasse'}
-            ton="rot"
-            icon={<Icon name="coins" size={20} />}
+            rot
             titel={`${meineStrafen.length} offene ${meineStrafen.length === 1 ? 'Strafe' : 'Strafen'}`}
             unter="Bis zum nächsten Mal begleichen"
             zahl={euro(strafSumme)}
@@ -625,28 +551,11 @@ export default async function HomePage() {
             ) : null}
           </ErledigenPunkt>
         )}
-        {/* Offene Umfragen: meine Stimme fehlt noch */}
-        {offeneUmfragen.length > 0 && (
-          <ErledigenPunkt
-            icon={<Icon name="clipboard" size={20} />}
-            titel={offeneUmfragen.length === 1 ? 'Umfrage' : 'Umfragen'}
-            unter={offeneUmfragen.length === 1 ? offeneUmfragen[0].umfrage.frage : 'Deine Stimme fehlt'}
-            zahl={offeneUmfragen.length}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {offeneUmfragen.map((u) => (
-                <UmfrageKarte key={u.umfrage.id} daten={u} meId={me.id} meRole={me.role} />
-              ))}
-            </div>
-          </ErledigenPunkt>
-        )}
         {/* 3h: Bewertung des letzten Abends, 7 Tage offen. Danach steht die Wertung in der Karte „Letzter Stammtisch“ */}
         {abend && abend.dabei && abend.bewertungsFenster && (
           <ErledigenPunkt
             aktiv={abend.bewertungOffen}
             erledigt="Bewertet, vergelt’s Gott"
-            ton="gold"
-            icon={<Icon name="star" size={20} />}
             titel={abend.stammhausAbend ? 'Wie war der Abend?' : 'Abend bewerten'}
             unter={`${abend.wirtshaus?.name ?? 'Letzter Stammtisch'} · ${datumKurz(abend.letzter.datum)}`}
             zahl={abend.stammhausAbend ? undefined : `+${PTS.bewertung} WP`}
@@ -658,6 +567,7 @@ export default async function HomePage() {
         <AppInstallieren variante="zeile" />
         <PushAktivieren variante="zeile" />
       </ZuErledigen>
+      </div>
 
       <aside className="wn-nur-breit wn-dahoam-rang">
         <RangSpalte eintraege={rang.eintraege} aemter={rang.aemterListe} galerie={rang.galerie} badgeInfos={rang.badgeInfos} saisonLabel={rang.saison.label} />
@@ -674,10 +584,10 @@ export default async function HomePage() {
         {/* Am Handy vier Kacheln, die Details klappen darunter auf. Ab Tablet stehen Rang und Kasse als Spalten daneben. */}
         <DahoamUebersicht
           daten={{
-            stand: { platz: meinRang, wp: meineStats?.punkte ?? 0, serie: meineAllzeit?.streak ?? 0 },
-            letzter: abend ? { wp: abend.delta, datum: datumKurz(abend.letzter.datum), wirtshaus: abend.wirtshaus?.name ?? 'Stammtisch' } : null,
+            serie: { laeuft: Math.max(0, meineAllzeit?.streak ?? 0), rekord: meineAllzeit?.bestStreak ?? 0 },
+            letzter: abend ? { wp: abend.delta, wirtshaus: abend.wirtshaus?.name ?? datumKurz(abend.letzter.datum) } : null,
             kasse: { stand: euro(getSaldo()), offen: strafSumme > 0 ? euro(strafSumme) : null },
-            umfragen: { laufend: alleUmfragen.length, offen: offeneUmfragen.length, beantwortet: beantworteteUmfragen.length },
+            umfragen: { laufend: alleUmfragen.length },
           }}
           letzter={abend ? <LetzterStammtisch daten={abend} /> : null}
           umfragen={
@@ -697,9 +607,8 @@ export default async function HomePage() {
         >
           <KlappenKopf
             pad="16px"
-            icon={<Icon name="pin-plus" size={22} />}
             chip={
-              <span className="wn-tnum" style={{ flex: 'none', fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 999, background: 'var(--pergament)', color: 'var(--gold-700)' }}>
+              <span className="wn-tnum" style={{ flex: 'none', fontSize: 13, fontWeight: 700, color: 'var(--ink-500)' }}>
                 +{PTS.vorschlag} WP
               </span>
             }

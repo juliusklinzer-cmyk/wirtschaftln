@@ -327,13 +327,13 @@ export function SpezlDetail({
         </button>
         <div style={{ position: 'relative', marginTop: 20, animation: 'wnFederPop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both' }}>
           <SpezlAvatar e={e} size={96} ring={rank === 1 ? 'gold' : e.istIch ? 'blau' : null} />
-          <span className="wn-tnum" style={{ position: 'absolute', right: -4, top: -2, width: 32, height: 32, borderRadius: '50%', background: rangFarbe.bg, color: rangFarbe.fg, border: '2px solid var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rank}</span>
+          <span className="wn-tnum wn-zahl" style={{ position: 'absolute', right: -4, top: -2, width: 32, height: 32, borderRadius: '50%', background: rangFarbe.bg, color: rangFarbe.fg, border: '2px solid var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rank}</span>
         </div>
         <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 36, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 8 }}>{e.name}</span>
         {e.vollerName && e.vollerName !== e.name && <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>{e.vollerName}</span>}
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>{e.amt ? `${e.amt.titel} · ` : ''}{zeitraumLabel}</span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
-          <span className="wn-tnum" style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)' }}>{s.punkte}</span>
+          <span className="wn-tnum wn-zahl" style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)' }}>{s.punkte}</span>
           <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--gold)' }}>WP</span>
           <DeltaText s={s} mitPunkten size={13} />
         </div>
@@ -358,13 +358,13 @@ export function SpezlDetail({
           {stats.map(([icon, wert, label], i) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '14px 4px', borderLeft: i % 3 ? '1px solid var(--ink-50)' : 'none', borderTop: i >= 3 ? '1px solid var(--ink-50)' : 'none' }}>
               <Icon name={icon} size={19} color="var(--gold-700)" />
-              <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
             </div>
           ))}
           <div style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--ink-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '12px 4px' }}>
             <Icon name="bowl" size={19} color="var(--gold-700)" />
-            <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{s.schweinsbraten}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{s.schweinsbraten}</span>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Schweinsbraten</span>
           </div>
         </div>

@@ -22,7 +22,7 @@ export function KompaktStepper({ value, onChange, size = 38 }: { value: number; 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
       <button type="button" className="wn-press" aria-label="Weniger" onClick={() => onChange(clamp(value - 0.1))} style={{ ...knopf, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)' }}>−</button>
-      <span className="wn-tnum" style={{ fontSize: 20, fontWeight: 800, color: 'var(--navy)', minWidth: 40, textAlign: 'center' }}>{dez(value)}</span>
+      <span className="wn-tnum wn-zahl" style={{ fontSize: 20, fontWeight: 800, color: 'var(--navy)', minWidth: 40, textAlign: 'center' }}>{dez(value)}</span>
       <button type="button" className="wn-press" aria-label="Mehr" onClick={() => onChange(clamp(value + 0.1))} style={{ ...knopf, border: 'none', background: 'var(--navy)', color: '#fff' }}>+</button>
     </div>
   );

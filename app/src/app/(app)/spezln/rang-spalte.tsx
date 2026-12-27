@@ -86,7 +86,7 @@ export function RangSpalte({
                 boxShadow: !e.istIch && i < ranked.length - 1 && !ranked[i + 1]?.istIch ? 'inset 0 -1px 0 var(--ink-50)' : 'none',
               }}
             >
-              <span className="wn-tnum" style={{ width: 22, flex: 'none', textAlign: 'center', fontSize: 13, fontWeight: 800, color: rang <= 3 ? 'var(--gold-700)' : 'var(--ink-300)' }}>
+              <span className="wn-tnum wn-zahl" style={{ width: 22, flex: 'none', textAlign: 'center', fontSize: 13, fontWeight: 800, color: rang <= 3 ? 'var(--gold-700)' : 'var(--ink-300)' }}>
                 {rang === 1 ? <Icon name="crown" size={16} color="var(--gold)" stroke={2.4} /> : `${rang}.`}
               </span>
               <SpezlAvatar e={e} size={34} />
@@ -96,7 +96,7 @@ export function RangSpalte({
                   {e.saison.abende} {e.saison.abende === 1 ? 'Abend' : 'Abende'} · {e.saison.hoiben} Hoibe
                 </span>
               </span>
-              <span className="wn-tnum" style={{ flex: 'none', fontSize: 15, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
+              <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 15, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
                 {e.saison.punkte} <span style={{ fontSize: 10, color: 'var(--gold-700)' }}>WP</span>
               </span>
             </button>
@@ -108,7 +108,7 @@ export function RangSpalte({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: '12px 4px 0', borderTop: '1px solid var(--ink-100)' }}>
           {([[String(ich.saison.punkte), 'WP'], [meinRang > 0 ? `${meinRang}.` : '–', 'Platz'], [String(Math.max(0, ich.allzeit.streak)), 'in Folge']] as const).map(([wert, label]) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
               <span style={zahlLabel}>{label}</span>
             </div>
           ))}

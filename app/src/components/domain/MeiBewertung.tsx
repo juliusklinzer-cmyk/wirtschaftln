@@ -369,7 +369,7 @@ export function SterneStepper({ value, onChange }: { value: number; onChange: (v
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
       <button type="button" className="wn-press" onClick={() => onChange(clamp(value - 0.1))} aria-label="Weniger" style={btn}>−</button>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 96, justifyContent: 'center' }}>
-        <span className="wn-tnum" style={{ fontSize: 34, fontWeight: 800, color: 'var(--navy)', lineHeight: 1 }}>
+        <span className="wn-tnum wn-zahl" style={{ fontSize: 34, fontWeight: 800, color: 'var(--navy)', lineHeight: 1 }}>
           {value.toFixed(1).replace('.', ',')}
         </span>
         <span style={{ fontSize: 24, color: 'var(--gold)' }}>★</span>

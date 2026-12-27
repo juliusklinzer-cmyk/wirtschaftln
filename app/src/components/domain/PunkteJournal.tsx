@@ -52,7 +52,7 @@ export function PunkteJournal({ onClose }: { onClose: () => void }) {
           <Icon name="x" size={18} />
         </button>
         <div style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 28 }}>Meine WP</div>
-        <div className="wn-tnum" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, marginTop: 12, color: 'var(--pergament)' }}>
+        <div className="wn-tnum wn-zahl" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, marginTop: 12, color: 'var(--pergament)' }}>
           {daten ? summe : '…'} <span style={{ fontSize: 16, color: 'var(--gold-bright)' }}>WP</span>
         </div>
         <div style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.8)', marginTop: 6 }}>{daten?.saison ?? ' '}</div>
@@ -93,7 +93,7 @@ export function PunkteJournal({ onClose }: { onClose: () => void }) {
 
 function WpWert({ wp, fett = false }: { wp: number; fett?: boolean }) {
   return (
-    <span className="wn-tnum" style={{ flex: 'none', fontSize: fett ? 16 : 14, fontWeight: 800, color: wp < 0 ? 'var(--strafe)' : 'var(--navy)', whiteSpace: 'nowrap' }}>
+    <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: fett ? 16 : 14, fontWeight: 800, color: wp < 0 ? 'var(--strafe)' : 'var(--navy)', whiteSpace: 'nowrap' }}>
       {wp > 0 ? '+' : wp < 0 ? '−' : ''}{Math.abs(wp)} <span style={{ fontSize: 10, color: 'var(--gold-700)' }}>WP</span>
     </span>
   );

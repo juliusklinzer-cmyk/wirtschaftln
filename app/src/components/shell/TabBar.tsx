@@ -9,6 +9,7 @@ import { MapPin } from '@phosphor-icons/react/dist/ssr/MapPin';
 import { Trophy } from '@phosphor-icons/react/dist/ssr/Trophy';
 import { Coins } from '@phosphor-icons/react/dist/ssr/Coins';
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react/dist/lib/types';
+import { Avatar } from '@/components/ds';
 
 export type TabDef = { href: string; label: string; icon: PhosphorIcon };
 
@@ -28,7 +29,7 @@ export const TABS_STAMMHAUS: TabDef[] = TABS_WANDERND.map((t) => (t.href === '/k
  * Tab-Leiste (Hoam-Redesign 13.10.2026, Basis 1c): Navy wia der Kopf, oben
  * a schmales Rautenband als Abschluss, der aktive Tab in Gold mit gefülltem Icon.
  */
-export function TabBar({ tabs = TABS_WANDERND }: { tabs?: TabDef[] }) {
+export function TabBar({ tabs = TABS_WANDERND, ich = null }: { tabs?: TabDef[]; /** Sechster Eintrag ganz rechts: eigenes Profilbild, öffnet das Profil-Menü (am Handy gibt es keine Kopfzeile mehr) */ ich?: { name: string; photoUrl: string | null } | null }) {
   const TABS = tabs;
   const pathname = usePathname();
   return (
@@ -49,7 +50,7 @@ export function TabBar({ tabs = TABS_WANDERND }: { tabs?: TabDef[] }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
+          gridTemplateColumns: `repeat(${TABS.length + (ich ? 1 : 0)}, minmax(0, 1fr))`,
           padding: '10px 0 calc(10px + var(--wn-unten))',
         }}
       >
@@ -86,6 +87,28 @@ export function TabBar({ tabs = TABS_WANDERND }: { tabs?: TabDef[] }) {
             </Link>
           );
         })}
+        {ich && (
+          <button
+            type="button"
+            className="wn-press"
+            aria-label="Profil-Menü öffnen"
+            // Gleiches Ereignis wie in AppBar.tsx (PROFIL_MENUE_EREIGNIS), dort hängt das Menü
+            onClick={() => window.dispatchEvent(new Event('wn:profil-menue'))}
+            style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '2px 0', minWidth: 0,
+              border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)',
+              color: pathname.startsWith('/profil') ? 'var(--gold-bright)' : 'rgba(246,240,226,0.55)',
+              WebkitTapHighlightColor: 'transparent',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 28 }}>
+              <span style={{ display: 'inline-flex', borderRadius: '50%', border: `1.5px solid ${pathname.startsWith('/profil') ? 'var(--gold-bright)' : 'rgba(208,173,102,0.6)'}` }}>
+                <Avatar src={ich.photoUrl} name={ich.name} size={24} />
+              </span>
+            </span>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.02em' }}>Ich</span>
+          </button>
+        )}
       </div>
     </nav>
   );

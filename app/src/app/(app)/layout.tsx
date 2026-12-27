@@ -90,7 +90,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </main>
       {/* Beim ersten Login (Profil-Redesign 1c) gibt's koa Tab-Leiste, bis das Profil steht */}
-      {!me.erstanmeldung && <TabBar tabs={config.typ === 'stammhaus' ? TABS_STAMMHAUS : TABS_WANDERND} />}
+      {!me.erstanmeldung && <TabBar tabs={config.typ === 'stammhaus' ? TABS_STAMMHAUS : TABS_WANDERND} ich={{ name: anzeigeName(me), photoUrl: me.photoUrl }} />}
     </div>
     </TenantProvider>
   );

@@ -174,17 +174,17 @@ export function LetzterStammtisch({ daten }: { daten: LetzterAbend }) {
           {/* Ausbeute & Rang als Kacheln */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <div style={{ background: 'var(--navy)', color: 'var(--pergament)', borderRadius: 'var(--r-md)', padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: delta >= 0 ? 'var(--gold-bright)' : '#F0A49A' }}>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: delta >= 0 ? 'var(--gold-bright)' : '#F0A49A' }}>
                 {delta >= 0 ? '+' : ''}{delta} <span style={{ fontSize: 16 }}>WP</span>
               </span>
               <span style={{ ...kachelLabel, color: 'rgba(246,240,226,0.7)' }}>{dabei ? 'Eingesackt' : 'Nicht dabei'}</span>
             </div>
             <div style={{ background: 'var(--pergament)', borderRadius: 'var(--r-md)', padding: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--navy)', display: 'flex', alignItems: 'center', gap: 6 }}>
                 {rangVor}
                 <Icon name="arrow-right" size={18} stroke={3} />
                 {rangNach}
-                <span style={{ fontSize: 18, marginLeft: 2, color: rangNach < rangVor ? 'var(--erfolg)' : rangNach > rangVor ? 'var(--strafe)' : 'var(--ink-300)' }}>
+                <span style={{ fontSize: 18, marginLeft: 2, color: 'var(--ink-300)' }}>
                   {rangNach < rangVor ? '▲' : rangNach > rangVor ? '▼' : '='}
                 </span>
               </span>
@@ -195,8 +195,8 @@ export function LetzterStammtisch({ daten }: { daten: LetzterAbend }) {
           {posten.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {posten.map(([label, wp]) => (
-                <span key={label} className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, padding: '6px 11px', borderRadius: 999, background: 'var(--info-bg)', color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                  {label} <strong style={{ color: wp >= 0 ? 'var(--muc-blau)' : 'var(--strafe)' }}>{wp >= 0 ? '+' : ''}{wp}</strong>
+                <span key={label} className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, padding: '6px 11px', borderRadius: 999, background: 'var(--ink-50)', color: 'var(--ink-700)', whiteSpace: 'nowrap' }}>
+                  {label} <strong style={{ color: 'var(--navy)' }}>{wp >= 0 ? '+' : ''}{wp}</strong>
                 </span>
               ))}
             </div>

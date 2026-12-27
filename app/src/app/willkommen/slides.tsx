@@ -336,7 +336,7 @@ function BildKasse() {
       <div style={KARTE}>
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 18, background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A, #07193A)', border: '1.5px solid var(--gold)' }}>
           <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-          <span className="wn-tnum" style={{ fontSize: 38, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--gold-bright)' }}>184,50 €</span>
+          <span className="wn-tnum wn-zahl" style={{ fontSize: 38, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--gold-bright)' }}>184,50 €</span>
         </div>
       </div>
       <div style={KARTE}>

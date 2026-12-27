@@ -127,7 +127,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
                 )}
               </span>
               {rang > 0 && (
-                <span className="wn-tnum" style={{ position: 'absolute', right: -6, bottom: 0, width: 32, height: 32, borderRadius: '50%', background: rang <= 3 ? 'var(--grad-gold)' : 'var(--weiss)', border: '2px solid var(--navy-900)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rang}</span>
+                <span className="wn-tnum wn-zahl" style={{ position: 'absolute', right: -6, bottom: 0, width: 32, height: 32, borderRadius: '50%', background: rang <= 3 ? 'var(--grad-gold)' : 'var(--weiss)', border: '2px solid var(--navy-900)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rang}</span>
               )}
             </div>
             <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 34, lineHeight: 1, marginTop: 14, color: 'var(--gold-bright)', textShadow: '0 1px 4px rgba(0,0,0,0.35)' }}>{name}</span>
@@ -142,17 +142,17 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
             </span>
             <div style={{ display: 'flex', alignItems: 'stretch', marginTop: 18, alignSelf: 'stretch', borderTop: '1px solid rgba(208,173,102,0.3)', paddingTop: 14 }}>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)' }}>{meineSaison?.punkte ?? 0}<span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', color: 'var(--gold)', marginLeft: 4 }}>WP</span></span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--gold-bright)' }}>{meineSaison?.punkte ?? 0}<span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', color: 'var(--gold)', marginLeft: 4 }}>WP</span></span>
                 <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.6)' }}>{kurzSaison}</span>
               </div>
               <span style={{ width: 1, background: 'rgba(208,173,102,0.3)' }} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)' }}>{rang > 0 ? `${rang}.` : '–'}</span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)' }}>{rang > 0 ? `${rang}.` : '–'}</span>
                 <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.6)' }}>Platz</span>
               </div>
               <span style={{ width: 1, background: 'rgba(208,173,102,0.3)' }} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                <span className="wn-tnum" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 30, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', display: 'flex', alignItems: 'center', gap: 4 }}>
                   {streak > 0 ? <Flame size={22} weight="fill" color="#E8833A" /> : streak < 0 ? <Snowflake size={22} weight="fill" color="#8EC5E8" /> : null}
                   {Math.abs(streak)}
                 </span>

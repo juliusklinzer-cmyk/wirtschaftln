@@ -444,7 +444,7 @@ export function ArchivScreen({
               </span>
             </div>
             {!champ.stammhaus && (
-              <span className="wn-tnum" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', flex: 'none' }}>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', flex: 'none' }}>
                 {dez(champ[feld])}{!mc.art && <span style={{ fontSize: 20, color: 'var(--gold-bright)' }}> ★</span>}
               </span>
             )}
@@ -709,7 +709,7 @@ export function DetailModal({
             const leer = wert <= 0 || (f === 'rating' && e.stammhaus);
             return (
               <div key={f} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '14px 4px', borderLeft: i > 0 ? '1px solid var(--ink-50)' : 'none' }}>
-                <span className="wn-tnum" style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.1, color: leer ? 'var(--ink-200)' : 'var(--navy)' }}>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.1, color: leer ? 'var(--ink-200)' : 'var(--navy)' }}>
                   {leer ? '–' : dez(wert)}{!leer && <span style={{ fontSize: 16, color: 'var(--gold)' }}> ★</span>}
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--ink-700)' }}>{label}</span>

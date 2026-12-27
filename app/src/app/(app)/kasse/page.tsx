@@ -176,7 +176,7 @@ export default async function KassePage() {
         <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-          <span className="wn-tnum" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+          <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
           {offene.length > 0 && (
             <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)', display: 'flex', alignItems: 'flex-start', gap: 6 }}>
               <Icon name="hourglass" size={15} style={{ flex: 'none', marginTop: 1 }} />
@@ -215,7 +215,7 @@ export default async function KassePage() {
                 {meineOffenen.length > 1 ? ` · +${meineOffenen.length - 1} weitere` : ''}
               </span>
             </div>
-            <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, color: 'var(--strafe)', flex: 'none' }}>{euro(meineSumme)}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--strafe)', flex: 'none' }}>{euro(meineSumme)}</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: paypal ? '1fr 1fr' : '1fr', gap: 8 }}>
             {paypal && (
@@ -336,7 +336,7 @@ export default async function KassePage() {
                   )}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flex: 'none' }}>
-                  <span className="wn-tnum" style={{ fontSize: 15, fontWeight: 800, color: betragFarbe, textDecoration: erlassen ? 'line-through' : undefined, whiteSpace: 'nowrap' }}>
+                  <span className="wn-tnum wn-zahl" style={{ fontSize: 15, fontWeight: 800, color: betragFarbe, textDecoration: erlassen ? 'line-through' : undefined, whiteSpace: 'nowrap' }}>
                     {anzeigeCents > 0 ? '+' : ''}{euro(anzeigeCents).replace('-', '−')}
                   </span>
                   {istForderung && <StatusChip status={eintrag.status} />}
@@ -369,7 +369,7 @@ export default async function KassePage() {
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
+              <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
               <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>
                 Stand heute · <span style={{ color: monatDelta < 0 ? '#F4A09A' : '#9FE2B8' }}>{vz(monatDelta)} im {monatName}</span>
               </span>
@@ -409,7 +409,7 @@ export default async function KassePage() {
             ].map((k) => (
               <div key={k.titel} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 12, borderRadius: 14, background: 'var(--ink-50)' }}>
                 <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{k.titel}</span>
-                <span className="wn-tnum" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1, color: k.farbe }}>{k.titel === 'Raus' ? `−${euro(Math.abs(k.summe))}` : vz(k.summe)}</span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 20, fontWeight: 800, lineHeight: 1, color: k.farbe }}>{k.titel === 'Raus' ? `−${euro(Math.abs(k.summe))}` : vz(k.summe)}</span>
                 {k.zeilen.filter(([, c]) => c > 0).map(([name, c]) => (
                   <div key={name} className="wn-tnum" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>
                     <span>{name}</span>
@@ -450,7 +450,7 @@ export default async function KassePage() {
         {/* Offen (4a): je Forderung eine Zeile, Kassenwart hakt ab, Präsident erlässt, unten „Alle erinnern“ */}
         <section style={{ ...karteBreit, padding: '18px 20px 14px', gap: 2 }}>
           {kartenKopf('Offen', offene.length > 0
-            ? <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--strafe-bg)', color: 'var(--strafe)' }}>{euro(offeneSumme)}</span>
+            ? <span className="wn-tnum wn-zahl" style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'var(--strafe-bg)', color: 'var(--strafe)' }}>{euro(offeneSumme)}</span>
             : <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>nix</span>)}
           {offene.length === 0 && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', padding: '8px 0' }}>Nix offen, alles beglichen.</span>}
           {offeneSortiert.map(({ eintrag, member }) => {
@@ -504,7 +504,7 @@ export default async function KassePage() {
                   <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)' }}>{r.name}</span>
                   {(r.betragCents > 0 && wp < 0) ? <span className="wn-tnum" style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>dazu {wp} WP</span> : r.detail ? <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>{r.detail}</span> : null}
                 </div>
-                <span className="wn-tnum" style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>{r.betragCents > 0 ? euro(r.betragCents) : folgeWort(r.betragCents, wp)}</span>
+                <span className="wn-tnum wn-zahl" style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>{r.betragCents > 0 ? euro(r.betragCents) : folgeWort(r.betragCents, wp)}</span>
               </div>
             );
           })}

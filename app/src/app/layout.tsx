@@ -5,6 +5,8 @@ import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
 import '@fontsource/pirata-one/400.css';
+// Zahlenschrift für Kennzahlen (Klasse wn-zahl), lokal gebündelt wie die anderen
+import '@fontsource/rubik/800.css';
 import '@fontsource/libre-caslon-text/400.css';
 import '@fontsource/libre-caslon-text/400-italic.css';
 import './globals.css';

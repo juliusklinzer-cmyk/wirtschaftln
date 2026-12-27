@@ -7,38 +7,22 @@ import { usePathname } from 'next/navigation';
 import { Avatar } from '@/components/ds';
 import { PunkteInfo } from '@/components/domain/PunkteInfo';
 // Einzel-Imports: das Barrel „@phosphor-icons/react“ zieht 1500 Icons in den Dev-Bundle
-import { UserCircle } from '@phosphor-icons/react/dist/ssr/UserCircle';
-import { Medal } from '@phosphor-icons/react/dist/ssr/Medal';
-import { UserPlus } from '@phosphor-icons/react/dist/ssr/UserPlus';
-import { UsersThree } from '@phosphor-icons/react/dist/ssr/UsersThree';
-import { Ticket } from '@phosphor-icons/react/dist/ssr/Ticket';
-import { Info } from '@phosphor-icons/react/dist/ssr/Info';
 import { Gear } from '@phosphor-icons/react/dist/ssr/Gear';
-import { BookOpen } from '@phosphor-icons/react/dist/ssr/BookOpen';
-import { TreeStructure } from '@phosphor-icons/react/dist/ssr/TreeStructure';
 import { SignOut } from '@phosphor-icons/react/dist/ssr/SignOut';
 import { X } from '@phosphor-icons/react/dist/ssr/X';
 import { CaretRight } from '@phosphor-icons/react/dist/ssr/CaretRight';
-import type { Icon as PhosphorIcon } from '@phosphor-icons/react/dist/lib/types';
 import { TABS_STAMMHAUS, TABS_WANDERND } from '@/components/shell/TabBar';
 import { EinstellungenFenster } from '@/components/shell/EinstellungenFenster';
 import { PunkteJournal } from '@/components/domain/PunkteJournal';
 
-const TITLES: Record<string, string> = {
-  '/termin': 'Termin & Abstimmung',
-  '/karte': 'Archiv',
-  '/spezln': 'Rang',
-  '/kasse': 'Vereinskasse',
-  '/profil': 'Mei Profil',
-  '/stammtisch': 'Unser Stammtisch',
-  '/einladen': 'Spezln einladen',
-  '/verzeichnis': 'Verzeichnis',
-};
+/** Die Tab-Leiste (Eintrag „Ich“) öffnet das Profil-Menü über dieses Ereignis. */
+export const PROFIL_MENUE_EREIGNIS = 'wn:profil-menue';
 
 /**
- * Kopfzeile (Hoam-Redesign 13.10.2026, Basis 1a/1b): Navy wia die Tab-Leiste,
- * Wortmarke in Fraktur, rechts die eigene WP-Pill und das Profilbild. Drunter
- * das Rautenband. Antippen vom Profilbild öffnet das Profil-Menü als Vollbild.
+ * Kopf der App. Ab Tablet die Navy-Zeile mit Wortmarke, Tabs, Zahnrad und
+ * Profilbild. Am Handy gibt es keine Kopfzeile (Runde 2, Dez. 2026), nur den
+ * Abstand unter der Statusleiste; das Profil-Menü (Vollbild) öffnet dort der
+ * Eintrag „Ich“ in der Tab-Leiste.
  */
 export function AppBar({
   appName = 'Wirtschaftln',
@@ -90,7 +74,6 @@ export function AppBar({
   const [einstellungen, setEinstellungen] = useState(false);
   const [journal, setJournal] = useState(false);
   const pathname = usePathname();
-  const title = Object.entries(TITLES).find(([p]) => pathname.startsWith(p) && p !== '/')?.[1];
 
   // Seitenwechsel aus dem Menü raus → Menü zua (die Zeilen schließen's zusätzlich sofort beim Antippen,
   // sonst bleibt's offen, bis die neue Seite da is, und wirkt wia eingefroren)
@@ -99,6 +82,12 @@ export function AppBar({
     setEinstellungen(false);
     setJournal(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const auf = () => setMenu(true);
+    window.addEventListener(PROFIL_MENUE_EREIGNIS, auf);
+    return () => window.removeEventListener(PROFIL_MENUE_EREIGNIS, auf);
+  }, []);
 
   // Frisch verdiente Punkte zählen sichtbar hoch: kleiner „+n WP"-Flug an der Pill
   const [wpDelta, setWpDelta] = useState<number | null>(null);
@@ -126,90 +115,10 @@ export function AppBar({
 
   return (
     <>
-    {!ohneHandyKopf && (
-    <header
-      className="wn-nur-handy"
-      style={{
-        flex: 'none',
-        background: 'var(--navy-900)',
-        color: 'var(--pergament)',
-        position: 'relative',
-        zIndex: 20,
-        // Header is Bedien-Chrome: ned markierbar, koa Callout beim Draufhalten
-        userSelect: 'none',
-        WebkitUserSelect: 'none',
-        WebkitTouchCallout: 'none',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          padding: 'calc(10px + var(--wn-oben)) 16px 12px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          {logo}
-          {title ? (
-            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</div>
-          ) : (
-            <div style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {appName}
-            </div>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
-          <div style={{ position: 'relative' }}>
-            {wpDelta != null && (
-              <>
-                <span
-                  className="wn-tnum wn-wp-flug"
-                  aria-hidden
-                  style={{
-                    position: 'absolute', right: 4, top: -14, fontSize: 12, fontWeight: 800,
-                    color: 'var(--gold-bright)', pointerEvents: 'none', whiteSpace: 'nowrap',
-                  }}
-                >
-                  +{wpDelta} WP
-                </span>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => setJournal(true)}
-              aria-label={`${wp} WP, wofür es Punkte gab`}
-              className="wn-tnum wn-press"
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, height: 30, padding: '0 12px',
-                borderRadius: 999, border: '1.5px solid rgba(208,173,102,0.5)', background: 'transparent', cursor: 'pointer',
-                fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, color: 'var(--gold-bright)', textDecoration: 'none',
-                transform: wpDelta != null ? 'scale(1.08)' : 'scale(1)',
-                transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            >
-              {wp}
-              <span>WP</span>
-            </button>
-          </div>
-          <button
-            onClick={() => setMenu(true)}
-            className="wn-press"
-            style={{
-              border: '2px solid var(--gold)', background: 'var(--muc-blau)', padding: 0, cursor: 'pointer',
-              width: 36, height: 36, borderRadius: '50%', display: 'inline-flex', overflow: 'hidden',
-            }}
-            aria-label="Profil-Menü öffnen"
-          >
-            <Avatar src={photoUrl} name={name} size={32} style={{ margin: 0 }} />
-          </button>
-        </div>
-      </div>
-      <div className="wn-raute wn-raute--sm" aria-hidden style={{ height: 8 }} />
-    </header>
-    )}
+    {/* Am Handy gibt es keine Kopfzeile mehr (Runde 2, Dez. 2026): Logo und Name stehen auf Dahoam in der
+        Termin-Karte, das Profil-Menü öffnet der Eintrag „Ich“ in der Tab-Leiste. Übrig bleibt der Abstand
+        bis unter Uhrzeit und Akku. Karte, Rang, Kasse und Profil rechnen den selbst ein. */}
+    {!ohneHandyKopf && <div className="wn-nur-handy" aria-hidden style={{ flex: 'none', height: 'var(--wn-oben)' }} />}
 
     {/* Breiter Kopf (Tablet, Desktop): Wortmarke, Tabs in der Mitte, rechts Zahnrad und Profil */}
     <header className="wn-nur-breit wn-kopf-breit">
@@ -254,10 +163,9 @@ export function AppBar({
       </div>
     </header>
 
-      {/* Ohne Handy-Kopf (Rang, Karte, Kasse, Profil) und ab Tablet gibt's koa Pill:
-          dann fliegt das „+n WP“ frei oben rechts (WIR-010) */}
+      {/* Frisch verdiente WP fliegen frei oben rechts (WIR-010) */}
       {wpDelta != null && (
-        <span aria-hidden className={`wn-tnum wn-wp-flug wn-wp-flug--frei${ohneHandyKopf ? '' : ' wn-nur-breit'}`}>
+        <span aria-hidden className="wn-tnum wn-wp-flug wn-wp-flug--frei">
           +{wpDelta} WP
         </span>
       )}
@@ -330,17 +238,14 @@ function ProfilMenue({
 
   // Für Link UND Button gleich: nur a Haarlinie unten, sonst koa Rahmen
   const zeileStil: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', gap: 14, minHeight: 54, padding: '0 16px',
+    display: 'flex', alignItems: 'center', gap: 12, minHeight: 52, padding: '0 16px',
     borderWidth: '0 0 1px 0', borderStyle: 'solid', borderColor: 'var(--ink-50)',
     textDecoration: 'none', color: 'var(--ink-900)', fontFamily: 'var(--font-ui)',
     background: 'transparent', width: '100%', textAlign: 'left', cursor: 'pointer',
   };
-  // Zeilen mit Phosphor-Icons, exakt wia im Design (1b)
-  const Zeile = ({ icon: Ikon, label, hint }: { icon: PhosphorIcon; label: string; hint?: string }) => (
+  // Ruhige Zeilen (Runde 2): nur Text, rechts ein leiser Hinweis und der Pfeil, keine Icon-Kästen
+  const Zeile = ({ label, hint }: { label: string; hint?: string }) => (
     <>
-      <span style={{ width: 32, height: 32, flex: 'none', borderRadius: 10, background: 'var(--info-bg)', color: 'var(--muc-blau)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Ikon size={18} />
-      </span>
       <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 700 }}>{label}</span>
       {hint && <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-300)' }}>{hint}</span>}
       <CaretRight size={16} color="var(--ink-200)" />
@@ -378,7 +283,7 @@ function ProfilMenue({
             <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {name}
             </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold-700)' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-500)' }}>
               {amt ?? (isAdmin ? 'Verwaltung' : 'Spezl')} · {saison}
             </span>
           </div>
@@ -395,15 +300,15 @@ function ProfilMenue({
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
           <button type="button" onClick={onPunkte} className="wn-press" style={{ ...kachel, background: 'var(--navy)', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-ui)' }}>
-            <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, color: 'var(--gold-bright)' }}>{wp}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--gold-bright)' }}>{wp}</span>
             <span style={{ ...kachelLabel, color: 'rgba(246,240,226,0.7)' }}>Punkte</span>
           </button>
           <div style={{ ...kachel, background: 'var(--weiss)' }}>
-            <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{rang > 0 ? `${rang}.` : '–'}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{rang > 0 ? `${rang}.` : '–'}</span>
             <span style={{ ...kachelLabel, color: 'var(--ink-500)' }}>Platz</span>
           </div>
           <div style={{ ...kachel, background: 'var(--weiss)' }}>
-            <span className="wn-tnum" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{badges}</span>
+            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, color: 'var(--navy)' }}>{badges}</span>
             <span style={{ ...kachelLabel, color: 'var(--ink-500)' }}>Badges</span>
           </div>
         </div>
@@ -412,22 +317,22 @@ function ProfilMenue({
         <div style={gruppeStil}>
           <span style={gruppeLabel}>Ich</span>
           <div style={karte}>
-            <Link onClick={onClose} href="/profil" style={zeileStil}><Zeile icon={UserCircle} label="Mein Profil" hint="Steckbrief" /></Link>
-            <Link onClick={onClose} href="/profil#badges" style={{ ...zeileStil, borderWidth: 0 }}><Zeile icon={Medal} label="Badges & Ämter" hint={String(badges)} /></Link>
+            <Link onClick={onClose} href="/profil" style={zeileStil}><Zeile label="Mein Profil" hint="Steckbrief" /></Link>
+            <Link onClick={onClose} href="/profil#badges" style={{ ...zeileStil, borderWidth: 0 }}><Zeile label="Badges & Ämter" hint={String(badges)} /></Link>
           </div>
         </div>
 
         <div style={gruppeStil}>
           <span style={gruppeLabel}>Stammtisch</span>
           <div style={karte}>
-            <Link onClick={onClose} href="/stammtisch" style={zeileStil}><Zeile icon={UsersThree} label="Unser Stammtisch" hint={isAdmin ? 'verwalten' : 'Steckbrief & Strafen'} /></Link>
-            <Link onClick={onClose} href="/einladen" style={token || (isAdmin && verzeichnis) ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile icon={UserPlus} label="Spezl einladen" /></Link>
+            <Link onClick={onClose} href="/stammtisch" style={zeileStil}><Zeile label="Unser Stammtisch" hint={isAdmin ? 'verwalten' : 'Steckbrief & Strafen'} /></Link>
+            <Link onClick={onClose} href="/einladen" style={token || (isAdmin && verzeichnis) ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile label="Spezl einladen" /></Link>
             {token && (
-              <Link onClick={onClose} href="/einladen#token" style={isAdmin && verzeichnis ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile icon={Ticket} label="Gründungs-Token" hint="neuer Stammtisch" /></Link>
+              <Link onClick={onClose} href="/einladen#token" style={isAdmin && verzeichnis ? zeileStil : { ...zeileStil, borderWidth: 0 }}><Zeile label="Gründungs-Token" hint="neuer Stammtisch" /></Link>
             )}
             {isAdmin && verzeichnis && (
               <Link onClick={onClose} href="/verzeichnis" style={{ ...zeileStil, borderWidth: 0 }}>
-                <Zeile icon={TreeStructure} label="Alle Stammtische" hint={verzeichnis.anfragen > 0 ? `${verzeichnis.anfragen} Anfrage${verzeichnis.anfragen === 1 ? '' : 'n'} offen` : 'Verzeichnis'} />
+                <Zeile label="Alle Stammtische" hint={verzeichnis.anfragen > 0 ? `${verzeichnis.anfragen} Anfrage${verzeichnis.anfragen === 1 ? '' : 'n'} offen` : 'Verzeichnis'} />
               </Link>
             )}
           </div>
@@ -436,15 +341,15 @@ function ProfilMenue({
         <div style={gruppeStil}>
           <span style={gruppeLabel}>App</span>
           <div style={karte}>
-            <Link onClick={onClose} href="/profil#einstellungen" style={zeileStil}><Zeile icon={Gear} label="Einstellungen" hint={push ? `Mitteilungen ${push.toLowerCase()}` : 'Mitteilungen, Mails'} /></Link>
+            <Link onClick={onClose} href="/profil#einstellungen" style={zeileStil}><Zeile label="Einstellungen" hint={push ? `Mitteilungen ${push.toLowerCase()}` : 'Mitteilungen, Mails'} /></Link>
             <PunkteInfo
               knopf={(oeffnen) => (
                 <button type="button" onClick={oeffnen} style={zeileStil}>
-                  <Zeile icon={Info} label="Punktesystem" />
+                  <Zeile label="Punktesystem" />
                 </button>
               )}
             />
-            <Link onClick={onClose} href="/willkommen" style={{ ...zeileStil, borderWidth: 0 }}><Zeile icon={BookOpen} label="So geht’s" hint="Erklär-Slides" /></Link>
+            <Link onClick={onClose} href="/willkommen" style={{ ...zeileStil, borderWidth: 0 }}><Zeile label="So geht’s" hint="Erklär-Slides" /></Link>
           </div>
         </div>
 
@@ -455,7 +360,7 @@ function ProfilMenue({
           style={{
             marginTop: 'auto', minHeight: 52, borderRadius: 16, border: 'none', background: 'var(--weiss)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer',
-            fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, color: 'var(--strafe)',
+            fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800, color: 'var(--ink-900)',
           }}
         >
           <SignOut size={18} />

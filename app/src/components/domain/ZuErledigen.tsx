@@ -21,44 +21,37 @@ export function Klappe({ offen, id, className = '', innen, children }: { offen: 
   );
 }
 
-type Ton = 'gold' | 'blau' | 'rot' | 'gruen';
-const TON: Record<Ton, { bg: string; fg: string }> = {
-  gold: { bg: 'var(--pergament)', fg: 'var(--gold-700)' },
-  blau: { bg: 'var(--info-bg)', fg: 'var(--muc-blau)' },
-  rot: { bg: 'var(--strafe-bg)', fg: 'var(--strafe)' },
-  gruen: { bg: 'var(--erfolg-bg)', fg: 'var(--erfolg)' },
-};
-
 const zeileStil: React.CSSProperties = {
-  flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, minHeight: 62, padding: '11px 14px',
+  flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, minHeight: 58, padding: '10px 16px',
   border: 'none', background: 'none', textAlign: 'left', textDecoration: 'none', color: 'inherit',
   fontFamily: 'var(--font-ui)', cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
 };
 
 /**
- * Eine Zeile unter „Zu erledigen“ auf Dahoam: Icon-Kachel, Titel, kurze
- * Unterzeile, rechts Zahl, Knopf-Wort oder Pfeil. Mit `href` führt sie in den
- * passenden Bereich, mit `children` klappt der Inhalt direkt darunter auf, mit
- * `onClick` löst sie die Sache gleich aus.
+ * Eine Zeile unter „Zu erledigen“ auf Dahoam (ruhige Form, Runde 2): Titel fett,
+ * höchstens eine kurze Unterzeile, rechts ein einziges stilles Element (Zahl,
+ * Betrag oder ein Wort) und der Pfeil. Bewusst ohne Icon und ohne Farbflächen.
+ * Mit `href` führt sie in den passenden Bereich, mit `children` klappt der
+ * Inhalt direkt darunter auf, mit `onClick` löst sie die Sache gleich aus.
  *
  * `aktiv={false}` blendet die Zeile aus. War sie in dieser Ansicht schon da,
  * bleibt sie als „erledigt“ stehen, damit die Erfolgsmeldung im Inhalt nicht
  * mit verschwindet.
  */
 export function ErledigenPunkt({
-  icon, ton = 'blau', titel, unter, zahl, aktion, href, onClick, nachher = null, children, aktiv = true, erledigt = 'Erledigt', startOffen = false, gesperrt = false,
+  titel, unter, zahl, rot = false, aktion, href, onClick, nachher = null, children, aktiv = true, erledigt = 'Erledigt', startOffen = false, gesperrt = false,
 }: {
-  icon: React.ReactNode;
-  ton?: Ton;
   titel: string;
   unter?: string;
-  /** Zahl oder Betrag rechts („2“, „4,00 €“) */
+  /** Zahl oder Betrag rechts („2“, „4,00 €“), schlichter Text */
   zahl?: string | number;
-  /** Knopf-Wort rechts statt Pfeil („Einschalten“) */
+  /** Betrag in Rot (Strafen) */
+  rot?: boolean;
+  /** Wort rechts statt Pfeil („Einschalten“) */
   aktion?: string;
   href?: string;
   onClick?: () => void;
-  /** Steht rechts neben der Zeile, außerhalb der Tippfläche (z. B. „Ausblenden“) */
+  /** Steht rechts statt des Pfeils, außerhalb der Tippfläche (z. B. „Ausblenden“) */
   nachher?: React.ReactNode;
   children?: React.ReactNode;
   aktiv?: boolean;
@@ -72,26 +65,22 @@ export function ErledigenPunkt({
   if (aktiv && !war) setWar(true);
   if (!aktiv && !war) return null;
   const fertig = !aktiv;
-  const farbe = TON[fertig ? 'gruen' : ton];
   const klappbar = children != null && children !== false;
 
   const inhalt = (
     <>
-      <span style={{ width: 38, height: 38, flex: 'none', borderRadius: 12, background: farbe.bg, color: farbe.fg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-        {fertig ? <Icon name="check" size={20} stroke={2.4} /> : icon}
-      </span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.25, color: 'var(--ink-900)' }}>{titel}</span>
         {(fertig || unter) && (
-          <span className="wn-todo-unter" style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.35, color: fertig ? 'var(--erfolg)' : 'var(--ink-500)' }}>{fertig ? erledigt : unter}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fertig ? erledigt : unter}</span>
         )}
       </span>
       {!fertig && zahl != null && (
-        <span className="wn-tnum" style={{ flex: 'none', minWidth: 24, height: 24, padding: '0 8px', boxSizing: 'border-box', borderRadius: 999, background: farbe.bg, color: farbe.fg, fontSize: 12, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}>{zahl}</span>
+        <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 700, color: rot ? 'var(--strafe)' : 'var(--ink-500)', whiteSpace: 'nowrap' }}>{zahl}</span>
       )}
       {aktion ? (
-        <span style={{ flex: 'none', height: 32, padding: '0 12px', borderRadius: 10, background: 'var(--navy)', color: '#fff', fontSize: 13, fontWeight: 800, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', opacity: gesperrt ? 0.6 : 1 }}>{aktion}</span>
-      ) : (
+        <span style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap', opacity: gesperrt ? 0.6 : 1 }}>{aktion}</span>
+      ) : nachher ? null : (
         <span className="wn-todo-pfeil" data-offen={klappbar && offen ? 'true' : 'false'} style={{ flex: 'none', display: 'inline-flex', color: 'var(--ink-300)' }}>
           <Icon name="chevron" size={16} />
         </span>
@@ -132,7 +121,7 @@ export function ErledigenPunkt({
  */
 export function ZuErledigen({ children }: { children: React.ReactNode }) {
   return (
-    <section className="wn-hinweise wn-todo" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <section className="wn-todo" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <HoamTitel>Zu erledigen</HoamTitel>
       <div className="wn-todo-karte">{children}</div>
     </section>

@@ -29,7 +29,7 @@ export function ChronikListe({ eintraege }: { eintraege: ArchivEintrag[] }) {
             untertitel={e.besuchtAm ?? e.bezirk ?? ''}
             chip={
               e.rating > 0 ? (
-                <span className="wn-tnum" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
+                <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--navy)', whiteSpace: 'nowrap' }}>
                   {e.rating.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} <span style={{ color: 'var(--gold)' }}>★</span>
                 </span>
               ) : null

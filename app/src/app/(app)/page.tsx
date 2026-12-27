@@ -473,7 +473,7 @@ export default async function HomePage() {
 
       {/* Alles, was auf mich wartet, als eine Liste. Ohne Zeile fällt der Block weg (auch die Zeilen, die erst im Browser entscheiden). */}
       <div className="wn-hinweise wn-dahoam-oben">
-      {/* Offene Umfragen, bei denen meine Stimme fehlt: am Handy ganz oben über der Termin-Karte (order in globals.css), sofort abstimmbar */}
+      {/* Offene Umfragen, bei denen meine Stimme fehlt: direkt unter der Termin-Karte, sofort abstimmbar */}
       {offeneUmfragen.length > 0 && (
         <section className="wn-dahoam-umfragen" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {offeneUmfragen.map((u) => (

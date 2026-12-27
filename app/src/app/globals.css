@@ -659,12 +659,9 @@ details[open] > summary .wn-klappe-pfeil {
   .wn-uebersicht-klappen .wn-klapp-inhalt {
     padding-top: 12px;
   }
-  /* Dahoam am Handy: die Hülle um Umfragen und „Zu erledigen“ gibt's ned, offene Umfragen rutschen ganz nach oben */
+  /* Dahoam am Handy: die Hülle um Umfragen und „Zu erledigen“ gibt's ned. Die Termin-Karte steht immer ganz oben, offene Umfragen direkt darunter */
   .wn-dahoam-oben {
     display: contents;
-  }
-  .wn-dahoam-umfragen {
-    order: -1;
   }
   /* Termin-Karte: ein Tipp irgendwo auf die Karte führt zum Termin, Knöpfe darin bleiben eigene Ziele */
   .wn-hero--tipp {

@@ -388,8 +388,8 @@ export default async function HomePage() {
         </span>
         <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{ueberschrift}</h2>
         {statusZeile}
-        {/* Ab Tablet bleiben Kalender und Route direkt im Band */}
-        <div className="wn-nur-breit" style={{ display: 'flex', gap: 8 }}>
+        {/* Kalender und Route: ab Tablet immer, am Handy sobald das Wirtshaus steht (dann ist das der Kern) */}
+        <div className={wirtshaus ? undefined : 'wn-nur-breit'} style={{ display: 'flex', gap: 8, position: 'relative', zIndex: 2 }}>
           <a href={`/termin/${termin.id}/ics`} aria-label="Termin im Kalender speichern" title="Im Kalender speichern" style={rundKnopfStil}>
             <Icon name="calendar-plus" size={20} />
           </a>

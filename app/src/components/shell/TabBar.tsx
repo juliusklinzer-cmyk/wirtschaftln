@@ -106,7 +106,7 @@ export function TabBar({ tabs = TABS_WANDERND, ich = null }: { tabs?: TabDef[]; 
                 <Avatar src={ich.photoUrl} name={ich.name} size={24} />
               </span>
             </span>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.02em' }}>Ich</span>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.02em', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Profil</span>
           </button>
         )}
       </div>

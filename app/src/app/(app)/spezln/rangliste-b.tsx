@@ -15,6 +15,7 @@ import { SteckbriefClient as Steckbrief } from '@/components/domain/SteckbriefCl
 import { bereichHinweisStil } from '@/components/domain/hero-stil';
 import { SERIEN_ABZEICHEN } from '@/lib/serien';
 import { METRIKEN, type Metrik, type SpezlEintrag, type AmtEintrag, type GalerieBadge, type StatsBlock } from './rangliste';
+import { SerienFlamme } from '@/components/domain/SerienFlamme';
 
 /**
  * D’Rangliste (Rang-Redesign 13.10.2026, 1a): oben nur Wertung und
@@ -323,7 +324,7 @@ export function AemterUndBadges({
           {badgesRaster}
         </ErledigenPunkt>
         {ich && (
-          <ErledigenPunkt titel="Serien-Abzeichen" unter={`Dein Rekord: 🔥 ${ich.allzeit.bestStreak} ${ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge`} zahl={`${ich.serien.length}/${SERIEN_ABZEICHEN.length}`}>
+          <ErledigenPunkt titel="Serien-Abzeichen" unter={<>Dein Rekord: <SerienFlamme size={13} /> {ich.allzeit.bestStreak} {ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge</>} zahl={`${ich.serien.length}/${SERIEN_ABZEICHEN.length}`}>
             {serienRaster}
           </ErledigenPunkt>
         )}
@@ -357,7 +358,10 @@ export function SpezlDetail({
     ['pin', s.wirtshaeuser, 'Wirtshäuser'],
     ['clipboard', s.organisiert, 'Organisiert'],
     ['star', s.runden, 'Runden'],
+    ['bowl', s.schweinsbraten, 'Braten'],
   ];
+  // Bleibt in der letzten Reihe Platz, füllt die letzte Kachel ihn aus
+  const restSpalten = (3 - (stats.length % 3)) % 3;
   const wackelt = s.unentschuldigtStreak >= 3;
   return (
     <div className="wn-scroll-still wn-fenster" style={{ position: 'fixed', inset: 0, zIndex: 60, maxWidth: 'var(--container-app)', margin: '0 auto', background: 'var(--ink-50)', overflowY: 'auto', overscrollBehavior: 'contain', animation: 'wnSpezlRein 260ms cubic-bezier(0.32, 0.72, 0, 1) both' }}>
@@ -383,7 +387,7 @@ export function SpezlDetail({
         </div>
         {(s.streak !== 0 || s.bestStreak > 0) && (
           <span className="wn-tnum" style={{ marginTop: 4, fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', color: 'var(--pergament)', whiteSpace: 'nowrap' }}>
-            {s.streak > 0 ? `${s.streak}er-Serie` : s.streak < 0 ? `${-s.streak}× gfehlt` : 'Koa Serie'} · Rekord 🔥 {s.bestStreak}
+            {s.streak > 0 ? `${s.streak}er-Serie` : s.streak < 0 ? `${-s.streak}× gfehlt` : 'Koa Serie'} · Rekord <SerienFlamme size={11} /> {s.bestStreak}
           </span>
         )}
       </div>
@@ -394,20 +398,15 @@ export function SpezlDetail({
           <span style={{ fontSize: 14, fontWeight: 700, color: e.istIch ? 'var(--strafe)' : 'var(--ink-700)', lineHeight: 1.4, padding: '0 4px' }}>{s.unentschuldigtStreak}× unentschuldigt gefehlt, {e.istIch ? 'du wackelst' : `${e.name} wackelt`}.</span>
         )}
 
-        {/* Zahlen: 3 Spalten, Schweinsbraten über die volle Breite */}
+        {/* Zahlen: 3 Spalten, der Braten steht mit im Raster */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', overflow: 'hidden' }}>
           {stats.map(([icon, wert, label], i) => (
-            <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '14px 4px', borderLeft: i % 3 ? '1px solid var(--ink-50)' : 'none', borderTop: i >= 3 ? '1px solid var(--ink-50)' : 'none' }}>
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '14px 4px', gridColumn: i === stats.length - 1 && restSpalten ? `span ${restSpalten + 1}` : undefined, borderLeft: i % 3 ? '1px solid var(--ink-50)' : 'none', borderTop: i >= 3 ? '1px solid var(--ink-50)' : 'none' }}>
               <Icon name={icon} size={19} color="var(--ink-300)" />
               <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
             </div>
           ))}
-          <div style={{ gridColumn: '1 / -1', borderTop: '1px solid var(--ink-50)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '12px 4px' }}>
-            <Icon name="bowl" size={19} color="var(--ink-300)" />
-            <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{s.schweinsbraten}</span>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Schweinsbraten</span>
-          </div>
         </div>
 
         {/* Auszeichnungen (Ämter groß) und Serie */}

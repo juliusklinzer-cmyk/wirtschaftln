@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { Klappe } from '@/components/domain/ZuErledigen';
+import { SerienFlamme } from './SerienFlamme';
 
 const kachelStil: React.CSSProperties = {
   minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, padding: '13px 14px 14px', boxSizing: 'border-box',
@@ -14,7 +15,7 @@ const kachelStil: React.CSSProperties = {
 };
 
 function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zeile, zeileFarbe = 'var(--ink-500)', pfeil }: {
-  eyebrow: string; zahl: string; vor?: string; nach?: string; zahlFarbe?: string; zeile?: string; zeileFarbe?: string; pfeil: React.ReactNode;
+  eyebrow: string; zahl: string; vor?: string; nach?: string; zahlFarbe?: string; zeile?: React.ReactNode; zeileFarbe?: string; pfeil: React.ReactNode;
 }) {
   return (
     <>
@@ -81,7 +82,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
           <KachelInhalt
             eyebrow="Deine Serie"
             zahl={String(serie.laeuft)}
-            zeile={serie.rekord > 0 ? `Rekord 🔥 ${serie.rekord}` : undefined}
+            zeile={serie.rekord > 0 ? <>Rekord <SerienFlamme size={13} /> {serie.rekord}</> : undefined}
             pfeil={pfeilRechts}
           />
         </Link>

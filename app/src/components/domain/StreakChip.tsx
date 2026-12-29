@@ -1,3 +1,4 @@
+import { SerienFlamme } from './SerienFlamme';
 /**
  * Serien-Anzeige wie im Design-Prototyp (RanglisteScreen.jsx):
  * 🔥 positive Serie · 🥶 negative Serie (ab 2 Fehltagen in Folge) ·
@@ -38,10 +39,10 @@ export function StreakChip({
         whiteSpace: 'nowrap',
       }}
     >
-      <span>{icon}</span>
+      {positiv && !wackelt ? <SerienFlamme size={size === 'sm' ? 12 : 13} /> : <span>{icon}</span>}
       {label}
       {bestStreak != null && bestStreak > 0 && (
-        <span style={{ fontWeight: 600, color: 'var(--ink-300)' }}>· Rekord 🔥 {bestStreak}</span>
+        <span style={{ fontWeight: 600, color: 'var(--ink-300)' }}>· Rekord <SerienFlamme size={11} /> {bestStreak}</span>
       )}
     </span>
   );

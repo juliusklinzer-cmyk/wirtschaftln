@@ -15,6 +15,7 @@ import { anzeigeName } from '@/lib/namen';
 import { getAktiveMitglieder, getPraesidentId, getKassenwartId, getVergabeStand } from '@/lib/queries';
 import { katalog, regelZusammenfassung } from '@/lib/strafen-regeln';
 import { stammtischRekorde } from '@/lib/rekorde';
+import { SerienFlamme } from '@/components/domain/SerienFlamme';
 import { eingeladenVon } from '@/lib/verzeichnis';
 import { bierLogo } from '@/lib/biersorten';
 import { datumKurz } from '@/lib/format';
@@ -220,7 +221,7 @@ export default async function StammtischPage() {
                       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-900)' }}>{r.titel}</span>
                       {r.wer && <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.35, color: 'var(--ink-500)' }}>{r.wer}</span>}
                     </span>
-                    <span className="wn-tnum wn-zahl" style={{ flex: 'none', fontSize: 16, fontWeight: 800, color: 'var(--navy)' }}>{r.wert}</span>
+                    <span className="wn-tnum wn-zahl" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 16, fontWeight: 800, color: 'var(--navy)' }}>{r.titel === 'Längste Serie' && <SerienFlamme size={16} />}{r.wert}</span>
                   </div>
                 ))}
               </div>

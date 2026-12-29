@@ -42,7 +42,7 @@ export function ErledigenPunkt({
   titel, unter, zahl, rot = false, aktion, href, onClick, nachher = null, children, aktiv = true, erledigt = 'Erledigt', startOffen = false, gesperrt = false, offen: offenVonAussen, onOffen, ankerId,
 }: {
   titel: string;
-  unter?: string;
+  unter?: React.ReactNode;
   /** Zahl oder Betrag rechts („2“, „4,00 €“), schlichter Text */
   zahl?: string | number;
   /** Betrag in Rot (Strafen) */

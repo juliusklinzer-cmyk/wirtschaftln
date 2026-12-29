@@ -1,12 +1,3 @@
-import { BeerStein } from '@phosphor-icons/react/dist/ssr/BeerStein';
-import { BeerBottle } from '@phosphor-icons/react/dist/ssr/BeerBottle';
-import { BowlFood } from '@phosphor-icons/react/dist/ssr/BowlFood';
-import { Tree } from '@phosphor-icons/react/dist/ssr/Tree';
-import { HouseLine } from '@phosphor-icons/react/dist/ssr/HouseLine';
-import { SoccerBall } from '@phosphor-icons/react/dist/ssr/SoccerBall';
-import { MapPin } from '@phosphor-icons/react/dist/ssr/MapPin';
-import { Cards } from '@phosphor-icons/react/dist/ssr/Cards';
-import { bierLogo } from '@/lib/biersorten';
 
 export type SteckbriefDaten = {
   herkunft: string | null;
@@ -40,51 +31,39 @@ export function WeisswurstIcon({ size = 21 }: { size?: number }) {
   );
 }
 
-function Logo({ src, size = 24 }: { src: string; size?: number }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" style={{ width: size, height: size, objectFit: 'contain', flex: 'none' }} />
-  );
-}
-
 /**
- * Der bayrische Steckbrief eines Spezls (Profil-Redesign 1a, 14.10.2026):
- * oben der Spruch kursiv, dann Zeilen mit Icon in Gold, Begriff links in
- * Grau, Wert fett mit Logo wo's eins gibt. Zeigt nur, was ausgefüllt ist.
+ * Der Steckbrief eines Spezls (überarbeitet 29.12.2026): oben der Spruch, darunter
+ * ein ruhiges Raster aus Begriff und Wert. Keine Icons, keine Logos, eine Schrift.
+ * Zeigt nur, was ausgefüllt ist.
  */
-export function Steckbrief({ daten, logos = true, mitHerkunft = true }: { daten: SteckbriefDaten; /** Brauerei-Logos (nur Gründer) */ logos?: boolean; /** Viertel als Zeile (im Profil steht's scho im Kopf) */ mitHerkunft?: boolean }) {
+export function Steckbrief({ daten, mitHerkunft = true }: { daten: SteckbriefDaten; /** früher Brauerei-Logos, wird nicht mehr gezeigt */ logos?: boolean; /** Viertel als Feld (im Profil steht's scho im Kopf) */ mitHerkunft?: boolean }) {
   if (steckbriefLeer(daten)) return null;
-  const ikon = { size: 20, color: 'var(--gold-700)', style: { width: 22, flex: 'none' } as React.CSSProperties };
-  const zeilen: Array<{ icon: React.ReactNode; logo?: string | null; label: string; wert: string }> = [];
-  if (mitHerkunft && daten.herkunft) zeilen.push({ icon: <MapPin {...ikon} />, label: 'Viertel', wert: daten.herkunft });
-  if (daten.lieblingsbier) zeilen.push({ icon: <BeerStein {...ikon} />, logo: logos ? bierLogo(daten.lieblingsbier) : null, label: 'Helles', wert: daten.lieblingsbier });
-  if (daten.lieblingsweissbier) zeilen.push({ icon: <BeerBottle {...ikon} />, logo: logos ? bierLogo(daten.lieblingsweissbier) : null, label: 'Weißbier', wert: daten.lieblingsweissbier });
-  if (daten.leibspeise) zeilen.push({ icon: <BowlFood {...ikon} />, label: 'Leibspeise', wert: daten.leibspeise });
-  if (daten.weisswuerste != null) zeilen.push({ icon: <WeisswurstIcon />, label: 'Weißwurst', wert: `${daten.weisswuerste} Stück` });
-  if (daten.lieblingsbiergarten) zeilen.push({ icon: <Tree {...ikon} />, label: 'Biergarten', wert: daten.lieblingsbiergarten });
-  if (daten.lieblingswirtshaus) zeilen.push({ icon: <HouseLine {...ikon} />, label: 'Wirtshaus', wert: daten.lieblingswirtshaus });
-  if (daten.verein === 'bayern' || daten.verein === 'sechzig') {
-    zeilen.push({ icon: <SoccerBall {...ikon} />, logo: daten.verein === 'bayern' ? '/brand/vereine/fcb.png' : '/brand/vereine/1860.png', label: 'Verein', wert: daten.verein === 'bayern' ? 'FC Bayern' : 'TSV 1860' });
-  } else if (daten.verein) {
-    zeilen.push({ icon: <SoccerBall {...ikon} />, label: 'Verein', wert: daten.verein });
-  }
-  if (daten.schafkopfer) zeilen.push({ icon: <Cards {...ikon} />, logo: '/brand/vereine/eichel.png', label: 'Schafkopf', wert: 'Ja' });
+  const felder: Array<{ label: string; wert: string }> = [];
+  if (mitHerkunft && daten.herkunft) felder.push({ label: 'Viertel', wert: daten.herkunft });
+  if (daten.lieblingsbier) felder.push({ label: 'Helles', wert: daten.lieblingsbier });
+  if (daten.lieblingsweissbier) felder.push({ label: 'Weißbier', wert: daten.lieblingsweissbier });
+  if (daten.leibspeise) felder.push({ label: 'Leibspeise', wert: daten.leibspeise });
+  if (daten.weisswuerste != null) felder.push({ label: 'Weißwürste', wert: `${daten.weisswuerste} Stück` });
+  if (daten.lieblingsbiergarten) felder.push({ label: 'Biergarten', wert: daten.lieblingsbiergarten });
+  if (daten.lieblingswirtshaus) felder.push({ label: 'Wirtshaus', wert: daten.lieblingswirtshaus });
+  if (daten.verein) felder.push({ label: 'Verein', wert: daten.verein === 'bayern' ? 'FC Bayern' : daten.verein === 'sechzig' ? 'TSV 1860' : daten.verein });
+  if (daten.schafkopfer) felder.push({ label: 'Schafkopf', wert: 'Ja' });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '6px 0' }}>
       {daten.beschreibung && (
-        <span style={{ fontSize: 14, fontWeight: 600, fontStyle: 'italic', lineHeight: 1.55, color: 'var(--ink-700)', overflowWrap: 'anywhere', padding: '12px 0', borderBottom: zeilen.length ? '1px solid var(--ink-50)' : 'none' }}>„{daten.beschreibung}“</span>
+        <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-900)', overflowWrap: 'anywhere', paddingBottom: felder.length ? 14 : 0, borderBottom: felder.length ? '1px solid var(--ink-50)' : 'none' }}>„{daten.beschreibung}“</span>
       )}
-      {zeilen.map((z, i) => (
-        <div key={z.label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: i === zeilen.length - 1 ? '12px 0 2px' : '12px 0', borderBottom: i < zeilen.length - 1 ? '1px solid var(--ink-50)' : 'none' }}>
-          {z.icon}
-          <span style={{ width: 96, flex: 'none', fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>{z.label}</span>
-          <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: 'var(--ink-900)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            {z.logo && <Logo src={z.logo} />}
-            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{z.wert}</span>
-          </span>
-        </div>
-      ))}
+      {felder.length > 0 && (
+        <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px 16px' }}>
+          {felder.map((f) => (
+            <div key={f.label} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <dt style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>{f.label}</dt>
+              <dd style={{ margin: 0, fontSize: 15, fontWeight: 700, lineHeight: 1.3, color: 'var(--ink-900)', overflowWrap: 'anywhere' }}>{f.wert}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

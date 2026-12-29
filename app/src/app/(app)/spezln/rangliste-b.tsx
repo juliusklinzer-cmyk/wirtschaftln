@@ -400,9 +400,8 @@ export function SpezlDetail({
 
         {/* Zahlen: 3 Spalten, der Braten steht mit im Raster */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', overflow: 'hidden' }}>
-          {stats.map(([icon, wert, label], i) => (
+          {stats.map(([, wert, label], i) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '14px 4px', gridColumn: i === stats.length - 1 && restSpalten ? `span ${restSpalten + 1}` : undefined, borderLeft: i % 3 ? '1px solid var(--ink-50)' : 'none', borderTop: i >= 3 ? '1px solid var(--ink-50)' : 'none' }}>
-              <Icon name={icon} size={19} color="var(--ink-300)" />
               <span className="wn-tnum wn-zahl" style={{ fontSize: 22, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{wert}</span>
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>{label}</span>
             </div>

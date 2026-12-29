@@ -13,9 +13,23 @@ export type AuszeichnungBadge = { key: string; slug: string | null; icon: string
 
 const karteStil: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 20, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)' };
 
+function Kachel({ name, unter, onClick, children }: { name: string; unter: string; onClick?: () => void; children: React.ReactNode }) {
+  const inhalt = (
+    <>
+      {children}
+      <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.2, color: 'var(--navy)', overflowWrap: 'anywhere' }}>{name}</span>
+      <span style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.3, color: 'var(--ink-500)' }}>{unter}</span>
+    </>
+  );
+  const stil: React.CSSProperties = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center', minWidth: 0, padding: 0, border: 'none', background: 'none', fontFamily: 'inherit' };
+  return onClick
+    ? <button type="button" onClick={onClick} className="wn-press" style={{ ...stil, cursor: 'pointer' }}>{inhalt}</button>
+    : <div style={stil}>{inhalt}</div>;
+}
+
 /**
  * Auszeichnungen und Serie (eigenes Profil und Spezl-Detail im Rang):
- * Ämter groß mit Patron, darunter die Saison-Badges, dann die Serie mit
+ * Ämter und Saison-Badges in einem ruhigen Raster (29.12.2026), dann die Serie mit
  * allen Abzeichen (grau = no ned gschafft), aktueller Serie und Rekord.
  */
 export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo }: { aemter: AmtKurz[]; badges: AuszeichnungBadge[]; streak: number; bestStreak: number; /** eigenes Profil: „Du“-Texte */ du: boolean; onInfo?: (key: string) => void }) {
@@ -27,34 +41,26 @@ export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo 
       {(aemter.length > 0 || badges.length > 0) && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <HoamTitel>Auszeichnungen</HoamTitel>
-          <div style={{ ...karteStil, padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Ein Raster, eine Schrift: Ämter zuerst, dann die Saison-Badges. Details stehen im Info-Blatt beim Antippen. */}
+          <div style={{ ...karteStil, padding: '16px 10px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '18px 6px' }}>
             {aemter.map((a) => {
               const key = amtKey(a.titel);
               const klickbar = !!(onInfo && key);
               return (
-                <div key={a.titel} onClick={klickbar ? () => onInfo!(key!) : undefined} style={{ display: 'flex', gap: 14, alignItems: 'center', cursor: klickbar ? 'pointer' : 'default' }}>
+                <Kachel key={a.titel} name={a.titel} unter="Amt" onClick={klickbar ? () => onInfo!(key!) : undefined}>
                   {a.slug ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/brand/badges/${a.slug}.png`} alt={a.patron ?? a.titel} style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', border: '2.5px solid var(--gold-bright)', boxShadow: 'var(--sh-gold)', flex: 'none' }} />
+                    <img src={`/brand/badges/${a.slug}.png`} alt="" style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
                   ) : (
-                    <span style={{ width: 96, height: 96, flex: 'none', borderRadius: '50%', background: 'var(--grad-gold)', border: '2.5px solid var(--gold-bright)', boxShadow: 'var(--sh-gold)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}>{a.icon}</span>
+                    <span style={{ width: 72, height: 72, flex: 'none', borderRadius: '50%', background: 'var(--ink-50)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 34 }}>{a.icon}</span>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                    <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>{a.titel}</span>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Amt in dieser Saison</span>
-                    {a.patron && <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Patron · {a.patron}</span>}
-                  </div>
-                </div>
+                </Kachel>
               );
             })}
-            {badges.map((b, i) => (
-              <div key={b.key} onClick={onInfo ? () => onInfo(b.key) : undefined} style={{ display: 'flex', gap: 14, alignItems: 'center', cursor: onInfo ? 'pointer' : 'default', paddingTop: i === 0 && aemter.length > 0 ? 16 : 0, borderTop: i === 0 && aemter.length > 0 ? '1px solid var(--ink-50)' : 'none' }}>
-                <BadgeBild slug={b.slug} icon={b.icon} name={b.name} size={96} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                  <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--navy)' }}>{b.name}</span>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>Saison-Badge · {b.tag}</span>
-                </div>
-              </div>
+            {badges.map((b) => (
+              <Kachel key={b.key} name={b.name} unter={b.tag} onClick={onInfo ? () => onInfo(b.key) : undefined}>
+                <BadgeBild slug={b.slug} icon={b.icon} name={b.name} size={72} />
+              </Kachel>
             ))}
           </div>
         </section>

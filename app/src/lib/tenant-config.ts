@@ -22,6 +22,8 @@ export type { PublicTenantConfig, TenantFeatures, TenantGeo } from '@/lib/tenant
 export type TenantConfig = PublicTenantConfig & {
   /** Erstes Jahr der Saison-Zählung (Gründer: 2022, kalibriert auf „Saison 9 · Frühjahr 2026") */
   saisonEpocheJahr: number;
+  /** Eine Saison pro Kalenderjahr oder zwei Halbjahre (Frühjahr, Herbst) */
+  saisonLaenge: 'jahr' | 'halbjahr';
   /** Logo als PNG-Data-URL (512×512), bleibt serverseitig — der Client kriegt logoUrl */
   logo: string | null;
   /** Vom Admin abgeschaltete Ämter/Badges (Keys wie 'taxler', 'amt:kassenwart') */
@@ -51,6 +53,7 @@ type ConfigJson = Partial<{
   hoibePreisCents: number;
   strafeFehlenCents: number | null;
   saisonEpocheJahr: number;
+  saisonLaenge: 'jahr' | 'halbjahr';
   geo: TenantGeo | null;
   features: Partial<TenantFeatures>;
   orgaVorrangTage: number;
@@ -91,6 +94,7 @@ export function parseTenantConfig(gruppe: Gruppe): TenantConfig {
     stammhausWirtshausId: c.stammhausWirtshausId ?? null,
     bierName: c.bierName?.trim() || 'Augustiner Hell',
     saisonEpocheJahr: Number.isInteger(epoche) ? epoche : gruender ? 2022 : new Date(gruppe.createdAt).getFullYear(),
+    saisonLaenge: c.saisonLaenge === 'jahr' || c.saisonLaenge === 'halbjahr' ? c.saisonLaenge : gruender ? 'jahr' : 'halbjahr',
     geo: c.geo === undefined ? (gruender ? MUENCHEN_GEO : null) : c.geo,
     features,
     orgaVorrangTage: Number.isInteger(c.orgaVorrangTage) && (c.orgaVorrangTage as number) >= 0 && (c.orgaVorrangTage as number) <= 14 ? (c.orgaVorrangTage as number) : 5,
@@ -125,8 +129,9 @@ export function tenantConfig(): TenantConfig {
 
 /** Der Teil, der als Props an Client-Komponenten darf (siehe TenantProvider). */
 export function publicTenantConfig(): PublicTenantConfig {
-  const { saisonEpocheJahr: _epoche, logo: _logo, auszeichnungenAus: _aus, praesidentModus: _modus, praesidentWahlZeit: _zeit, weihnachtsTokenJahr: _weihnachten, pflichten: _pflichten, pflichtenJahr: _pflichtenJahr, kodex: _kodex, ...rest } = tenantConfig();
+  const { saisonEpocheJahr: _epoche, saisonLaenge: _laenge, logo: _logo, auszeichnungenAus: _aus, praesidentModus: _modus, praesidentWahlZeit: _zeit, weihnachtsTokenJahr: _weihnachten, pflichten: _pflichten, pflichtenJahr: _pflichtenJahr, kodex: _kodex, ...rest } = tenantConfig();
   void _weihnachten;
+  void _laenge;
   void _pflichten;
   void _pflichtenJahr;
   void _kodex;

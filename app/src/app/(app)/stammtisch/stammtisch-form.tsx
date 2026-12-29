@@ -25,6 +25,8 @@ export type StammtischWerte = {
   doppelOrga: boolean;
   /** Reihum: Tage Vorrang für alle, die noch nicht dran waren */
   orgaVorrangTage?: number;
+  /** Eine Saison pro Jahr oder zwei Halbjahre, undefined = Feld ned zeigen */
+  saisonLaenge?: 'jahr' | 'halbjahr';
   /** Ämter & Badges zum An- und Abschalten */
   auszeichnungen: AuszeichnungWahl[];
   /** Präsident nach WP oder gewählt, undefined = Feld ned zeigen (nur der Admin stellt’s um) */
@@ -107,6 +109,16 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
           <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Vorrang, danach frei für alle</span>
           <select name="orgaVorrangTage" value={vorrangTage} onChange={(e) => setVorrangTage(Number(e.target.value))} style={{ minHeight: 44, padding: '0 12px', border: '1.5px solid var(--ink-200)', borderRadius: 'var(--r-md)', background: 'var(--weiss)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--ink-900)' }}>
             {[0, 3, 4, 5, 7, 10, 14].map((n) => <option key={n} value={n}>{n === 0 ? 'kein Vorrang' : `${n} Tage`}</option>)}
+          </select>
+        </label>
+      )}
+
+      {werte.saisonLaenge && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 4px' }}>
+          <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Saison</span>
+          <select name="saisonLaenge" defaultValue={werte.saisonLaenge} style={{ minHeight: 44, padding: '0 12px', border: '1.5px solid var(--ink-200)', borderRadius: 'var(--r-md)', background: 'var(--weiss)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--ink-900)' }}>
+            <option value="jahr">Ganzes Jahr</option>
+            <option value="halbjahr">Frühjahr und Herbst</option>
           </select>
         </label>
       )}

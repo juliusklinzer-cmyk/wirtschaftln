@@ -113,6 +113,7 @@ export default async function VerzeichnisDetailPage({ params }: { params: Promis
                 schnaps: config.features.schnaps,
                 doppelOrga: config.features.doppelOrga,
                 orgaVorrangTage: config.orgaVorrangTage,
+                saisonLaenge: config.saisonLaenge,
                 auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),
                 praesidentModus: config.praesidentModus,
                 praesidentWahlZeit: config.praesidentWahlZeit,

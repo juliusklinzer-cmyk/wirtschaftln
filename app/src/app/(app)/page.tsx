@@ -129,7 +129,7 @@ export default async function HomePage() {
     const urkundeBasis = {
       stammtisch: /stammtisch/i.test(config.name) ? config.name : `Stammtisch ${config.name}`,
       name: urkundenName(me) ?? anzeigeName(me),
-      saison: `${saisonAbend.label.includes('Herbst') ? 'Herbst' : 'Frühjahrs'}-Saison ${saisonAbend.jahr}`,
+      saison: saisonAbend.urkunde,
       praesident: nameVon(standNach.get('amt:praesident') ?? null),
       datum: abendDatum.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
       ort: config.stadt,

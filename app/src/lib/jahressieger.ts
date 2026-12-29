@@ -3,7 +3,8 @@ import { db, jahressieger, termine, runWithTenant } from '@/lib/db';
 import { alleGruppen } from '@/lib/db/directory';
 import { getAemter, getStats, getVergabeStand, type MitgliedStats } from '@/lib/queries';
 import { AEMTER_INFO, saisonBadges } from '@/lib/badges';
-import { auszeichnungAn } from '@/lib/tenant-config';
+import { auszeichnungAn, tenantConfig } from '@/lib/tenant-config';
+import { letzteSaisonStart } from '@/lib/saison';
 import { berlinTag } from '@/lib/punkte';
 import { pushAnAlle } from '@/lib/push';
 import { newId, nowIso } from '@/lib/ids';
@@ -41,9 +42,9 @@ export function letzteVergabe(): { jahr: number; am: string } | null {
   return z ? { jahr: z.jahr, am: z.createdAt } : null;
 }
 
-/** Wer hält was am Jahresende? Herbst-Saison bis Silvester, plus der Kassenwart des Jahres. */
+/** Wer hält was am Jahresende? Die Saison, die an Silvester endet (Jahr oder Herbst), plus der Kassenwart des Jahres. */
 export function jahresStand(jahr: number): Map<string, string> {
-  const stand = getVergabeStand(undefined, { abDatum: `${jahr}-07-01`, bisDatum: `${jahr}-12-31` });
+  const stand = getVergabeStand(undefined, { abDatum: letzteSaisonStart(jahr), bisDatum: `${jahr}-12-31` });
   if (auszeichnungAn('amt:kassenwart')) {
     const kassenwart = getAemter(String(jahr)).find(({ amt }) => amt.titel.startsWith('Kassenwart'))?.amt.memberId;
     if (kassenwart) stand.set('amt:kassenwart', kassenwart);
@@ -96,14 +97,14 @@ export function siegerUrkundeGrund(key: string, wert: number | null, jahr: numbe
     'amt:praesident': 'Wirtschaftln-Punkte', 'amt:schriftfuehrer': 'Abende zsammgschriebn',
   };
   if (wert && key === 'alterPeter') return `Für ${wert} Stammtische am Stück, gehalten bis Silvester ${jahr}.`;
-  if (wert && zahl[key]) return `Für ${wert} ${zahl[key]} in der Herbst-Saison, gehalten bis Silvester ${jahr}.`;
+  if (wert && zahl[key]) return `Für ${wert} ${zahl[key]} in der ${tenantConfig().saisonLaenge === 'jahr' ? 'Saison' : 'Herbst-Saison'}, gehalten bis Silvester ${jahr}.`;
   return `${ersatz} Gehalten bis Silvester ${jahr}.`;
 }
 
 /** Festschreiben (idempotent): gibt die Zahl der neu eingetragenen Sieger zurück. */
 export function jahressiegerFestschreiben(jahr: number): number {
   const jetzt = nowIso();
-  const stats = getStats({ abDatum: `${jahr}-07-01`, bisDatum: `${jahr}-12-31` });
+  const stats = getStats({ abDatum: letzteSaisonStart(jahr), bisDatum: `${jahr}-12-31` });
   let neu = 0;
   for (const [key, memberId] of jahresStand(jahr)) {
     if (!memberId || !siegerMeta(key)) continue;

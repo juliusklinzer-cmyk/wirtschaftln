@@ -10,7 +10,7 @@
  *   Jeder bewertet für sich, der Abend-Schnitt entsteht aus allen Einzel-
  *   Bewertungen (Kaisi/Brodn nur aus denen, die probiert haben).
  *
- *   Serie: fest je Abend verbucht (2. Besuch in Folge +1, 3. +2, … höchstens +5) —
+ *   Serie: fest je Abend verbucht (2. Besuch in Folge +1, 3. +2, … ab 2027 höchstens +5) —
  *   a Riss löscht nix rückwirkend. Fehlen: abgsagt 0/−1/−5/−10 (gedeckelt),
  *   unentschuldigt −5/−10/−15 (gedeckelt, ab dem 3. Strafrunde + „wackelt").
  */
@@ -33,10 +33,15 @@ export const PTS = {
 /** Ab so vielen unentschuldigten Fehlterminen in Folge „wackelt" ein Spezl (beim 3. gibt's die Strafrunde). */
 export const WACKELT_AB_UNENTSCHULDIGT = 3;
 
-/** Serienbonus des jeweiligen Abends: 1. Besuch 0, 2. in Folge +1, 3. +2, … höchstens +5 je Abend (Julius 29.12.2026), für immer verbucht. */
+/** Serienbonus des jeweiligen Abends: 1. Besuch 0, 2. in Folge +1, 3. +2, … für immer verbucht.
+ * Für Abende ab 2027 höchstens +5 (Julius 29.12.2026), davor ohne Deckel. Ohne Datum gilt die neue Regel. */
 export const SERIENBONUS_MAX = 5;
-export function anwesenheitsBonus(besucheInFolge: number): number {
-  return Math.min(SERIENBONUS_MAX, Math.max(0, besucheInFolge - 1));
+/** Neue Punkte-Regeln (Serien-Deckel, Orga fest +2 und bis +3 nach Sternen) gelten für Abende ab diesem Tag. */
+export const REGELN_2027_AB = '2027-01-01';
+const neueRegeln = (datum?: string) => datum === undefined || datum >= REGELN_2027_AB;
+export function anwesenheitsBonus(besucheInFolge: number, datum?: string): number {
+  const roh = Math.max(0, besucheInFolge - 1);
+  return neueRegeln(datum) ? Math.min(SERIENBONUS_MAX, roh) : roh;
 }
 
 /** Abzug am n-ten entschuldigten (= abgsagten) Fehltermin in Folge: 0 / −1 / −5 / −10 (gedeckelt). */
@@ -54,9 +59,16 @@ export function unentschuldigtMalus(n: number): number {
   return -15;
 }
 
-/** Orga-WP: kaufmännisch gerundeter Sterne-Schnitt des Abends, 0–5 (ohne Bewertung 0). */
-export function orgaPunkte(schnitt: number): number {
-  if (!Number.isFinite(schnitt) || schnitt <= 0) return 0;
+/**
+ * Orga-WP. Abende ab 2027: fest +2 fürs Übernehmen, dazu bis +3 nach dem Sterne-Schnitt
+ * (ohne Bewertung bleibt es bei +2). Davor: gerundeter Sterne-Schnitt 0–5, ohne Bewertung 0.
+ */
+export const ORGA_FEST = 2;
+export const ORGA_STERNE_MAX = 3;
+export function orgaPunkte(schnitt: number, datum?: string): number {
+  const bewertet = Number.isFinite(schnitt) && schnitt > 0;
+  if (neueRegeln(datum)) return ORGA_FEST + (bewertet ? Math.max(0, Math.min(ORGA_STERNE_MAX, Math.round((schnitt / 5) * ORGA_STERNE_MAX))) : 0);
+  if (!bewertet) return 0;
   return Math.max(0, Math.min(PTS.orgaMax, Math.round(schnitt)));
 }
 

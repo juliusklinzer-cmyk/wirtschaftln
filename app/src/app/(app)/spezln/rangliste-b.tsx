@@ -352,7 +352,7 @@ export function SpezlDetail({
 }) {
   const rangFarbe = RANG_FARBE[rank] ?? { bg: 'var(--weiss)', fg: 'var(--navy)' };
   const stats: Array<[string, number, string]> = [
-    ['beer', s.hoiben, 'Bier'],
+    ['beer', s.hoiben, 'Hoibe'],
     ...(s.schnaps > 0 ? ([['wine', s.schnaps, 'Schnaps']] as Array<[string, number, string]>) : []),
     ['taxi', s.taxi, 'Taxler'],
     ['pin', s.wirtshaeuser, 'Wirtshäuser'],

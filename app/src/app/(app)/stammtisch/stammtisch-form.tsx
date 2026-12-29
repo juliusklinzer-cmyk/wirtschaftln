@@ -23,6 +23,8 @@ export type StammtischWerte = {
   schnaps: boolean;
   /** Derf einer mehrmals hintereinander organisieren? */
   doppelOrga: boolean;
+  /** Reihum: Tage Vorrang für alle, die noch nicht dran waren */
+  orgaVorrangTage?: number;
   /** Ämter & Badges zum An- und Abschalten */
   auszeichnungen: AuszeichnungWahl[];
   /** Präsident nach WP oder gewählt, undefined = Feld ned zeigen (nur der Admin stellt’s um) */
@@ -43,6 +45,7 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
   const [bier, setBier] = useState(werte.bierName);
   const [schnaps, setSchnaps] = useState(werte.schnaps);
   const [doppelOrga, setDoppelOrga] = useState(werte.doppelOrga);
+  const [vorrangTage, setVorrangTage] = useState(werte.orgaVorrangTage ?? 5);
   const [aus, setAus] = useState<string[]>(() => werte.auszeichnungen.filter((a) => !a.an).map((a) => a.key));
   return (
     <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -93,12 +96,20 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', borderRadius: 'var(--r-md)' }}>
         <span style={{ fontSize: 26, flex: 'none', filter: doppelOrga ? 'none' : 'grayscale(1) opacity(0.5)' }}>🙋</span>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>Öfter hintereinander organisieren?</div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.4 }}>An: Jeder darf immer. Aus: Wer den letzten Abend organisiert hat, setzt einmal aus.</div>
+          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>Darf jeder immer organisieren?</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.4 }}>Aus: Es geht reihum. Wer noch nicht dran war, hat zuerst Vorrang.</div>
         </div>
         <input type="hidden" name="doppelOrga" value={doppelOrga ? 'on' : 'off'} />
         <Switch checked={doppelOrga} onChange={setDoppelOrga} tone="gold" />
       </div>
+      {!doppelOrga && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 4px' }}>
+          <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Vorrang, danach frei für alle</span>
+          <select name="orgaVorrangTage" value={vorrangTage} onChange={(e) => setVorrangTage(Number(e.target.value))} style={{ minHeight: 44, padding: '0 12px', border: '1.5px solid var(--ink-200)', borderRadius: 'var(--r-md)', background: 'var(--weiss)', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 700, color: 'var(--ink-900)' }}>
+            {[0, 3, 4, 5, 7, 10, 14].map((n) => <option key={n} value={n}>{n === 0 ? 'kein Vorrang' : `${n} Tage`}</option>)}
+          </select>
+        </label>
+      )}
 
       {werte.praesidentModus && <PraesidentModusWahl start={werte.praesidentModus} wahlZeit={werte.praesidentWahlZeit} spezln={werte.praesidentSpezln} praesidentId={werte.praesidentId} />}
 

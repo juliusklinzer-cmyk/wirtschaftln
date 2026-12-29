@@ -10,6 +10,7 @@ import {
   rechtzeitigAbgestimmt,
   bierdeckelOffen,
   berlinTag,
+  REGELN_2027_AB,
 } from '@/lib/punkte';
 import { nowIso } from '@/lib/ids';
 import { vergabeStand } from '@/lib/badges';
@@ -43,11 +44,33 @@ export function getLetzterAbgeschlossenerTermin() {
 }
 
 /**
- * Wer den letzten Stammtisch organisiert hat, setzt beim nächsten aus, außer
- * der Stammtisch erlaubt Doppel-Orga (Feature doppelOrga, WIR-046).
+ * Organisieren reihum (Julius 29.12.2026). Erlaubt der Stammtisch Doppel-Orga
+ * (Feature doppelOrga, WIR-046), darf jeder immer. Sonst haben in den ersten
+ * Tagen nach dem Anlegen des Termins (orgaVorrangTage) die Vorrang, die in der
+ * laufenden Runde noch nicht dran waren; danach ist die Orga frei für alle.
+ *
+ * Die Runde ergibt sich aus der Chronik: Wer organisiert, ist „dran gewesen“.
+ * Organisiert einer, der schon dran war, hat keiner mit Vorrang zugegriffen,
+ * also fängt mit ihm eine neue Runde an. Waren alle Aktiven dran, auch.
  */
-export function orgaMussAussetzen(memberId: string): boolean {
-  return !tenantConfig().features.doppelOrga && getLetzterAbgeschlossenerTermin()?.planerId === memberId;
+export function orgaStand(memberId: string, termin: { id: string; createdAt: string }): { darf: boolean; /** ISO-Tag, ab dem die Orga für alle frei ist (nur wenn gesperrt) */ freiAb: string | null } {
+  const config = tenantConfig();
+  const tage = config.orgaVorrangTage;
+  if (config.features.doppelOrga || tage <= 0) return { darf: true, freiAb: null };
+  const aktive = new Set(getAktiveMitglieder().map((m) => m.id));
+  let dran = new Set<string>();
+  const organisiert = db.select({ id: termine.id, planerId: termine.planerId }).from(termine).orderBy(asc(termine.datum)).all();
+  for (const t of organisiert) {
+    if (!t.planerId || t.id === termin.id) continue;
+    if (dran.has(t.planerId)) dran = new Set([t.planerId]);
+    else dran.add(t.planerId);
+    if ([...aktive].every((id) => dran.has(id))) dran = new Set();
+  }
+  if (!dran.has(memberId)) return { darf: true, freiAb: null };
+  const frei = new Date(`${berlinTag(termin.createdAt)}T12:00:00Z`);
+  frei.setUTCDate(frei.getUTCDate() + tage);
+  const freiAb = frei.toISOString().slice(0, 10);
+  return berlinTag(nowIso()) >= freiAb ? { darf: true, freiAb: null } : { darf: false, freiAb };
 }
 
 /**
@@ -294,6 +317,7 @@ function berechneStats(
   optionen?: { abDatum?: string; bisDatum?: string; ohneTerminId?: string },
   journal?: { memberId: string; posten: JournalPosten[] },
 ): MitgliedStats[] {
+  const ohneMinus = (optionen?.bisDatum ?? berlinTag(nowIso())) >= REGELN_2027_AB;
   const alleMitglieder = getAktiveMitglieder();
   // Chronologisch alt → neu, damit die Serien-Zähler sauber mitlaufen
   const chronologisch = db
@@ -323,7 +347,7 @@ function berechneStats(
   const orgaVon = new Map<string, number>();
   for (const t of chronologisch) {
     const werte = [...(byTermin.get(t.id)?.values() ?? [])].filter((b) => b.anwesend && b.sterne != null).map((b) => b.sterne!);
-    orgaVon.set(t.id, orgaPunkte(werte.length ? werte.reduce((a, b) => a + b, 0) / werte.length : 0));
+    orgaVon.set(t.id, orgaPunkte(werte.length ? werte.reduce((a, b) => a + b, 0) / werte.length : 0, t.datum));
   }
 
   // Strafenkatalog: Staffeln der festen Regeln, eingefrorene Buchungen
@@ -465,8 +489,8 @@ function berechneStats(
         unentschuldigtInFolge = 0;
         if (besuchtInFolge > bestStreak) bestStreak = besuchtInFolge;
         if (zaehlt) {
-          serienBonus += anwesenheitsBonus(besuchtInFolge);
-          buch(t.datum, anwesenheitsBonus(besuchtInFolge), `Serienbonus, ${besuchtInFolge}. Abend in Folge`, t.id);
+          serienBonus += anwesenheitsBonus(besuchtInFolge, t.datum);
+          buch(t.datum, anwesenheitsBonus(besuchtInFolge, t.datum), `Serienbonus, ${besuchtInFolge}. Abend in Folge`, t.id);
         }
       } else {
         besuchtInFolge = 0;
@@ -566,7 +590,8 @@ function berechneStats(
       streak,
       bestStreak,
       unentschuldigtStreak: unentschuldigtInFolge,
-      punkte: wirtschaftlnPunkte(komponenten),
+      // Ab 2027 fällt die Wertung nie unter 0 (Julius 29.12.2026); alte Stände (bisDatum davor) bleiben, wie sie waren
+      punkte: ohneMinus ? Math.max(0, wirtschaftlnPunkte(komponenten)) : wirtschaftlnPunkte(komponenten),
     };
   });
 }

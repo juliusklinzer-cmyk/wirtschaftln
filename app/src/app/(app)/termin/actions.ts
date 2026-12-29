@@ -6,7 +6,7 @@ import { anzeigeName } from '@/lib/namen';
 import { and, eq } from 'drizzle-orm';
 import { db, termine, votes, besuche, wirtshaeuser, pushSubscriptions, checkins, currentTenant, wirtshausBewertungen, erinnerungen, kasse } from '@/lib/db';
 import { getCurrentMember } from '@/lib/session';
-import { getAktiveMitglieder, nachtragsfristOffen, getPraesidentId, getBekannteWirtshaeuser, getNaechsterTermin, orgaMussAussetzen } from '@/lib/queries';
+import { getAktiveMitglieder, nachtragsfristOffen, getPraesidentId, getBekannteWirtshaeuser, getNaechsterTermin, orgaStand } from '@/lib/queries';
 import { abendRundenAufbauen } from '@/lib/abend';
 import { abendStrafenBuchen } from '@/lib/strafen';
 import { findeBekanntes } from '@/lib/wirtshaus-abgleich';
@@ -336,11 +336,10 @@ export async function abstimmen(terminId: string, wert: 'zu' | 'ab') {
 export type OrgaErgebnis = { ok: true } | { ok: false; meldung: string };
 
 /**
- * „I regle das!", sobald der Termin steht, derf sich JEDER den Organisator-
- * Posten schnappen (wer zuerst kommt, reglt's). Einzige Sperre: wer den
- * letzten Stammtisch organisiert hat, muss aussetzen, koa Doppel-Orga
- * hintereinander (von Julius am 29.08.2026 so festgelegt). Seit 17.12.2026
- * kann ein Stammtisch die Sperre abschalten (Feature doppelOrga, WIR-046).
+ * „I regle das!", sobald der Termin steht, schnappt sich den Organisator-
+ * Posten, wer zuerst kommt. Reihum (Julius 29.12.2026): in den ersten Tagen
+ * haben die Vorrang, die in der Runde noch nicht dran waren, danach ist die
+ * Orga frei für alle (siehe orgaStand). Mit doppelOrga (WIR-046) darf jeder immer.
  */
 export async function orgaSchnappen(terminId: string): Promise<OrgaErgebnis> {
   const me = await getCurrentMember();
@@ -349,8 +348,9 @@ export async function orgaSchnappen(terminId: string): Promise<OrgaErgebnis> {
   if (!termin) return { ok: false, meldung: 'Der Termin is nimmer da.' };
   if (termin.phase !== 'planung') return { ok: false, meldung: 'Der Termin is scho in der Reservierung, z’spät.' };
   if (termin.planerId) return { ok: false, meldung: 'Zu langsam, d’Orga hat sich scho wer gschnappt.' };
-  if (orgaMussAussetzen(me.id)) {
-    return { ok: false, meldung: 'Du hast grad erst organisiert, der Nächste is dran. Zwoamoi hintereinander gibt’s ned.' };
+  const stand = orgaStand(me.id, termin);
+  if (!stand.darf) {
+    return { ok: false, meldung: `Du warst schon dran. Ab ${datumLang(stand.freiAb!)} ist die Orga für alle frei.` };
   }
   db.update(termine).set({ planerId: me.id }).where(eq(termine.id, terminId)).run();
 

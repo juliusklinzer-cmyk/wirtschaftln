@@ -53,6 +53,7 @@ type ConfigJson = Partial<{
   saisonEpocheJahr: number;
   geo: TenantGeo | null;
   features: Partial<TenantFeatures>;
+  orgaVorrangTage: number;
   logo: string | null;
   auszeichnungenAus: string[];
   praesidentModus: PraesidentModus;
@@ -92,6 +93,7 @@ export function parseTenantConfig(gruppe: Gruppe): TenantConfig {
     saisonEpocheJahr: Number.isInteger(epoche) ? epoche : gruender ? 2022 : new Date(gruppe.createdAt).getFullYear(),
     geo: c.geo === undefined ? (gruender ? MUENCHEN_GEO : null) : c.geo,
     features,
+    orgaVorrangTage: Number.isInteger(c.orgaVorrangTage) && (c.orgaVorrangTage as number) >= 0 && (c.orgaVorrangTage as number) <= 14 ? (c.orgaVorrangTage as number) : 5,
     istGruender: gruender,
     logoUrl: logoUrlFuer(gruppe.id, logo),
     logo,

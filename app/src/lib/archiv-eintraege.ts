@@ -173,7 +173,7 @@ export function ladeArchivEintraege(meId: string): ArchivEintrag[] {
       datumLang: datumMitJahr(a.termin.datum),
       datumVoll: datumMittelMitJahr(a.termin.datum),
       abgeschlossenVon: nameVon(a.termin.abgeschlossenVon),
-      orgaWp: a.planer ? orgaPunkte(a.rating) : null,
+      orgaWp: a.planer ? orgaPunkte(a.rating, a.termin.datum) : null,
       organisator: a.planer ? { name: anzeigeName(a.planer), photoUrl: a.planer.photoUrl } : null,
       rating: blend(a.rating, a.ratingAnzahl, nach.map((n) => n.bewertung.sterne)),
       kaiser: blend(a.kaiser, a.kaiserAnzahl, nach.map((n) => n.bewertung.kaiserSterne).filter((s): s is number => s != null)),

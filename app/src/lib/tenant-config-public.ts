@@ -52,6 +52,8 @@ export type PublicTenantConfig = {
   bierName: string;
   geo: TenantGeo | null;
   features: TenantFeatures;
+  /** Organisieren reihum: so viele Tage haben die Vorrang, die noch nicht dran waren (0 = ohne Vorrang). Greift nur ohne doppelOrga. */
+  orgaVorrangTage: number;
   istGruender: boolean;
   /** Eigenes Logo: /logo/<slug>-<hash>.png (?s=Größe), null = Wirtschaftln-Wappen */
   logoUrl: string | null;

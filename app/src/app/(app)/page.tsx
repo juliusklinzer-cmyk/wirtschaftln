@@ -8,7 +8,7 @@ import {
   getStats,
   getOffeneStrafen,
   getLetzterAbgeschlossenerTermin,
-  orgaMussAussetzen,
+  orgaStand,
   getBesucheFuerTermin,
   getVergabeStand,
   getAktiveMitglieder,
@@ -355,8 +355,11 @@ export default async function HomePage() {
     let knopf: React.ReactNode = null;
     if (abstimmbar && !gestimmt) knopf = null;
     else if (planung && !termin.planerId) {
-      // 2a: Orga frei. Wer zuletzt organisiert hat, sieht keinen Knopf
-      knopf = orgaMussAussetzen(me.id) ? null : <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} />;
+      // 2a: Orga frei. Wer in der Runde schon dran war, sieht in den Vorrang-Tagen statt dem Knopf, ab wann er darf
+      const orga = orgaStand(me.id, termin);
+      knopf = orga.darf
+        ? <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} />
+        : <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: 'rgba(246,240,226,0.72)' }}>Du warst schon dran. Ab {datumMittel(orga.freiAb!)} ist die Orga für alle frei.</span>;
     } else if (planung && ichPlane) {
       knopf = stammhaus ? (
         /* 5b: Stammhaus steht schon drin, ein Tipp bestätigt den Tisch */

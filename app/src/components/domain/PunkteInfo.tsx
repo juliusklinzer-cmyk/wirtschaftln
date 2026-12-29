@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/ds';
 import { useTenantConfig } from '@/components/shell/TenantProvider';
-import { PTS, WACKELT_AB_UNENTSCHULDIGT, ABSCHLUSS_SPERRE_STUNDEN, SERIENBONUS_MAX, anwesenheitsBonus, entschuldigtMalus, unentschuldigtMalus } from '@/lib/punkte';
+import { PTS, WACKELT_AB_UNENTSCHULDIGT, ABSCHLUSS_SPERRE_STUNDEN, SERIENBONUS_MAX, ORGA_FEST, ORGA_STERNE_MAX, anwesenheitsBonus, entschuldigtMalus, unentschuldigtMalus } from '@/lib/punkte';
 
 const eu = (cents: number) => `${(cents / 100).toLocaleString('de-DE', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 /** Staffelwert beim n-ten Mal (letzter gilt ab da). */
@@ -17,7 +17,7 @@ const stufe = (staffel: number[], n: number) => (staffel.length ? staffel[Math.m
  */
 export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.ReactNode } = {}) {
   const [offen, setOffen] = useState(false);
-  const { strafen, features } = useTenantConfig();
+  const { strafen, features, orgaVorrangTage } = useTenantConfig();
   // Ohne Katalog-Daten (außerhalb vom App-Layout) die Standardwerte zeigen
   const u = strafen?.unentschuldigt ?? { aktiv: true, staffel: [1, 2, 3].map(unentschuldigtMalus), cents: 0, frist: 'bis zum Beginn', nichtEingetragenZusage: true };
   const e = strafen?.entschuldigt ?? { aktiv: true, staffel: [1, 2, 3, 4].map(entschuldigtMalus), cents: 0 };
@@ -69,7 +69,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
             </Karte>
 
             <Karte titel="Drumherum">
-              <Zeile text="Organisieren" unter="je nach Sterne-Schnitt des Abends" wp={`bis +${PTS.orgaMax}`} />
+              <Zeile text="Organisieren" unter={`+${ORGA_FEST} fest, bis +${ORGA_STERNE_MAX} nach Sternen`} wp={`bis +${ORGA_FEST + ORGA_STERNE_MAX}`} />
               <Zeile text="Nächsten Termin ausmachen" unter="und abhaken, wer da war" wp={`+${PTS.terminAusmachen}`} />
               <Zeile text="Rechtzeitig zu- oder absagen" unter="bis 3 Tage vorher" wp={`+${PTS.abstimmen}`} />
               <Zeile text="Den Abend bewerten" wp={`+${PTS.bewertung}`} />
@@ -117,10 +117,13 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
               </summary>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 16px 16px' }}>
                 <span style={klein}>
-                  Organisieren darf, wer mag{features.doppelOrga ? ', auch öfter hintereinander.' : '. Nur wer den letzten Stammtisch organisiert hat, setzt einmal aus.'}
+                  {features.doppelOrga || orgaVorrangTage <= 0
+                    ? 'Organisieren darf, wer mag, auch öfter hintereinander.'
+                    : `Organisieren geht reihum: Wer noch nicht dran war, hat ${orgaVorrangTage} Tage Vorrang. Danach darf jeder.`}
                 </span>
                 <span style={klein}>Jeder bewertet für sich, bis 7 Tage nach dem Abend. Aus allen Wertungen wird der Schnitt. Schmarrn und Braten bewertet nur, wer probiert hat.</span>
                 <span style={klein}>Einchecken geht ab 2 Stunden vor Beginn. Wer da war, wird frühestens {ABSCHLUSS_SPERRE_STUNDEN} Stunden nach Beginn abgehakt.</span>
+                <span style={klein}>Der Serien-Deckel und die Orga-Punkte gelten für Abende ab 2027.</span>
                 <span style={klein}>Die Saison zählt ab 1.7. und ab 1.1., die Serie läuft über die ganze Chronik. Die Ranglisten für Hoibe und Wirtshäuser sind eigene Wertungen ohne Punkte.</span>
               </div>
             </details>

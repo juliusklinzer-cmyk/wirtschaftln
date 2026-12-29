@@ -12,7 +12,7 @@ import {
   getBesucheFuerTermin,
   getKasseFuerTermin,
   getLetzterAbgeschlossenerTermin,
-  orgaMussAussetzen,
+  orgaStand,
   getOffeneWirtshaeuser,
   nachtragsfristOffen,
   getPraesidentId,
@@ -511,7 +511,8 @@ async function AktiverTermin({
 
   /* ---------- Vorher: Termin-Karte, Reservieren, Abstimmung, Organisation (1a, 2b–2e) ---------- */
   const offene = getOffeneWirtshaeuser();
-  const gesperrt = orgaMussAussetzen(meId);
+  const orga = orgaStand(meId, termin);
+  const gesperrt = !orga.darf;
   const anmeldungSchliessen = darfVerwalten && termin.phase === 'reserviert' && heuteTag ? phaseSetzen.bind(null, termin.id, 'heute') : null;
   const verschieben = darfVerwalten && !termin.erfasstVon
     ? { action: terminVerschieben.bind(null, termin.id), datum: termin.datum, zeit: termin.zeit, heute: berlinTag(nowIso()) }
@@ -628,7 +629,7 @@ async function AktiverTermin({
       {orgaFrei && gesperrt && (
         <Platz n={1}>
         <ZeilenKarte>
-          <Zeile titel="Diesmal organisiert ein anderer" untertitel="Du hast den letzten Abend organisiert" pfeil={false} letzte />
+          <Zeile titel="Du warst schon dran" untertitel={`Ab ${datumMittel(orga.freiAb!)} ist die Orga für alle frei`} pfeil={false} letzte />
         </ZeilenKarte>
         </Platz>
       )}

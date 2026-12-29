@@ -20,6 +20,7 @@ const FALLBACK: PublicTenantConfig = {
   bierName: 'Augustiner Hell',
   geo: MUENCHEN_GEO,
   features: GRUENDER_FEATURES,
+  orgaVorrangTage: 5,
   istGruender: true,
   logoUrl: null,
 };

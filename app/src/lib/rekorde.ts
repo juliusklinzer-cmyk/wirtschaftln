@@ -48,7 +48,7 @@ export function stammtischRekorde(): Rekord[] {
   const einzel = max(alleBesuche.filter((b) => abendVon.has(b.terminId)), (b) => b.hoiben);
   if (einzel && einzel.hoiben > 0) rekorde.push({ titel: 'Meiste Hoibe an einem Abend', wert: `${einzel.hoiben} Hoibe`, wer: `${name.get(einzel.memberId) ?? '?'} · ${wo(einzel.terminId) ?? ''}` });
   const serie = max(getStats(), (s) => s.bestStreak);
-  if (serie && serie.bestStreak > 1) rekorde.push({ titel: 'Längste Serie', wert: `${serie.bestStreak} Abende`, wer: anzeigeName(serie.member) });
+  if (serie && serie.bestStreak > 1) rekorde.push({ titel: 'Längste Serie', wert: `🔥 ${serie.bestStreak} Abende`, wer: anzeigeName(serie.member) });
   const bester = max(eintraege.filter(([, a]) => a.sterne.length >= 2), ([, a]) => a.sterne.reduce((x, y) => x + y, 0) / a.sterne.length);
   if (bester) {
     const schnitt = bester[1].sterne.reduce((x, y) => x + y, 0) / bester[1].sterne.length;

@@ -323,7 +323,7 @@ export function AemterUndBadges({
           {badgesRaster}
         </ErledigenPunkt>
         {ich && (
-          <ErledigenPunkt titel="Serien-Abzeichen" unter={`Dein Rekord: ${ich.allzeit.bestStreak} ${ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge`} zahl={`${ich.serien.length}/${SERIEN_ABZEICHEN.length}`}>
+          <ErledigenPunkt titel="Serien-Abzeichen" unter={`Dein Rekord: 🔥 ${ich.allzeit.bestStreak} ${ich.allzeit.bestStreak === 1 ? 'Abend' : 'Abende'} in Folge`} zahl={`${ich.serien.length}/${SERIEN_ABZEICHEN.length}`}>
             {serienRaster}
           </ErledigenPunkt>
         )}
@@ -383,7 +383,7 @@ export function SpezlDetail({
         </div>
         {(s.streak !== 0 || s.bestStreak > 0) && (
           <span className="wn-tnum" style={{ marginTop: 4, fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', color: 'var(--pergament)', whiteSpace: 'nowrap' }}>
-            {s.streak > 0 ? `${s.streak}er-Serie` : s.streak < 0 ? `${-s.streak}× gfehlt` : 'Koa Serie'} · Rekord {s.bestStreak}
+            {s.streak > 0 ? `${s.streak}er-Serie` : s.streak < 0 ? `${-s.streak}× gfehlt` : 'Koa Serie'} · Rekord 🔥 {s.bestStreak}
           </span>
         )}
       </div>

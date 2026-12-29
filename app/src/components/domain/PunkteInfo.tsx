@@ -73,7 +73,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
             </div>
 
             <Ueberschrift text="Die Serie" abstand />
-            <div style={erklaerText}>Ab dem zweiten Abend in Folge gibt’s je Abend einen Bonus, ohne Deckel, und er bleibt für immer. Ein Riss beendet nur die Serie.</div>
+            <div style={erklaerText}>Ab dem zweiten Abend in Folge gibt’s je Abend einen Bonus, höchstens +5, und er bleibt für immer. Ein Riss beendet nur die Serie.</div>
             <div style={{ display: 'flex', gap: 6 }}>
               {[2, 3, 5, 10].map((n) => (
                 <Kachel key={n} oben={n === 2 ? '2. in Folge' : `${n}.`} unten={`+${anwesenheitsBonus(n)}`} farbe="var(--erfolg)" />

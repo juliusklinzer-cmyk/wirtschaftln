@@ -41,7 +41,7 @@ export function StreakChip({
       <span>{icon}</span>
       {label}
       {bestStreak != null && bestStreak > 0 && (
-        <span style={{ fontWeight: 600, color: 'var(--ink-300)' }}>· Rekord {bestStreak}</span>
+        <span style={{ fontWeight: 600, color: 'var(--ink-300)' }}>· Rekord 🔥 {bestStreak}</span>
       )}
     </span>
   );

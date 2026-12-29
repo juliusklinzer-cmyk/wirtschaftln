@@ -81,7 +81,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
           <KachelInhalt
             eyebrow="Deine Serie"
             zahl={String(serie.laeuft)}
-            zeile={serie.rekord > 0 ? `Rekord ${serie.rekord}` : undefined}
+            zeile={serie.rekord > 0 ? `Rekord 🔥 ${serie.rekord}` : undefined}
             pfeil={pfeilRechts}
           />
         </Link>

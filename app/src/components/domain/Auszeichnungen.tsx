@@ -73,7 +73,10 @@ export function Auszeichnungen({ aemter, badges, streak, bestStreak, du, onInfo 
             </div>
             <span style={{ width: 1, background: 'var(--ink-100)' }} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-              <span className="wn-tnum wn-zahl" style={{ fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>{bestStreak}</span>
+              <span className="wn-tnum wn-zahl" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--navy)' }}>
+                {bestStreak > 0 && <Flame size={26} weight="fill" color="#E8833A" />}
+                {bestStreak}
+              </span>
               <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Rekord</span>
             </div>
           </div>

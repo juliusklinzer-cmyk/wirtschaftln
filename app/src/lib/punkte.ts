@@ -10,7 +10,7 @@
  *   Jeder bewertet für sich, der Abend-Schnitt entsteht aus allen Einzel-
  *   Bewertungen (Kaisi/Brodn nur aus denen, die probiert haben).
  *
- *   Serie: fest je Abend verbucht (2. Besuch in Folge +1, 3. +2, … ungedeckelt) —
+ *   Serie: fest je Abend verbucht (2. Besuch in Folge +1, 3. +2, … höchstens +5) —
  *   a Riss löscht nix rückwirkend. Fehlen: abgsagt 0/−1/−5/−10 (gedeckelt),
  *   unentschuldigt −5/−10/−15 (gedeckelt, ab dem 3. Strafrunde + „wackelt").
  */
@@ -33,9 +33,10 @@ export const PTS = {
 /** Ab so vielen unentschuldigten Fehlterminen in Folge „wackelt" ein Spezl (beim 3. gibt's die Strafrunde). */
 export const WACKELT_AB_UNENTSCHULDIGT = 3;
 
-/** Serienbonus des jeweiligen Abends: 1. Besuch 0, 2. in Folge +1, 3. +2, … (ungedeckelt, für immer verbucht). */
+/** Serienbonus des jeweiligen Abends: 1. Besuch 0, 2. in Folge +1, 3. +2, … höchstens +5 je Abend (Julius 29.12.2026), für immer verbucht. */
+export const SERIENBONUS_MAX = 5;
 export function anwesenheitsBonus(besucheInFolge: number): number {
-  return Math.max(0, besucheInFolge - 1);
+  return Math.min(SERIENBONUS_MAX, Math.max(0, besucheInFolge - 1));
 }
 
 /** Abzug am n-ten entschuldigten (= abgsagten) Fehltermin in Folge: 0 / −1 / −5 / −10 (gedeckelt). */

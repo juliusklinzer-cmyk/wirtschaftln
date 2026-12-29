@@ -70,7 +70,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
 
             <Karte titel="Drumherum">
               <Zeile text="Organisieren" unter={`+${ORGA_FEST} fest, bis +${ORGA_STERNE_MAX} nach Sternen`} wp={`bis +${ORGA_FEST + ORGA_STERNE_MAX}`} />
-              <Zeile text="Nächsten Termin ausmachen" unter="und abhaken, wer da war" wp={`+${PTS.terminAusmachen}`} />
+              <Zeile text="Nächsten Termin ausmachen" unter="und abhaken, wer da war. Zweimal in Folge zählt nur einmal" wp={`+${PTS.terminAusmachen}`} />
               <Zeile text="Rechtzeitig zu- oder absagen" unter="bis 3 Tage vorher" wp={`+${PTS.abstimmen}`} />
               <Zeile text="Den Abend bewerten" wp={`+${PTS.bewertung}`} />
               <Zeile text="Wirtshaus vorschlagen" unter={`noch mal +${PTS.vorschlagBesucht}, wenn ihr hingeht`} wp={`+${PTS.vorschlag}`} letzte />

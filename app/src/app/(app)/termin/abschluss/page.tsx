@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentMember, erzwingeProfil } from '@/lib/session';
 import { anzeigeName } from '@/lib/namen';
-import { getAktuellerTermin, getNaechsterTermin, getTerminMitWirtshaus, getVotesFuerTermin, getAktiveMitglieder, getBesucheFuerTermin, getStats, getPraesidentId } from '@/lib/queries';
-import { abschlussOffen } from '@/lib/punkte';
+import { getAktuellerTermin, getNaechsterTermin, getTerminMitWirtshaus, getVotesFuerTermin, getAktiveMitglieder, getBesucheFuerTermin, getStats, getPraesidentId, erfasserDavor } from '@/lib/queries';
+import { abschlussOffen, REGELN_2027_AB } from '@/lib/punkte';
 import { nowIso } from '@/lib/ids';
 import { datumKurz } from '@/lib/format';
 import { Icon } from '@/components/ds';
@@ -75,7 +75,7 @@ export default async function AbschlussPage() {
           stand: standVon(m.id),
         }))}
         naechsterTermin={!termin.erfasstVon && !getNaechsterTermin(termin)}
-        ersterErfasser={!termin.erfasstVon}
+        ersterErfasser={!termin.erfasstVon && !(termin.datum >= REGELN_2027_AB && erfasserDavor(termin.datum) === me.id)}
         mindestDatum={termin.datum}
         action={abschliessenUndZurueck.bind(null, termin.id)}
         strafen={{

@@ -8,6 +8,7 @@ import {
   getAktiveMitglieder,
   nachtragsfristOffen,
   getStrafenFuerTermin,
+  ausmachenOhnePunkte,
   type MitgliedStats,
   type getLetzterAbgeschlossenerTermin,
 } from '@/lib/queries';
@@ -82,7 +83,7 @@ export function letzterAbendDaten({
   if (dabei && meinBesuch!.hoiben > 0) posten.push([`${meinBesuch!.hoiben} Hoibe`, meinBesuch!.hoiben * PTS.hoibe]);
   if (dabei && meinBesuch!.taxi) posten.push(['Gfahren', PTS.taxi]);
   if (letzter.planerId === meId) posten.push(['Organisiert', orgaDelta]);
-  if (letzter.erfasstVon === meId) posten.push(['Nächsten Termin ausgemacht', PTS.terminAusmachen]);
+  if (letzter.erfasstVon === meId) { if (!ausmachenOhnePunkte().has(letzter.id)) posten.push(['Nächsten Termin ausgemacht', PTS.terminAusmachen]); }
   else if (!letzter.erfasstVon && letzter.abgeschlossenVon === meId) posten.push(['Abgschlossen', PTS.abschluss]);
   if (meineRunden > 0) posten.push([meineRunden === 1 ? 'Runde gschmissen' : `${meineRunden} Runden`, meineRunden * PTS.runde]);
   if (bewertungDelta !== 0) posten.push(['Abend bewertet', bewertungDelta]);

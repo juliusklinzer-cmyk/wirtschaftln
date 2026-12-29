@@ -313,11 +313,34 @@ export function getPunkteJournal(memberId: string, optionen?: { abDatum?: string
   });
 }
 
+/**
+ * Termine, bei denen „Nächsten Termin ausgemacht“ keine WP bringt: ab 2027, wenn
+ * derselbe das auch beim Abend davor gemacht hat (Julius 29.12.2026, Wunsch von
+ * Tag & Nacht: einer darf es immer machen, soll aber nicht jedes Mal Punkte holen).
+ */
+export function ausmachenOhnePunkte(): Set<string> {
+  const ohne = new Set<string>();
+  let davor: string | null = null;
+  for (const t of db.select().from(termine).orderBy(asc(termine.datum)).all()) {
+    if (!t.erfasstVon) continue;
+    if (t.erfasstVon === davor && t.datum >= REGELN_2027_AB) ohne.add(t.id);
+    davor = t.erfasstVon;
+  }
+  return ohne;
+}
+
+/** Wer hat beim Abend vor diesem Datum „Wer war da“ abgehakt und den Termin ausgemacht? */
+export function erfasserDavor(datum: string): string | null {
+  const davor = db.select().from(termine).orderBy(asc(termine.datum)).all().filter((t) => t.erfasstVon && t.datum < datum).pop();
+  return davor?.erfasstVon ?? null;
+}
+
 function berechneStats(
   optionen?: { abDatum?: string; bisDatum?: string; ohneTerminId?: string },
   journal?: { memberId: string; posten: JournalPosten[] },
 ): MitgliedStats[] {
   const ohneMinus = (optionen?.bisDatum ?? berlinTag(nowIso())) >= REGELN_2027_AB;
+  const ohneAusmachPunkte = ausmachenOhnePunkte();
   const alleMitglieder = getAktiveMitglieder();
   // Chronologisch alt → neu, damit die Serien-Zähler sauber mitlaufen
   const chronologisch = db
@@ -538,8 +561,10 @@ function berechneStats(
       }
       if (t.erfasstVon === member.id) {
         abschluesse += 1;
-        abschlussPunkte += PTS.terminAusmachen;
-        buch(t.datum, PTS.terminAusmachen, 'Nächsten Termin ausgemacht', t.id);
+        if (!ohneAusmachPunkte.has(t.id)) {
+          abschlussPunkte += PTS.terminAusmachen;
+          buch(t.datum, PTS.terminAusmachen, 'Nächsten Termin ausgemacht', t.id);
+        }
       }
     }
 

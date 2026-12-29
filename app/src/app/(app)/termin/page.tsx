@@ -519,8 +519,11 @@ async function AktiverTermin({
     : null;
   // Absagen nur Präsident und Admin, ned der Organisator allein (WIR-007)
   const absagen = (isAdmin || meId === getPraesidentId()) && !termin.erfasstVon ? terminAbsagen.bind(null, termin.id) : null;
-  const reservierung = termin.phase === 'reserviert' && darfVerwalten && wirtshaus
+  // Ohne Organisieren: solange keiner organisiert, darf jeder einen Ausflug eintragen
+  const ausflugFrei = config.features.ohneOrga && !!stammhaus && !termin.planerId && termin.phase === 'reserviert' && !abend;
+  const reservierung = termin.phase === 'reserviert' && (darfVerwalten || ausflugFrei) && wirtshaus
     ? {
+        ausflug: ausflugFrei,
         action: wirtshausFestlegen.bind(null, termin.id),
         bekannte: getBekannteWirtshaeuser(),
         aktuell: { name: wirtshaus.name, bezirk: wirtshaus.bezirk },

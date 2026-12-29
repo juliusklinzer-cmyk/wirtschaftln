@@ -62,6 +62,13 @@ async function terminAnlegen(datum: string, zeitRoh: string, vonMemberId: string
     config.typ === 'stammhaus' && config.stammhausWirtshausId && db.select().from(wirtshaeuser).where(eq(wirtshaeuser.id, config.stammhausWirtshausId)).get()
       ? config.stammhausWirtshausId
       : null;
+  // Ohne Organisieren (Wunsch Tag & Nacht): der Termin steht sofort im Stammhaus, es wird gleich abgestimmt
+  if (stammhausId && config.features.ohneOrga) {
+    const id = newId('t');
+    db.insert(termine).values({ id, datum, zeit, phase: 'reserviert', planerId: null, wirtshausId: stammhausId, createdAt: nowIso() }).run();
+    await terminFestMelden(id, vonMemberId);
+    return;
+  }
   db.insert(termine)
     .values({ id: newId('t'), datum, zeit, phase: 'planung', planerId: null, wirtshausId: stammhausId, createdAt: nowIso() })
     .run();
@@ -230,7 +237,10 @@ export async function wirtshausFestlegen(terminId: string, formData: FormData) {
   // Festlegen/Ändern darf der Organisator, der aktuelle Präsident oder der
   // Admin, und nur solange der Abend nicht läuft/abgeschlossen is (löst
   // Push + Mail an alle aus). Ohne Organisator wird zuerst gschnappt.
-  const darf = me.role === 'admin' || termin.planerId === me.id || me.id === getPraesidentId();
+  // Ohne Organisieren: solange keiner organisiert, darf jeder einen Ausflug eintragen und ist damit Organisator
+  const config = tenantConfig();
+  const ausflugFrei = config.features.ohneOrga && config.typ === 'stammhaus' && !termin.planerId && termin.phase === 'reserviert';
+  const darf = me.role === 'admin' || termin.planerId === me.id || me.id === getPraesidentId() || ausflugFrei;
   if (!darf) return;
   if (termin.phase === 'heute' || termin.phase === 'abgeschlossen') return;
 
@@ -240,10 +250,17 @@ export async function wirtshausFestlegen(terminId: string, formData: FormData) {
   if (!wid) wid = await wirtshausAusSuche(formData, null);
   if (!wid) return;
 
-  db.update(termine).set({ wirtshausId: wid, phase: 'reserviert' }).where(eq(termine.id, terminId)).run();
+  const wirdAusflug = ausflugFrei && wid !== config.stammhausWirtshausId;
+  db.update(termine).set({ wirtshausId: wid, phase: 'reserviert', ...(wirdAusflug ? { planerId: me.id } : {}) }).where(eq(termine.id, terminId)).run();
+  await terminFestMelden(terminId, me.id);
+  revalidateAll();
+}
 
-  // Reserviert → alle Spezln kriegen Push + Mail und können zu-/absagen
-  const wirtshaus = db.select().from(wirtshaeuser).where(eq(wirtshaeuser.id, wid)).get();
+/** Wirtshaus steht: alle Spezln kriegen Push + Mail (außer dem, der's eingetragen hat) und können zu-/absagen. */
+async function terminFestMelden(terminId: string, vonMemberId: string) {
+  const termin = db.select().from(termine).where(eq(termine.id, terminId)).get();
+  if (!termin?.wirtshausId) return;
+  const wirtshaus = db.select().from(wirtshaeuser).where(eq(wirtshaeuser.id, termin.wirtshausId)).get();
   const wann = `${datumLang(termin.datum)}, ${termin.zeit} Uhr`;
   const titel = `📍 Steht fest: ${wirtshaus?.name ?? 'Wirtshaus'}`;
   const text = `Da gehts hin! ${wirtshaus?.name ?? '—'}${wirtshaus?.bezirk ? ` (${wirtshaus.bezirk})` : ''} am ${wann}. Jetzt abstimmen: sag zua oder ab, wer bis 3 Tag vorher abstimmt, kriagt an WP!`;
@@ -261,12 +278,11 @@ export async function wirtshausFestlegen(terminId: string, formData: FormData) {
     routeUrl: navigationsUrl(wirtshaus ?? { name: 'Wirtshaus' }, tenantConfig().geo?.suchSuffix ?? null),
     organisator: organisator ? rufname(organisator) : null,
   });
-  const empfaenger = mailAdressen(getAktiveMitglieder().filter((m) => m.id !== me.id), 'termin');
+  const empfaenger = mailAdressen(getAktiveMitglieder().filter((m) => m.id !== vonMemberId), 'termin');
   await Promise.allSettled([
     pushAnAlle(titel, text, '/termin'),
     mailAn(empfaenger, mail.betreff, mail.inhalt),
   ]);
-  revalidateAll();
 }
 
 // Nur echte Push-Dienste als Ziel, sonst könnte ein Abo den Server beliebige

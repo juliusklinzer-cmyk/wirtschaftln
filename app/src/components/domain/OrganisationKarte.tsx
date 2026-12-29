@@ -26,6 +26,8 @@ export function OrganisationKarte({
 }: {
   anmeldungSchliessen?: (() => Promise<void>) | null;
   reservierung?: {
+    /** Stammhaus ohne Organisieren: die Zeile heißt „Ausflug“ statt „Reservierung ändern“ */
+    ausflug?: boolean;
     action: (formData: FormData) => Promise<void>;
     bekannte: BekanntesWirtshaus[];
     aktuell: { name: string; bezirk: string | null };
@@ -69,7 +71,7 @@ export function OrganisationKarte({
         )}
         {reservierung && (
           <Zeile
-            titel="Reservierung ändern"
+            titel={reservierung.ausflug ? 'Ausflug: mal woanders' : 'Reservierung ändern'}
             untertitel="alle werden informiert"
             onClick={() => umschalten('reservierung')}
             letzte={!verschieben && !absagen && !nachtrag}
@@ -109,7 +111,7 @@ export function OrganisationKarte({
 
       {offen === 'reservierung' && reservierung && (
         <>
-          <HoamTitel>Reservierung ändern</HoamTitel>
+          <HoamTitel>{reservierung.ausflug ? 'Ausflug' : 'Reservierung ändern'}</HoamTitel>
           <div style={{ background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <Zeile
               titel={reservierung.aktuell.name}

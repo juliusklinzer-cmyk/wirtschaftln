@@ -53,6 +53,7 @@ export async function stammdatenSpeichern(gruppe: Gruppe, formData: FormData): P
   features.schnaps = feld('schnaps', 3) === 'on';
   // Nur wenn das Feld mitkommt (a offenes altes Formular soll nix zurückstellen)
   if (formData.has('doppelOrga')) features.doppelOrga = feld('doppelOrga', 3) === 'on';
+  if (formData.has('ohneOrga')) features.ohneOrga = feld('ohneOrga', 3) === 'on';
   const saisonLaenge = formData.get('saisonLaenge');
   if (saisonLaenge === 'jahr' || saisonLaenge === 'halbjahr') config.saisonLaenge = saisonLaenge;
   if (formData.has('orgaVorrangTage')) {

@@ -94,7 +94,7 @@ export function parseTenantConfig(gruppe: Gruppe): TenantConfig {
     stammhausWirtshausId: c.stammhausWirtshausId ?? null,
     bierName: c.bierName?.trim() || 'Augustiner Hell',
     saisonEpocheJahr: Number.isInteger(epoche) ? epoche : gruender ? 2022 : new Date(gruppe.createdAt).getFullYear(),
-    saisonLaenge: c.saisonLaenge === 'jahr' || c.saisonLaenge === 'halbjahr' ? c.saisonLaenge : gruender ? 'jahr' : 'halbjahr',
+    saisonLaenge: c.saisonLaenge === 'jahr' || c.saisonLaenge === 'halbjahr' ? c.saisonLaenge : 'jahr',
     geo: c.geo === undefined ? (gruender ? MUENCHEN_GEO : null) : c.geo,
     features,
     orgaVorrangTage: Number.isInteger(c.orgaVorrangTage) && (c.orgaVorrangTage as number) >= 0 && (c.orgaVorrangTage as number) <= 14 ? (c.orgaVorrangTage as number) : 5,

@@ -23,6 +23,8 @@ export type StammtischWerte = {
   schnaps: boolean;
   /** Derf einer mehrmals hintereinander organisieren? */
   doppelOrga: boolean;
+  /** Nur Stammhaus-Stammtische: Termine ohne Organisieren, undefined = Schalter ned zeigen */
+  ohneOrga?: boolean;
   /** Reihum: Tage Vorrang für alle, die noch nicht dran waren */
   orgaVorrangTage?: number;
   /** Eine Saison pro Jahr oder zwei Halbjahre, undefined = Feld ned zeigen */
@@ -47,6 +49,7 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
   const [bier, setBier] = useState(werte.bierName);
   const [schnaps, setSchnaps] = useState(werte.schnaps);
   const [doppelOrga, setDoppelOrga] = useState(werte.doppelOrga);
+  const [ohneOrga, setOhneOrga] = useState(!!werte.ohneOrga);
   const [vorrangTage, setVorrangTage] = useState(werte.orgaVorrangTage ?? 5);
   const [aus, setAus] = useState<string[]>(() => werte.auszeichnungen.filter((a) => !a.an).map((a) => a.key));
   return (
@@ -95,6 +98,16 @@ export function StammtischForm({ werte, speichern = stammtischSpeichern, onGespe
         <input type="hidden" name="schnaps" value={schnaps ? 'on' : 'off'} />
         <Switch checked={schnaps} onChange={setSchnaps} tone="gold" />
       </div>
+      {werte.ohneOrga !== undefined && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', borderRadius: 'var(--r-md)' }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink-900)' }}>Immer im Stammhaus, ohne Organisieren?</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', lineHeight: 1.4 }}>Neue Termine stehen sofort fest. Für einen Ausflug trägt jemand ein anderes Wirtshaus ein.</div>
+          </div>
+          <input type="hidden" name="ohneOrga" value={ohneOrga ? 'on' : 'off'} />
+          <Switch checked={ohneOrga} onChange={setOhneOrga} tone="gold" />
+        </div>
+      )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--pergament)', border: '1px solid var(--pergament-edge)', borderRadius: 'var(--r-md)' }}>
         <span style={{ fontSize: 26, flex: 'none', filter: doppelOrga ? 'none' : 'grayscale(1) opacity(0.5)' }}>🙋</span>
         <div style={{ flex: 1 }}>

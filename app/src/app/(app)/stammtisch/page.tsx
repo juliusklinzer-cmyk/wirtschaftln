@@ -245,6 +245,7 @@ export default async function StammtischPage() {
             bierName: config.bierName,
             schnaps: config.features.schnaps,
             doppelOrga: config.features.doppelOrga,
+            ohneOrga: config.typ === 'stammhaus' ? config.features.ohneOrga : undefined,
             orgaVorrangTage: config.orgaVorrangTage,
             saisonLaenge: config.saisonLaenge,
             auszeichnungen: auszeichnungsWahl(config.auszeichnungenAus),

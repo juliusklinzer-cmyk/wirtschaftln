@@ -276,7 +276,7 @@ export default async function HomePage() {
     <div className="wn-nur-handy" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottom: '1px solid rgba(246,240,226,0.16)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logoSrc} alt="" width={30} height={30} style={{ height: 30, width: logoSrc.startsWith('/brand/') ? 'auto' : 30, borderRadius: logoSrc.startsWith('/brand/') ? 0 : 8, objectFit: 'cover', flex: 'none' }} />
-      <span style={{ minWidth: 0, fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
+      <span style={{ minWidth: 0, fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
       {aktionen && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flex: 'none', position: 'relative', zIndex: 2 }}>{aktionen}</div>}
     </div>
   );

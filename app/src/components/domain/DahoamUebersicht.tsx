@@ -14,8 +14,8 @@ const kachelStil: React.CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
 };
 
-function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zeile, zeileFarbe = 'var(--ink-500)', pfeil }: {
-  eyebrow: string; zahl: string; vor?: string; nach?: string; zahlFarbe?: string; zeile?: React.ReactNode; zeileFarbe?: string; pfeil: React.ReactNode;
+function KachelInhalt({ eyebrow, zahl, icon, vor, nach, zahlFarbe = 'var(--navy)', zeile, zeileFarbe = 'var(--ink-500)', pfeil }: {
+  eyebrow: string; zahl: string; /** Icon direkt vor der Zahl (Serien-Flamme) */ icon?: React.ReactNode; vor?: string; nach?: string; zahlFarbe?: string; zeile?: React.ReactNode; zeileFarbe?: string; pfeil: React.ReactNode;
 }) {
   return (
     <>
@@ -25,6 +25,7 @@ function KachelInhalt({ eyebrow, zahl, vor, nach, zahlFarbe = 'var(--navy)', zei
       </span>
       <span className="wn-tnum wn-zahl wn-kachel-zahl wn-zahl-rein" style={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', color: zahlFarbe, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {vor && <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0, color: 'var(--ink-500)' }}>{vor} </span>}
+        {icon && <span style={{ display: 'inline-block', position: 'relative', width: 22, height: 0, marginRight: 6 }}><span style={{ position: 'absolute', left: 0, bottom: -2, display: 'inline-flex' }}>{icon}</span></span>}
         {zahl}
         {nach && <span style={{ fontSize: 13, letterSpacing: 0, opacity: 0.6 }}> {nach}</span>}
       </span>
@@ -82,7 +83,8 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
           <KachelInhalt
             eyebrow="Deine Serie"
             zahl={String(serie.laeuft)}
-            zeile={serie.rekord > 0 ? <>Rekord <SerienFlamme size={13} /> {serie.rekord}</> : undefined}
+            icon={serie.laeuft > 0 ? <SerienFlamme size={22} /> : undefined}
+            zeile={serie.rekord > 0 ? `Rekord ${serie.rekord}` : undefined}
             pfeil={pfeilRechts}
           />
         </Link>

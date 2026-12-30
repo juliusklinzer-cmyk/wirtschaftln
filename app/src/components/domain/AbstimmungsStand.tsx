@@ -129,7 +129,7 @@ export function AbstimmungsStand({
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div className={frisch.current ? 'wn-bestaetigt' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
-          <Icon name={dabei ? 'check-circle' : 'x'} size={18} color="var(--pergament)" stroke={2.2} style={{ flex: 'none' }} />
+          <Icon name={dabei ? 'check-circle' : 'x'} size={18} color={dabei ? '#5FD08A' : 'var(--pergament)'} stroke={2.2} style={{ flex: 'none' }} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, color: 'var(--pergament)' }}>{dabei ? 'Du bist dabei' : 'Du hast abgesagt'}</span>
           <button type="button" onClick={() => { frisch.current = false; setAendern(true); }} style={{ flex: 'none', border: 'none', background: 'none', padding: '6px 0 6px 12px', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 800, color: 'var(--pergament)', textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
             Ändern

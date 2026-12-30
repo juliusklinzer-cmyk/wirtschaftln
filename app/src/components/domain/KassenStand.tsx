@@ -8,7 +8,7 @@ import { KLAPPE_AUF, meldeAuf, type KlappeAufEvent } from '@/lib/eine-offen';
 export type KassenBeitrag = { id: string; name: string; photoUrl: string | null; verein: string | null; betrag: string; anteil: number };
 export type KassenZielAnzeige = { name: string; betrag: string; anteil: number; erreicht: boolean };
 
-/** Fortschritt zum Sparziel als Ring, die Prozentzahl in der Mitte. */
+/** Fortschritt zum Kassenziel als Ring, die Prozentzahl in der Mitte. */
 function ZielRing({ anteil, groesse = 78 }: { anteil: number; groesse?: number }) {
   const dicke = 7;
   const r = (groesse - dicke) / 2;
@@ -26,7 +26,7 @@ function ZielRing({ anteil, groesse = 78 }: { anteil: number; groesse?: number }
 }
 
 /**
- * Kassenstand-Karte (30.12.2026): ruhige Zahl statt fettem Gold. Mit einem Sparziel
+ * Kassenstand-Karte (30.12.2026): ruhige Zahl statt fettem Gold. Mit einem Kassenziel
  * („Reise nach Schottland“) steht der Fortschritt als Ring daneben, aufgeklappt
  * zeigt die Karte, wer wie viel beigetragen hat.
  */

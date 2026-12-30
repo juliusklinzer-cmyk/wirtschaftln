@@ -40,7 +40,7 @@ export type TenantConfig = PublicTenantConfig & {
   pflichtenJahr: number | null;
   /** Kodex, den Neue beim Beitritt bestätigen (null = Standard-Kodex) */
   kodex: string | null;
-  /** Sparziel der Kasse („Reise nach Schottland“, 30.12.2026), null = keins */
+  /** Kassenziel („Reise nach Schottland“, 30.12.2026), null = keins */
   kassenZiel: { name: string; cents: number } | null;
 };
 

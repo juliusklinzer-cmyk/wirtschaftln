@@ -25,7 +25,7 @@ function Feld({ label, children }: { label: string; children: React.ReactNode })
 
 /**
  * Aktionen der Kasse als ruhige Zeilen: Strafe buchen, Spenden, Auslage (alle),
- * Einzahlung, Ausgabe (Kassenwart) und das Sparziel (Kassenwart, Präsident). Jede öffnet ein Sheet
+ * Einzahlung, Ausgabe (Kassenwart) und das Kassenziel (Kassenwart, Präsident). Jede öffnet ein Sheet
  * von unten, nach dem Speichern kurz die Erfolgsmeldung, dann schließt’s sich.
  */
 export function KasseAktionen({
@@ -45,9 +45,9 @@ export function KasseAktionen({
   darfKasse: boolean;
   /** Präsident oder Admin → „Neue Strafe erstellen“ im Buchen-Sheet */
   darfKatalog?: boolean;
-  /** Kassenwart, Präsident oder Admin: Sparziel setzen */
+  /** Kassenwart, Präsident oder Admin: Kassenziel setzen */
   darfZiel?: boolean;
-  /** Das aktuelle Sparziel (Betrag in ganzen Euro) */
+  /** Das aktuelle Kassenziel (Betrag in ganzen Euro) */
   ziel?: { name: string; euro: number } | null;
   actions: { strafeBuchen: (fd: FormData) => Promise<StrafAntwort>; spenden: Action; auslage: Action; einzahlung: Action; ausgabe: Action; ziel: Action };
 }) {
@@ -180,8 +180,8 @@ export function KasseAktionen({
 
   else if (offen === 'ziel') {
     inhalt = (
-      <form action={(fd) => abschicken(fd, actions.ziel, fd.get('entfernen') === '1' ? { titel: 'Entfernt', text: 'Die Kasse hat kein Sparziel mehr.' } : { titel: 'Gespeichert!', text: 'Das Sparziel steht oben am Kassenstand.' })} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {sheetKopf('Sparziel', 'wofür ihr spart')}
+      <form action={(fd) => abschicken(fd, actions.ziel, fd.get('entfernen') === '1' ? { titel: 'Entfernt', text: 'Die Kasse hat kein Ziel mehr.' } : { titel: 'Gespeichert!', text: 'Das Kassenziel steht oben am Kassenstand.' })} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {sheetKopf('Kassenziel', 'wofür ihr spart')}
         <Feld label="Wofür"><input name="zielName" required maxLength={60} defaultValue={ziel?.name ?? ''} placeholder="Reise nach Schottland" style={feldStil} /></Feld>
         <Feld label="Wie viel (€)"><input name="zielBetrag" type="number" step="1" min="1" max="1000000" required inputMode="numeric" defaultValue={ziel?.euro ?? ''} placeholder="2000" style={feldStil} /></Feld>
         <button type="submit" disabled={pending} className="wn-press" style={{ ...goldKnopfStil, minHeight: 52, opacity: pending ? 0.7 : 1 }}>{pending ? 'Wird gespeichert …' : 'Speichern'}</button>
@@ -199,7 +199,7 @@ export function KasseAktionen({
           {zeile('auslage', 'Auslage eintragen', 'Privat für den Verein bezahlt')}
           {darfKasse && zeile('einzahlung', 'Einzahlung', 'Bares in die Kasse buchen')}
           {darfKasse && zeile('ausgabe', 'Ausgabe', 'Aus der Kasse bezahlt')}
-          {darfZiel && zeile('ziel', 'Sparziel', ziel ? `${ziel.name}, ${ziel.euro.toLocaleString('de-DE')} €` : 'Wofür ihr spart')}
+          {darfZiel && zeile('ziel', 'Kassenziel', ziel ? `${ziel.name}, ${ziel.euro.toLocaleString('de-DE')} €` : 'Wofür ihr spart')}
         </div>
       )}
 

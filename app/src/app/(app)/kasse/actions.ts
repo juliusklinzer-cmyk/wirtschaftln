@@ -220,7 +220,7 @@ export async function einzahlung(formData: FormData) {
 }
 
 /** Freiwillige Spende in €, darf jeder, zählt für einen selbst. */
-/** Sparziel der Kasse setzen oder entfernen: Kassenwart, Präsident und Admin. */
+/** Kassenziel setzen oder entfernen: Kassenwart, Präsident und Admin. */
 export async function zielSpeichern(formData: FormData) {
   const me = await getCurrentMember();
   if (!me) redirect('/login');

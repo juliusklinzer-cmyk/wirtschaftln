@@ -154,7 +154,7 @@ export default async function KassePage() {
     ziel: config.kassenZiel ? { name: config.kassenZiel.name, euro: Math.round(config.kassenZiel.cents / 100) } : null,
     actions: { strafeBuchen: strafeBuchenAction, spenden, auslage, einzahlung, ausgabe, ziel: zielSpeichern },
   };
-  // Sparziel: Fortschritt aus dem Kassenstand, dazu wer wie viel beigetragen hat (Strafen, Spenden, Einzahlungen)
+  // Kassenziel: Fortschritt aus dem Kassenstand, dazu wer wie viel beigetragen hat (Strafen, Spenden, Einzahlungen)
   const zielAnzeige = config.kassenZiel
     ? { name: config.kassenZiel.name, betrag: euroRund(config.kassenZiel.cents), anteil: Math.min(1, Math.max(0, saldo / config.kassenZiel.cents)), erreicht: saldo >= config.kassenZiel.cents }
     : null;
@@ -298,7 +298,7 @@ export default async function KassePage() {
         in der Mitte das Kassenbuch mit Filtern, rechts Offenes und der Strafenkatalog */}
     <div className="wn-eintritt wn-breit wn-nur-breit wn-kasse-breit">
       <div className="wn-kasse-links">
-        {/* Kassenstand (4a): ruhige Zahl, mit Sparziel der Ring, Kassenwart oben rechts */}
+        {/* Kassenstand (4a): ruhige Zahl, mit Kassenziel der Ring, Kassenwart oben rechts */}
         <KassenStand
           stand={euro(saldo)}
           ziel={zielAnzeige}

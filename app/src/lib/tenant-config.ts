@@ -40,6 +40,8 @@ export type TenantConfig = PublicTenantConfig & {
   pflichtenJahr: number | null;
   /** Kodex, den Neue beim Beitritt bestätigen (null = Standard-Kodex) */
   kodex: string | null;
+  /** Sparziel der Kasse („Reise nach Schottland“, 30.12.2026), null = keins */
+  kassenZiel: { name: string; cents: number } | null;
 };
 
 export type PraesidentModus = 'wp' | 'wahl';
@@ -65,6 +67,7 @@ type ConfigJson = Partial<{
   pflichten: Record<string, string>;
   pflichtenJahr: number | null;
   kodex: string | null;
+  kassenZiel: { name: string; cents: number } | null;
 }>;
 
 function lesen(json: string): ConfigJson {
@@ -108,6 +111,7 @@ export function parseTenantConfig(gruppe: Gruppe): TenantConfig {
     pflichten: c.pflichten && typeof c.pflichten === 'object' ? Object.fromEntries(Object.entries(c.pflichten).filter((e): e is [string, string] => typeof e[1] === 'string')) : {},
     pflichtenJahr: Number.isInteger(c.pflichtenJahr) ? (c.pflichtenJahr as number) : null,
     kodex: typeof c.kodex === 'string' && c.kodex.trim() ? c.kodex.trim() : null,
+    kassenZiel: c.kassenZiel && typeof c.kassenZiel.name === 'string' && c.kassenZiel.name.trim() && Number.isInteger(c.kassenZiel.cents) && c.kassenZiel.cents > 0 ? { name: c.kassenZiel.name.trim(), cents: c.kassenZiel.cents } : null,
   };
 }
 
@@ -129,8 +133,9 @@ export function tenantConfig(): TenantConfig {
 
 /** Der Teil, der als Props an Client-Komponenten darf (siehe TenantProvider). */
 export function publicTenantConfig(): PublicTenantConfig {
-  const { saisonEpocheJahr: _epoche, saisonLaenge: _laenge, logo: _logo, auszeichnungenAus: _aus, praesidentModus: _modus, praesidentWahlZeit: _zeit, weihnachtsTokenJahr: _weihnachten, pflichten: _pflichten, pflichtenJahr: _pflichtenJahr, kodex: _kodex, ...rest } = tenantConfig();
+  const { saisonEpocheJahr: _epoche, saisonLaenge: _laenge, logo: _logo, auszeichnungenAus: _aus, praesidentModus: _modus, praesidentWahlZeit: _zeit, weihnachtsTokenJahr: _weihnachten, pflichten: _pflichten, pflichtenJahr: _pflichtenJahr, kodex: _kodex, kassenZiel: _kassenZiel, ...rest } = tenantConfig();
   void _weihnachten;
+  void _kassenZiel;
   void _laenge;
   void _pflichten;
   void _pflichtenJahr;

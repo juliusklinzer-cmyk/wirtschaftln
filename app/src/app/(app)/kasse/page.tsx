@@ -2,14 +2,15 @@ import { getCurrentMember, erzwingeProfil } from '@/lib/session';
 import { anzeigeName } from '@/lib/namen';
 import { getSaldo, getKasseEintraege, getOffeneStrafen, getAktiveMitglieder, getKassenwartId, getPraesidentId } from '@/lib/queries';
 import { tenantConfig } from '@/lib/tenant-config';
-import { euro, datumMitJahr } from '@/lib/format';
+import { euro, euroRund, datumMitJahr } from '@/lib/format';
+import { KassenStand, type KassenBeitrag } from '@/components/domain/KassenStand';
 import Link from 'next/link';
 import { Avatar } from '@/components/ds';
 import { AlleAnzeigen } from '@/components/domain/AlleAnzeigen';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { KasseAktionen } from '@/components/domain/KasseAktionen';
 import { OffenKarte, type OffenPerson } from '@/components/domain/OffenKarte';
-import { strafeBuchenAction, forderungStatus, einzahlung, spenden, auslage, ausgabe, strafeErlassenFormular, strafeZuruecknehmenFormular, richtenAction, zahlungErinnernAction, alleErinnernAction } from './actions';
+import { strafeBuchenAction, forderungStatus, einzahlung, spenden, auslage, ausgabe, zielSpeichern, strafeErlassenFormular, strafeZuruecknehmenFormular, richtenAction, zahlungErinnernAction, alleErinnernAction } from './actions';
 import { katalog, folgeWort } from '@/lib/strafen-regeln';
 import { buchungZurKasse, darfErlassen as darfStrafeErlassen, darfZuruecknehmen, offenePosten, zuletztErinnert } from '@/lib/strafen';
 import { aktuelleSaison } from '@/lib/saison';
@@ -149,8 +150,26 @@ export default async function KassePage() {
     regeln: regeln.filter((r) => r.art === 'eigene' && r.aktiv && !r.ausloeser).map((r) => ({ id: r.id, name: r.name, detail: r.detail, folge: folgeWort(r.betragCents, -(r.wpStaffel[0] ?? 0)) })),
     darfKasse,
     darfKatalog: darfErlassen,
-    actions: { strafeBuchen: strafeBuchenAction, spenden, auslage, einzahlung, ausgabe },
+    darfZiel: darfKasse || darfErlassen,
+    ziel: config.kassenZiel ? { name: config.kassenZiel.name, euro: Math.round(config.kassenZiel.cents / 100) } : null,
+    actions: { strafeBuchen: strafeBuchenAction, spenden, auslage, einzahlung, ausgabe, ziel: zielSpeichern },
   };
+  // Sparziel: Fortschritt aus dem Kassenstand, dazu wer wie viel beigetragen hat (Strafen, Spenden, Einzahlungen)
+  const zielAnzeige = config.kassenZiel
+    ? { name: config.kassenZiel.name, betrag: euroRund(config.kassenZiel.cents), anteil: Math.min(1, Math.max(0, saldo / config.kassenZiel.cents)), erreicht: saldo >= config.kassenZiel.cents }
+    : null;
+  const beitragJe = new Map<string, number>();
+  for (const { eintrag } of eintraege) {
+    if (!eintrag.memberId || eintrag.status === 'aufgehoben') continue;
+    const cents = eintrag.kind === 'strafe' ? Math.abs(eintrag.betragCents) : eintrag.kind === 'einzahlung' ? eintrag.betragCents : 0;
+    if (cents > 0) beitragJe.set(eintrag.memberId, (beitragJe.get(eintrag.memberId) ?? 0) + cents);
+  }
+  const beitragMax = Math.max(1, ...beitragJe.values());
+  const beitraege: KassenBeitrag[] = mitglieder
+    .filter((m) => beitragJe.has(m.id))
+    .map((m) => ({ id: m.id, name: m.id === me.id ? 'Du' : anzeigeName(m), photoUrl: m.photoUrl, verein: m.verein, cents: beitragJe.get(m.id)! }))
+    .sort((a, b) => b.cents - a.cents)
+    .map(({ cents, ...b }) => ({ ...b, betrag: euro(cents), anteil: cents / beitragMax }));
   const kartenKopf = (titel: string, rechts: React.ReactNode) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
       <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{titel}</h2>
@@ -165,22 +184,15 @@ export default async function KassePage() {
     {/* Am Handy (Aufräumen Runde 3): Kassenstand mit dem einen Hauptknopf, das eigene Offene,
         die übrigen Aktionen als ruhige Zeilen, Offenes je Spezl, das Kassenbuch gekürzt */}
     <div className="wn-eintritt wn-nur-handy" style={{ padding: 'calc(16px + var(--wn-oben)) 16px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ borderRadius: 22, background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)', color: 'var(--pergament)', border: '1.5px solid var(--gold)', overflow: 'hidden', boxShadow: 'var(--sh-lg)' }}>
-        <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
-        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-          <span className="wn-tnum wn-zahl wn-zahl-rein" style={{ fontSize: 'clamp(31px, 13vw, 52px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
-          <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 600, color: 'rgba(246,240,226,0.75)' }}>
-            {[
-              offene.length > 0 ? `${euro(offeneSumme)} noch offen` : null,
-              kassenwart ? (kassenwart.id === me.id ? 'du wahrst die Kasse' : `${kassenwartName} wahrt die Kasse`) : 'noch kein Kassenwart',
-            ].filter(Boolean).join(' · ')}
-          </span>
-          <div style={{ marginTop: 10 }}>
-            <KasseAktionen {...kasseAktionenProps} variante="haupt" />
-          </div>
-        </div>
-      </div>
+      <KassenStand
+        stand={euro(saldo)}
+        ziel={zielAnzeige}
+        beitraege={beitraege}
+        unter={[
+          offene.length > 0 ? `${euro(offeneSumme)} noch offen` : null,
+          kassenwart ? (kassenwart.id === me.id ? 'du wahrst die Kasse' : `${kassenwartName} wahrt die Kasse`) : 'noch kein Kassenwart',
+        ].filter(Boolean).join(' · ')}
+      />
 
       {/* Das eigene Offene: die einzige rote Zahl der Seite. Ohne Schuld eine stille Zeile. */}
       {meineOffenen.length > 0 ? (
@@ -286,33 +298,21 @@ export default async function KassePage() {
         in der Mitte das Kassenbuch mit Filtern, rechts Offenes und der Strafenkatalog */}
     <div className="wn-eintritt wn-breit wn-nur-breit wn-kasse-breit">
       <div className="wn-kasse-links">
-        {/* Kassenstand (4a): Navy mit Goldrand, Kassenwart oben rechts, Melden und Spenden */}
-        <div style={{ borderRadius: 20, overflow: 'hidden', border: '1.5px solid var(--gold)', background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)', color: 'var(--pergament)', boxShadow: '0 14px 36px rgba(12,43,90,0.2)' }}>
-          <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
-          <div style={{ padding: '20px 22px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Kassenstand</span>
-              {kassenwart ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.85)' }}>
-                  <Avatar src={kassenwart.photoUrl} name={kassenwart.name} size={22} verein={kassenwart.verein} />
-                  {kassenwart.id === me.id ? 'Du wahrst die Kasse' : kassenwartName}
-                </span>
-              ) : (
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.6)' }}>Kein Kassenwart gewählt</span>
-              )}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="wn-tnum wn-zahl wn-zahl-rein" style={{ fontSize: 'clamp(30px, 13vw, 50px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--gold-bright)' }}>{euro(saldo)}</span>
-              <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>
-                Stand heute · {vz(monatDelta)} im {monatName}
-              </span>
-              {offene.length > 0 && (
-                <span className="wn-tnum" style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.7)' }}>{euro(offeneSumme)} noch offen</span>
-              )}
-            </div>
-            <KasseAktionen {...kasseAktionenProps} variante="knoepfe" />
-          </div>
-        </div>
+        {/* Kassenstand (4a): ruhige Zahl, mit Sparziel der Ring, Kassenwart oben rechts */}
+        <KassenStand
+          stand={euro(saldo)}
+          ziel={zielAnzeige}
+          beitraege={beitraege}
+          rechtsOben={kassenwart ? (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.85)' }}>
+              <Avatar src={kassenwart.photoUrl} name={kassenwart.name} size={22} verein={kassenwart.verein} />
+              {kassenwart.id === me.id ? 'Du wahrst die Kasse' : kassenwartName}
+            </span>
+          ) : (
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.6)' }}>Kein Kassenwart gewählt</span>
+          )}
+          unter={[`Stand heute · ${vz(monatDelta)} im ${monatName}`, offene.length > 0 ? `${euro(offeneSumme)} noch offen` : null].filter(Boolean).join(' · ')}
+        />
 
         {/* Saison (4a): Kassenstand je Monat, rein und raus, der eigene Stand */}
         <section style={{ ...karteBreit, padding: '18px 20px', gap: 16 }}>
@@ -365,7 +365,7 @@ export default async function KassePage() {
           )}
         </section>
 
-        <KasseAktionen {...kasseAktionenProps} variante="weitere" />
+        <KasseAktionen {...kasseAktionenProps} />
       </div>
 
       <div className="wn-kasse-mitte">

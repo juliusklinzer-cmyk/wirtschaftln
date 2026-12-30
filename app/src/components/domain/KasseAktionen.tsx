@@ -9,7 +9,7 @@ import { goldKnopfStil, feldStil, feldLabelStil } from '@/components/domain/hero
 import { StrafeBuchen, type StrafWahl, type StrafAntwort } from '@/components/domain/StrafeBuchen';
 
 export type KasseSpezl = { id: string; name: string; photoUrl: string | null; verein: string | null };
-type Aktion = 'strafe' | 'spenden' | 'auslage' | 'einzahlung' | 'ausgabe';
+type Aktion = 'strafe' | 'spenden' | 'auslage' | 'einzahlung' | 'ausgabe' | 'ziel';
 type Action = (formData: FormData) => Promise<void>;
 
 const euro = (cents: number) => `${(cents / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -24,8 +24,8 @@ function Feld({ label, children }: { label: string; children: React.ReactNode })
 }
 
 /**
- * Aktionen der Kasse: „Strafe buchen“ als Hauptknopf, Spenden, Auslage (alle)
- * und Einzahlung, Ausgabe (Kassenwart) als ruhige Zeilen. Jede öffnet ein Sheet
+ * Aktionen der Kasse als ruhige Zeilen: Strafe buchen, Spenden, Auslage (alle),
+ * Einzahlung, Ausgabe (Kassenwart) und das Sparziel (Kassenwart, Präsident). Jede öffnet ein Sheet
  * von unten, nach dem Speichern kurz die Erfolgsmeldung, dann schließt’s sich.
  */
 export function KasseAktionen({
@@ -34,7 +34,8 @@ export function KasseAktionen({
   regeln,
   darfKasse,
   darfKatalog = false,
-  variante = 'zeilen',
+  darfZiel = false,
+  ziel = null,
   actions,
 }: {
   mitglieder: KasseSpezl[];
@@ -44,13 +45,11 @@ export function KasseAktionen({
   darfKasse: boolean;
   /** Präsident oder Admin → „Neue Strafe erstellen“ im Buchen-Sheet */
   darfKatalog?: boolean;
-  /**
-   * `haupt` = nur der Hauptknopf „Strafe buchen“ (Kassenstand-Karte am Handy), `zeilen` = die
-   * übrigen Aktionen als ruhige Zeilen. Ab Tablet: `knoepfe` = „Strafe buchen“ und „Spenden“ in
-   * der Kassenstand-Karte, `weitere` = der Rest als Zeilen (Auslage, Kassenwart: Einzahlung, Ausgabe).
-   */
-  variante?: 'zeilen' | 'haupt' | 'knoepfe' | 'weitere';
-  actions: { strafeBuchen: (fd: FormData) => Promise<StrafAntwort>; spenden: Action; auslage: Action; einzahlung: Action; ausgabe: Action };
+  /** Kassenwart, Präsident oder Admin: Sparziel setzen */
+  darfZiel?: boolean;
+  /** Das aktuelle Sparziel (Betrag in ganzen Euro) */
+  ziel?: { name: string; euro: number } | null;
+  actions: { strafeBuchen: (fd: FormData) => Promise<StrafAntwort>; spenden: Action; auslage: Action; einzahlung: Action; ausgabe: Action; ziel: Action };
 }) {
   const [offen, setOffen] = useState<Aktion | null>(null);
   const [erfolg, setErfolg] = useState<{ titel: string; text: string } | null>(null);
@@ -179,29 +178,28 @@ export function KasseAktionen({
     );
   }
 
-  const knopf: React.CSSProperties = { height: 46, borderRadius: 14, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 800 };
+  else if (offen === 'ziel') {
+    inhalt = (
+      <form action={(fd) => abschicken(fd, actions.ziel, fd.get('entfernen') === '1' ? { titel: 'Entfernt', text: 'Die Kasse hat kein Sparziel mehr.' } : { titel: 'Gespeichert!', text: 'Das Sparziel steht oben am Kassenstand.' })} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {sheetKopf('Sparziel', 'wofür ihr spart')}
+        <Feld label="Wofür"><input name="zielName" required maxLength={60} defaultValue={ziel?.name ?? ''} placeholder="Reise nach Schottland" style={feldStil} /></Feld>
+        <Feld label="Wie viel (€)"><input name="zielBetrag" type="number" step="1" min="1" max="1000000" required inputMode="numeric" defaultValue={ziel?.euro ?? ''} placeholder="2000" style={feldStil} /></Feld>
+        <button type="submit" disabled={pending} className="wn-press" style={{ ...goldKnopfStil, minHeight: 52, opacity: pending ? 0.7 : 1 }}>{pending ? 'Wird gespeichert …' : 'Speichern'}</button>
+        {ziel && <button type="submit" name="entfernen" value="1" formNoValidate disabled={pending} className="wn-press" style={{ ...outlineKnopf, opacity: pending ? 0.7 : 1 }}>Ziel entfernen</button>}
+      </form>
+    );
+  }
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {variante === 'haupt' ? (
-        <button type="button" className="wn-press" onClick={() => oeffnen('strafe')} style={{ ...goldKnopfStil, width: '100%' }}>
-          Strafe buchen
-        </button>
-      ) : variante === 'knoepfe' ? (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <button type="button" className="wn-press" onClick={() => oeffnen('strafe')} style={{ ...knopf, background: 'var(--grad-gold)', color: 'var(--navy-900)', boxShadow: 'var(--sh-gold)' }}>
-            Strafe buchen
-          </button>
-          <button type="button" className="wn-press" onClick={() => oeffnen('spenden')} style={{ ...knopf, background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.3)', color: 'var(--pergament)' }}>
-            Spenden
-          </button>
-        </div>
-      ) : (
+      {(
         <div className="wn-bereiche">
-          {variante !== 'weitere' && zeile('spenden', 'Spenden', 'Geld für die Kasse')}
+          {zeile('strafe', 'Strafe buchen', 'Aus eurem Strafenkatalog')}
+          {zeile('spenden', 'Spenden', 'Geld für die Kasse')}
           {zeile('auslage', 'Auslage eintragen', 'Privat für den Verein bezahlt')}
           {darfKasse && zeile('einzahlung', 'Einzahlung', 'Bares in die Kasse buchen')}
           {darfKasse && zeile('ausgabe', 'Ausgabe', 'Aus der Kasse bezahlt')}
+          {darfZiel && zeile('ziel', 'Sparziel', ziel ? `${ziel.name}, ${ziel.euro.toLocaleString('de-DE')} €` : 'Wofür ihr spart')}
         </div>
       )}
 

@@ -23,6 +23,7 @@
 ## Ideen
 
 ## Erledigt
+- [x] WIR-075 Kasse: Kassenstand ruhiger (weiß statt Gold), „Strafe buchen“ als Zeile über „Spenden“, Sparziel mit Ring und aufklappbarer Liste, wer wie viel beigetragen hat (Kassenwart, Präsident, Admin legen es fest). Breite Ansicht und Entfernen des Ziels nicht im Browser geprüft · fertig:2026-12-30
 - [x] WIR-073 Überschriften in moderner Schrift (Rubik) statt Fraktur; Fraktur bleibt für Wirtshaus-Namen, die Wortmarke „Wirtschaftln“ am Login, den Bierdeckel und die Urkunde. Dahoam zeigt Beträge in ganzen Euro · fertig:2026-12-30
 - [x] WIR-071 Stammhaus ohne Organisieren (neuer Termin steht sofort fest, Ausflug kann jeder eintragen), Termin ausmachen bringt ab 2027 zweimal in Folge nur einmal Punkte, Saison bei allen Stammtischen standardmäßig das ganze Jahr. Der Ablauf ohne Organisieren ist nicht im Browser geprüft · fertig:2026-12-29
 - [x] WIR-070 Saison einstellbar je Stammtisch: ganzes Jahr („Saison 2027“) oder Frühjahr und Herbst. Wirtschaftln zählt ab jetzt das ganze Jahr, andere Stammtische bleiben beim Halbjahr, bis sie es unter „Stammdaten bearbeiten“ umstellen · fertig:2026-12-29

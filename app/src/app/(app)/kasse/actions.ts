@@ -3,7 +3,8 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { and, eq } from 'drizzle-orm';
-import { db, kasse, strafenRegeln } from '@/lib/db';
+import { db, kasse, strafenRegeln, currentTenant } from '@/lib/db';
+import { gruppeAktualisieren } from '@/lib/db/directory';
 import { getCurrentMember } from '@/lib/session';
 import { getKassenwartId, getPraesidentId } from '@/lib/queries';
 import { newId, nowIso } from '@/lib/ids';
@@ -219,6 +220,28 @@ export async function einzahlung(formData: FormData) {
 }
 
 /** Freiwillige Spende in €, darf jeder, zählt für einen selbst. */
+/** Sparziel der Kasse setzen oder entfernen: Kassenwart, Präsident und Admin. */
+export async function zielSpeichern(formData: FormData) {
+  const me = await getCurrentMember();
+  if (!me) redirect('/login');
+  if (me.role !== 'admin' && me.id !== getKassenwartId() && me.id !== getPraesidentId()) return;
+  const name = String(formData.get('zielName') ?? '').trim().slice(0, 60);
+  const euroWert = Math.round(Math.abs(Number(String(formData.get('zielBetrag') ?? '').replace(',', '.')) || 0));
+  const weg = formData.get('entfernen') === '1' || !name || !euroWert;
+  if (!weg && euroWert > 1_000_000) return;
+  const gruppe = currentTenant().gruppe;
+  let config: Record<string, unknown> = {};
+  try {
+    const v = JSON.parse(gruppe.config);
+    if (v && typeof v === 'object') config = v as Record<string, unknown>;
+  } catch {
+    /* kaputtes JSON: frisch anfangen */
+  }
+  config.kassenZiel = weg ? null : { name, cents: euroWert * 100 };
+  gruppeAktualisieren(gruppe.id, { config: JSON.stringify(config) });
+  revalidatePath('/', 'layout');
+}
+
 export async function spenden(formData: FormData) {
   const me = await getCurrentMember();
   if (!me) redirect('/login');

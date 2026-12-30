@@ -48,7 +48,7 @@ async function manifest(): Promise<MetadataRoute.Manifest> {
     display: 'standalone',
     // Drehen erlaubt (Julius, 12.11.2026): seit dem Responsive Redesign kann die App auch quer
     background_color: '#07193A',
-    theme_color: '#07193A', // Statusleiste (Uhrzeit, 5G) in Header-Navy, Hoam-Redesign 13.10.2026
+    theme_color: '#F2F5F8', // Statusleiste im hellen App-Grund (30.12.2026), vorher Navy
     lang: 'de',
     // App-Icon: bei ALLEN Stammtischen das Münchner Kindl mit der Hoibe, solang wir geschlossen san
     // und nix monetarisieren (Julius, 14.10.2026); das eigene Logo steht nur oben in der AppBar

@@ -507,41 +507,11 @@ details[open]:not([data-zu]) > summary .wn-klappe-pfeil {
   --wn-oben: env(safe-area-inset-top, 0px);
   --wn-unten: env(safe-area-inset-bottom, 0px);
 }
-.wn-statusleiste {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  background: var(--navy-900);
-  z-index: 10000;
-  pointer-events: none;
-}
-
-/* iOS-Blur am oberen Rand (Wirtschaftln, 09.11.2026, Rezept aus der
-   Dart-App bzw. tips.ojapp.app): seit iOS 26.1 legt das System bei JEDEM
-   gesetzten apple-mobile-web-app-status-bar-style ein Glas-Band über den
-   oberen Rand. Drum schreibt das Root-Layout beim Mandanten mit Glas-Leiste
-   koa Statusleisten-Tag (die Leiste nimmt dann die theme-color Navy und
-   bleibt deckend), und ganz oben liegt a fixierter, deckender Streifen in
-   Kopffarbe. Der zählt fürs System als gemalte Fläche, und der Blur bleibt
-   weg. Alles hier gilt NUR für die iPhone-App vom Home-Bildschirm:
-   -webkit-touch-callout kennt nur iOS-Safari, display-mode: standalone
-   heißt installiert. Android, Desktop und der Browser-Tab bleiben wia gehabt. */
-.wn-ios-oben {
-  display: none;
-}
+/* Statusleiste: iPhone-Standard (Julius 30.12.2026). Kein Navy-Streifen und kein eigener Balken mehr,
+   iOS legt sein Glas selbst über den oberen Rand, der Inhalt läuft darunter durch.
+   Nur die Mindestabstände für die installierte iPhone-App bleiben. */
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
-    body.wn-glas .wn-ios-oben {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto;
-      height: 11px;
-      background: var(--navy-900);
-      z-index: 10001;
-      pointer-events: none;
-    }
     /* Ohne Statusleisten-Tag meldet iOS oben koan Inset (0): der Kopf fängt
        knapp unterm Streifen an statt 30 px tiefer wia beim Glas-Band */
     body.wn-glas {

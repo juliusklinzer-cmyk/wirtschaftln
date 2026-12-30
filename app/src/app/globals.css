@@ -77,6 +77,8 @@
 
   /* ---- Typography ---- */
   --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* PayPal-Blau für alle „per PayPal zahlen“-Knöpfe (Julius 30.12.2026) */
+  --paypal: #0070BA;
   --font-fraktur: 'Pirata One', 'UnifrakturCook', serif;
   /* Überschriften (Julius 30.12.2026): modern statt Fraktur, Fraktur bleibt für Wirtshaus-Namen, Wortmarke und Urkunde */
   --font-titel: 'WN Titel', 'Rubik', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

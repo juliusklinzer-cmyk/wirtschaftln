@@ -538,7 +538,7 @@ export default async function HomePage() {
                 {unentschuldigt}× unentschuldigt gefehlt{serieFolge ? `, dafür sind ${serieFolge} fällig` : ''}. Beim nächsten Stammtisch wieder dabei sein!
               </span>
               {PAYPAL_POOL_URL && (
-                <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...goldKnopfStil, minHeight: 44, fontSize: 14, borderRadius: 12 }}>
+                <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...goldKnopfStil, minHeight: 44, fontSize: 14, borderRadius: 12, background: 'var(--paypal)', color: '#fff', boxShadow: 'none' }}>
                   Runde per PayPal zahlen{strafSumme > 0 ? ` · ${euro(strafSumme)}` : ''}
                 </a>
               )}
@@ -559,7 +559,7 @@ export default async function HomePage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-700)' }}>Per PayPal oder bar beim Kassenwart.</span>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ flex: 1, minHeight: 44, borderRadius: 12, background: 'var(--strafe)', color: '#fff', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <a href={PAYPAL_POOL_URL} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ flex: 1, minHeight: 44, borderRadius: 12, background: 'var(--paypal)', color: '#fff', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                     Per PayPal zahlen
                   </a>
                   <Link href="/kasse" className="wn-press" style={{ flex: 1, minHeight: 44, borderRadius: 12, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--navy)', fontSize: 14, fontWeight: 800, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>

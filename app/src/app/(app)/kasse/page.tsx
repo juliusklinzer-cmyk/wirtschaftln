@@ -196,7 +196,7 @@ export default async function KassePage() {
           </div>
           {paypal ? (
             <>
-              <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ minHeight: 48, borderRadius: 14, border: '1.5px solid var(--ink-200)', background: 'var(--weiss)', color: 'var(--muc-blau)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>Mit PayPal zahlen</a>
+              <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ minHeight: 48, borderRadius: 14, border: 'none', background: 'var(--paypal)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}>Mit PayPal zahlen</a>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)', textAlign: 'center' }}>{kassenwartName ? `oder bar bei ${kassenwartName}` : 'oder bar beim Kassenwart'}</span>
             </>
           ) : (
@@ -355,7 +355,7 @@ export default async function KassePage() {
                 Bei dir offen · <span className="wn-tnum wn-zahl" style={{ color: 'var(--strafe)' }}>{euro(meineSumme)}</span>
               </span>
               {paypal ? (
-                <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...outlineKnopf, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'var(--muc-blau)' }}>Mit PayPal zahlen</a>
+                <a href={paypal} target="_blank" rel="noopener noreferrer" className="wn-press" style={{ ...outlineKnopf, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', border: 'none', background: 'var(--paypal)', color: '#fff' }}>Mit PayPal zahlen</a>
               ) : (
                 <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', whiteSpace: 'nowrap' }}>{kassenwartName ? `bar bei ${kassenwartName}` : 'bar beim Kassenwart'}</span>
               )}

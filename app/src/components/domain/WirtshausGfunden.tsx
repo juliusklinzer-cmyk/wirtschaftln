@@ -55,11 +55,11 @@ export function WirtshausGfunden({ bekannte }: { bekannte: BekanntesWirtshaus[] 
       {/* Welches Helle schenken s' aus? Optional, steht dann am Pin dabei */}
       <input type="hidden" name="w_biersorte" value={biersorte} />
       <BierWahl
-        label="Welches Helle gibt's dort? (wenn'st es woaßt)"
+        label="Welches Bier wird ausgeschenkt?"
         biere={HELLE_WAHL}
         value={biersorte}
         onChange={setBiersorte}
-        leerLabel="Woaß i ned, samma gspannt"
+        leerLabel="Weiß ich nicht"
       />
 
       {/* I war scho da → eigene Wertung gleich mit */}
@@ -68,33 +68,32 @@ export function WirtshausGfunden({ bekannte }: { bekannte: BekanntesWirtshaus[] 
           type="button"
           onClick={() => setWarDa((w) => !w)}
           aria-pressed={warDa}
-          style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '12px 14px', background: warDa ? 'var(--pergament)' : 'var(--weiss)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '12px 14px', background: 'var(--weiss)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)' }}
         >
-          <span style={{ width: 38, height: 38, flex: 'none', borderRadius: 'var(--r-md)', background: warDa ? 'var(--grad-gold)' : 'var(--pergament)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>★</span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>I war scho da</span>
+            <span style={{ display: 'block', fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>Ich war schon da</span>
             <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: 'var(--ink-500)' }}>
-              {warDa ? 'Dei Wertung steht dann bei allen im Detail, ohne WP.' : 'Antippen und gleich bewerten, dann wissen’s alle.'}
+              {warDa ? 'Deine Wertung sehen dann alle.' : 'Gleich bewerten'}
             </span>
           </span>
-          <span style={{ fontSize: 18, color: warDa ? 'var(--gold-700)' : 'var(--ink-200)', fontWeight: 800 }}>{warDa ? '✓' : '+'}</span>
+          <span style={{ fontSize: 18, color: warDa ? 'var(--navy)' : 'var(--ink-300)', fontWeight: 800 }}>{warDa ? '✓' : '+'}</span>
         </button>
         {warDa && (
-          <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--pergament-edge)', background: 'var(--pergament)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ padding: '12px 14px 14px', borderTop: '1px solid var(--ink-100)', background: 'var(--weiss)', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <input type="hidden" name="bewerten" value="on" />
             <input type="hidden" name="sterne" value={String(sterne)} />
             {kaisi && <input type="hidden" name="kaiserSterne" value={String(kaiserSterne)} />}
             {brodn && <input type="hidden" name="brodnSterne" value={String(brodnSterne)} />}
             <SterneStepper value={sterne} onChange={setSterne} />
-            <textarea name="kommentar" value={kommentar} onChange={(e) => setKommentar(e.target.value)} rows={2} placeholder="Wia is’s gwesen? Bedienung, Bier, Brotzeit…" style={textareaStyle} />
-            <ZusatzWertung label="🥞 Schmarrn" an={kaisi} onAn={setKaisi} wert={kaiserSterne} onWert={setKaiserSterne} notizName="kaiserNotiz" platzhalter="Wia war da Schmarrn? (optional)" />
-            <ZusatzWertung label="🍖 Brodn" an={brodn} onAn={setBrodn} wert={brodnSterne} onWert={setBrodnSterne} notizName="brodnNotiz" platzhalter="Wia war da Brodn? (optional)" />
+            <textarea name="kommentar" value={kommentar} onChange={(e) => setKommentar(e.target.value)} rows={2} placeholder="Wie war es? Bedienung, Bier, Brotzeit" style={textareaStyle} />
+            <ZusatzWertung label="Schmarrn" an={kaisi} onAn={setKaisi} wert={kaiserSterne} onWert={setKaiserSterne} notizName="kaiserNotiz" platzhalter="Wie war der Schmarrn?" />
+            <ZusatzWertung label="Braten" an={brodn} onAn={setBrodn} wert={brodnSterne} onWert={setBrodnSterne} notizName="brodnNotiz" platzhalter="Wie war der Braten?" />
           </div>
         )}
       </div>
 
       <Button type="submit" fullWidth variant="secondary" disabled={pending}>
-        {warDa ? 'Auf d’Karte damit, mit meiner Wertung' : 'Auf d’Karte damit'}
+        Auf die Karte damit
       </Button>
       {fehler && (
         <div
@@ -122,8 +121,8 @@ export function WirtshausGfunden({ bekannte }: { bekannte: BekanntesWirtshaus[] 
             }}
           >
             {danke.neu
-              ? danke.bewertet ? '✓ Steht auf da Kartn, samt deiner Wertung. Vergelt’s Gott! 🍺' : '✓ Steht auf da Kartn, vergelt’s Gott! 🍺'
-              : '✓ War scho entdeckt, dei Wertung steht jetzt dabei. Vergelt’s Gott!'}
+              ? danke.bewertet ? 'Steht auf der Karte, samt deiner Wertung. Vergelt’s Gott!' : 'Steht auf der Karte. Vergelt’s Gott!'
+              : 'War schon entdeckt, deine Wertung steht jetzt dabei.'}
           </div>
           {danke.neu && (
             <span
@@ -137,10 +136,6 @@ export function WirtshausGfunden({ bekannte }: { bekannte: BekanntesWirtshaus[] 
               +{PTS.vorschlag} WP
             </span>
           )}
-        </div>
-      ) : !fehler ? (
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-500)' }}>
-          Steht dann auf der Karte, gibt <b>+{PTS.vorschlag} WP</b>, und no oan, wenn’s der Stammtisch wirklich bsucht. Dei Wertung gibt koane Punkte.
         </div>
       ) : null}
     </form>

@@ -65,7 +65,7 @@ export function BierWahl({
       <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--ink-700)', marginBottom: 6 }}>{label}</label>
       <button ref={btnRef} type="button" onClick={umschalten}
         style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px 14px', border: '1.5px solid var(--ink-200)', borderRadius: 'var(--r-md)', background: 'var(--weiss)', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: gewaehlt ? 'var(--ink-900)' : 'var(--ink-500)', textAlign: 'left' }}>
-        {gewaehlt ? <BierLogo bier={gewaehlt} /> : <span style={{ width: 26, textAlign: 'center' }}>🍺</span>}
+        {gewaehlt && <BierLogo bier={gewaehlt} />}
         <span style={{ flex: 1 }}>{gewaehlt?.name ?? leerLabel ?? 'Auswählen…'}</span>
         <span style={{ color: 'var(--ink-300)', fontSize: 12 }}>▼</span>
       </button>

@@ -258,7 +258,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-700)' }}>Wie seid ihr unterwegs?</span>
               <input type="hidden" name="typ" value={typ} />
-              <div role="radiogroup" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', padding: 4, borderRadius: 14, background: 'var(--navy)' }}>
+              <div role="radiogroup" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', padding: 4, borderRadius: 14, background: 'var(--ink-100)' }}>
                 {(['wandernd', 'stammhaus'] as const).map((t) => (
                   <button
                     key={t}
@@ -266,7 +266,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
                     role="radio"
                     aria-checked={typ === t}
                     onClick={() => setTyp(t)}
-                    style={{ height: 40, borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, background: typ === t ? 'var(--gold)' : 'transparent', color: typ === t ? 'var(--navy-900)' : 'rgba(246,240,226,0.7)', transition: 'background 150ms ease, color 150ms ease' }}
+                    style={{ height: 40, borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, background: typ === t ? 'var(--weiss)' : 'transparent', color: typ === t ? 'var(--navy)' : 'var(--ink-500)', boxShadow: typ === t ? 'var(--sh-xs)' : 'none', transition: 'background 150ms ease, color 150ms ease' }}
                   >
                     {t === 'wandernd' ? 'Wandernd' : 'Stammhaus'}
                   </button>

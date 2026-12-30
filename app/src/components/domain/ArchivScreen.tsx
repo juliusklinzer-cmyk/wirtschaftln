@@ -122,7 +122,7 @@ function Ansichten({ value, onChange, ohneKarte, aufKarte = false }: { value: st
   const tabs: Array<['karte' | MetrikKey, string]> = [['karte', 'Karte'], ['rang', 'Sterne'], ['kaiser', 'Schmarrn'], ['brodn', 'Brodn']];
   const sichtbar = ohneKarte ? tabs.filter(([k]) => k !== 'karte') : tabs;
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sichtbar.length}, 1fr)`, padding: 4, borderRadius: 14, background: aufKarte ? 'rgba(7,25,58,0.85)' : 'rgba(7,25,58,0.92)', boxShadow: '0 6px 18px rgba(7,25,58,0.3)', border: '1px solid rgba(208,173,102,0.4)', backdropFilter: 'blur(4px)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sichtbar.length}, 1fr)`, padding: 4, borderRadius: 14, background: aufKarte ? 'rgba(255,255,255,0.92)' : 'var(--ink-100)', boxShadow: aufKarte ? '0 4px 14px rgba(7,25,58,0.18)' : 'none', backdropFilter: aufKarte ? 'blur(4px)' : undefined }}>
       {sichtbar.map(([k, label]) => {
         const an = value === k;
         return (
@@ -131,7 +131,7 @@ function Ansichten({ value, onChange, ohneKarte, aufKarte = false }: { value: st
             type="button"
             onClick={() => onChange(k)}
             aria-pressed={an}
-            style={{ height: 38, borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: an ? 800 : 700, background: an ? 'var(--gold)' : 'transparent', color: an ? 'var(--navy-900)' : 'rgba(246,240,226,0.75)', transition: 'background 160ms var(--ease-standard), color 160ms var(--ease-standard)' }}
+            style={{ height: 38, borderRadius: 11, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: an ? 800 : 700, background: an ? (aufKarte ? 'var(--navy)' : 'var(--weiss)') : 'transparent', color: an ? (aufKarte ? 'var(--weiss)' : 'var(--navy)') : 'var(--ink-500)', boxShadow: an && !aufKarte ? 'var(--sh-xs)' : 'none', transition: 'background 160ms var(--ease-standard), color 160ms var(--ease-standard)' }}
           >
             {label}
           </button>

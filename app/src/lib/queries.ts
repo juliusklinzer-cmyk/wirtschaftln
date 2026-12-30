@@ -339,7 +339,14 @@ function berechneStats(
   optionen?: { abDatum?: string; bisDatum?: string; ohneTerminId?: string },
   journal?: { memberId: string; posten: JournalPosten[] },
 ): MitgliedStats[] {
-  const ohneMinus = (optionen?.bisDatum ?? berlinTag(nowIso())) >= REGELN_2027_AB;
+  const stichtag = optionen?.bisDatum ?? berlinTag(nowIso());
+  const ohneMinus = stichtag >= REGELN_2027_AB;
+  const saisonStarts = new Map<string, string>();
+  const saisonStartVon = (datum: string) => {
+    let s = saisonStarts.get(datum);
+    if (!s) { s = aktuelleSaison(new Date(`${datum}T12:00:00`)).start; saisonStarts.set(datum, s); }
+    return s;
+  };
   const ohneAusmachPunkte = ausmachenOhnePunkte();
   const alleMitglieder = getAktiveMitglieder();
   // Chronologisch alt → neu, damit die Serien-Zähler sauber mitlaufen
@@ -461,8 +468,17 @@ function berechneStats(
     let serienBonus = 0;
     let fehlMalus = 0;
     let bestStreak = 0;
+    // Neustart für die Nicht-Kommer (Julius 30.12.2026): die Minus-Serien (abgesagt, unentschuldigt)
+    // fangen mit jeder neuen Saison bei 0 an, zum ersten Mal am 01.01.2027. Die Serie fürs Dabeisein läuft weiter.
+    let serienSaison = '';
+    const minusNeustart = (datum: string) => {
+      const start = saisonStartVon(datum);
+      if (start !== serienSaison && start >= REGELN_2027_AB) { entschuldigtInFolge = 0; unentschuldigtInFolge = 0; }
+      serienSaison = start;
+    };
 
     for (const t of chronologisch) {
+      minusNeustart(t.datum);
       const b = byTermin.get(t.id)?.get(member.id);
       const vote = voteByTermin.get(t.id)?.get(member.id);
       const dabei = !!b?.anwesend;
@@ -568,6 +584,8 @@ function berechneStats(
       }
     }
 
+    // Stichtag schon in der neuen Saison, aber noch kein Abend: die Minus-Serie ist trotzdem schon weg
+    minusNeustart(stichtag);
     // Anzeige-Serie: dabei = positiv, gefehlt (egal welche Art) = negativ
     const streak = besuchtInFolge > 0 ? besuchtInFolge : -(entschuldigtInFolge + unentschuldigtInFolge);
 

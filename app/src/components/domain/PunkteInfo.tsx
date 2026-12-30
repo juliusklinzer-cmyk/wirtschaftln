@@ -124,7 +124,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
                 <span style={klein}>Jeder bewertet für sich, bis 7 Tage nach dem Abend. Aus allen Wertungen wird der Schnitt. Schmarrn und Braten bewertet nur, wer probiert hat.</span>
                 <span style={klein}>Einchecken geht ab 2 Stunden vor Beginn. Wer da war, wird frühestens {ABSCHLUSS_SPERRE_STUNDEN} Stunden nach Beginn abgehakt.</span>
                 <span style={klein}>Der Serien-Deckel und die Orga-Punkte gelten für Abende ab 2027.</span>
-                <span style={klein}>Die Serie läuft über die ganze Chronik, nicht nur über die Saison. Die Ranglisten für Hoibe und Wirtshäuser sind eigene Wertungen ohne Punkte.</span>
+                <span style={klein}>Die Serie läuft über die ganze Chronik, nicht nur über die Saison. Fehl-Serien fangen mit jeder neuen Saison bei null an. Die Ranglisten für Hoibe und Wirtshäuser sind eigene Wertungen ohne Punkte.</span>
               </div>
             </details>
           </div>

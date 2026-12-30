@@ -813,10 +813,11 @@ export function Bierdeckel({
           <>
             <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
             <div style={{ padding: '14px 20px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {kopf}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: -6 }}>
-                <button type="button" aria-label="Bedienung erklären" onClick={() => setInfo((i) => !i)} style={rundKnopf}><Icon name="info" size={19} /></button>
-                <button type="button" aria-label="Deckel im Vollbild" onClick={() => setVoll(true)} style={rundKnopf}><Icon name="arrows-out" size={19} /></button>
+              {/* Info und Vollbild oben rechts in der Ecke der Karte, neben dem Kopf (Julius 30.12.2026) */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>{kopf}</div>
+                <button type="button" aria-label="Bedienung erklären" onClick={() => setInfo((i) => !i)} style={{ ...rundKnopf, flex: 'none' }}><Icon name="info" size={19} /></button>
+                <button type="button" aria-label="Deckel im Vollbild" onClick={() => setVoll(true)} style={{ ...rundKnopf, flex: 'none' }}><Icon name="arrows-out" size={19} /></button>
               </div>
               {deckelBlock(false)}
               {zahlen(false)}

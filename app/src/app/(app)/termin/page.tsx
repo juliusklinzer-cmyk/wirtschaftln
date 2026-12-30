@@ -241,6 +241,7 @@ export default async function TerminPage({ searchParams }: { searchParams: Promi
                   <HeroKopf
                     eyebrow={`Dein Deckel vom ${datumKurz(nachtrag.datum)}`}
                     titel={nachtragWirtshaus?.name ?? 'Stammtisch'}
+                    wirtshausName={!!nachtragWirtshaus}
                     zeile={`Eigene Striche richten, noch ${nachtragRestTage} ${nachtragRestTage === 1 ? 'Tag' : 'Tage'}`}
                   />
                 }

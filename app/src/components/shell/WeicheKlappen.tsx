@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { KLAPPE_AUF, meldeAuf, type KlappeAufEvent } from '@/lib/eine-offen';
 
 /**
  * Native Klappen (details.wn-weich) bewegen sich wie alle anderen (WIR-062): die Höhe
@@ -34,6 +35,7 @@ export function WeicheKlappen() {
         klappe.removeAttribute('data-zu');
         klappe.open = true;
         ziel = klappe.getBoundingClientRect().height;
+        meldeAuf(kopf);
       }
       const lauf = klappe.animate({ height: [`${jetzt}px`, `${ziel}px`] }, { duration: dauer, easing: kurve });
       laufend.set(klappe, lauf);
@@ -45,8 +47,17 @@ export function WeicheKlappen() {
         laufend.delete(klappe);
       };
     };
+    // Geht woanders eine Klappe auf, gehen die offenen nativen Klappen zu (außer sie enthalten die neue)
+    const andereZu = (e: Event) => {
+      const el = (e as KlappeAufEvent).detail?.el;
+      for (const d of document.querySelectorAll<HTMLDetailsElement>('details.wn-weich[open]:not([data-zu])')) {
+        if (el && d.contains(el)) continue;
+        d.querySelector<HTMLElement>(':scope > summary')?.click();
+      }
+    };
     document.addEventListener('click', klick);
-    return () => document.removeEventListener('click', klick);
+    window.addEventListener(KLAPPE_AUF, andereZu);
+    return () => { document.removeEventListener('click', klick); window.removeEventListener(KLAPPE_AUF, andereZu); };
   }, []);
   return null;
 }

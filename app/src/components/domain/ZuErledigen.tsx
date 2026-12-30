@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { KLAPPE_AUF, meldeAuf, type KlappeAufEvent } from '@/lib/eine-offen';
 import { Icon } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 
@@ -66,9 +67,22 @@ export function ErledigenPunkt({
 }) {
   const [offenSelbst, setOffenSelbst] = useState(startOffen);
   const offen = offenVonAussen ?? offenSelbst;
-  const setOffen = (f: (o: boolean) => boolean) => { const neu = f(offen); setOffenSelbst(neu); onOffen?.(neu); };
+  const wurzel = useRef<HTMLDivElement>(null);
+  const setOffen = (f: (o: boolean) => boolean) => { const neu = f(offen); setOffenSelbst(neu); onOffen?.(neu); if (neu) meldeAuf(wurzel.current); };
   const [war, setWar] = useState(aktiv);
   const id = useId();
+  // Geht woanders eine Klappe auf, geht diese zu (außer die andere liegt in ihr drin)
+  useEffect(() => {
+    if (!offen) return;
+    const zu = (e: Event) => {
+      const el = (e as KlappeAufEvent).detail?.el;
+      if (el && wurzel.current?.contains(el)) return;
+      setOffenSelbst(false);
+      onOffen?.(false);
+    };
+    window.addEventListener(KLAPPE_AUF, zu);
+    return () => window.removeEventListener(KLAPPE_AUF, zu);
+  }, [offen, onOffen]);
   if (aktiv && !war) setWar(true);
   if (!aktiv && !war) return null;
   const fertig = !aktiv;
@@ -96,7 +110,7 @@ export function ErledigenPunkt({
   );
 
   return (
-    <div className="wn-todo-punkt" id={ankerId} style={ankerId ? { scrollMarginTop: 12 } : undefined}>
+    <div ref={wurzel} className="wn-todo-punkt" id={ankerId} style={ankerId ? { scrollMarginTop: 12 } : undefined}>
       <div style={{ display: 'flex', alignItems: 'center' }}>
         {href && !klappbar ? (
           <Link href={href} className="wn-press" style={zeileStil}>{inhalt}</Link>

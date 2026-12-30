@@ -6,6 +6,7 @@ import { Icon } from '@/components/ds';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { Klappe } from '@/components/domain/ZuErledigen';
 import { SerienFlamme } from './SerienFlamme';
+import { KLAPPE_AUF, meldeAuf, type KlappeAufEvent } from '@/lib/eine-offen';
 
 const kachelStil: React.CSSProperties = {
   minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, padding: '13px 14px 14px', boxSizing: 'border-box',
@@ -57,13 +58,31 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
   const idUmfragen = useId();
   const huelle = useRef<HTMLDivElement>(null);
 
+  const wurzel = useRef<HTMLElement>(null);
+  const schalten = (was: 'letzter' | 'umfragen', knopf: Element) => {
+    const auf = offen !== was;
+    setOffen(auf ? was : null);
+    if (auf) meldeAuf(knopf);
+  };
+  // Geht woanders auf der Seite eine Klappe auf, gehen die Karten hier zu
+  useEffect(() => {
+    if (!offen) return;
+    const zu = (e: Event) => {
+      const el = (e as KlappeAufEvent).detail?.el;
+      if (el && wurzel.current?.contains(el)) return;
+      setOffen(null);
+    };
+    window.addEventListener(KLAPPE_AUF, zu);
+    return () => window.removeEventListener(KLAPPE_AUF, zu);
+  }, [offen]);
+
   // Nach dem Aufklappen die Karte ins Bild holen, sie steht unter dem Raster
   useEffect(() => {
     if (!offen) return;
     const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = window.setTimeout(() => {
       huelle.current?.querySelector('[data-offen="true"]')?.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' });
-    }, 300);
+    }, 560);
     return () => window.clearTimeout(t);
   }, [offen]);
 
@@ -76,7 +95,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
   const u = daten.umfragen;
 
   return (
-    <section className="wn-uebersicht">
+    <section ref={wurzel} className="wn-uebersicht">
       <div className="wn-nur-handy" style={{ marginBottom: 12 }}><HoamTitel>Übersicht</HoamTitel></div>
       <div className="wn-nur-handy" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
         <Link href="/spezln" className="wn-press" style={kachelStil}>
@@ -89,7 +108,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
           />
         </Link>
         {daten.letzter ? (
-          <button type="button" className="wn-press" aria-expanded={offen === 'letzter'} aria-controls={idLetzter} onClick={() => setOffen((o) => (o === 'letzter' ? null : 'letzter'))} style={kachelStil}>
+          <button type="button" className="wn-press" aria-expanded={offen === 'letzter'} aria-controls={idLetzter} onClick={(e) => schalten('letzter', e.currentTarget)} style={kachelStil}>
             <KachelInhalt
               eyebrow="Letzter Abend"
               zahl={`${daten.letzter.wp >= 0 ? '+' : '−'}${Math.abs(daten.letzter.wp)}`}
@@ -112,7 +131,7 @@ export function DahoamUebersicht({ daten, letzter, umfragen }: { daten: Uebersic
             pfeil={pfeilRechts}
           />
         </Link>
-        <button type="button" className="wn-press" aria-expanded={offen === 'umfragen'} aria-controls={idUmfragen} onClick={() => setOffen((o) => (o === 'umfragen' ? null : 'umfragen'))} style={kachelStil}>
+        <button type="button" className="wn-press" aria-expanded={offen === 'umfragen'} aria-controls={idUmfragen} onClick={(e) => schalten('umfragen', e.currentTarget)} style={kachelStil}>
           <KachelInhalt
             eyebrow="Umfragen"
             zahl={String(u.laufend)}

@@ -370,7 +370,7 @@ async function AktiverTermin({
   const stammhausOffen = !wirtshaus && !!stammhaus && planung;
   const adresseZeile = wirtshaus ? (
     <>
-      <Icon name="pin" size={18} color="#FF6B5E" stroke={2.2} style={{ flex: 'none', alignSelf: 'flex-start', marginTop: 2 }} />
+      <Icon name="pin" size={18} color="#E8833A" stroke={2.2} style={{ flex: 'none' }} />
       {[wirtshaus.adresse, wirtshaus.bezirk].filter(Boolean).join(' · ') || 'Adresse folgt'}
     </>
   ) : stammhausOffen ? 'noch nicht bestätigt' : orgaFrei ? null : 'Wirtshaus offen';

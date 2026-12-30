@@ -64,7 +64,7 @@ export default async function VerzeichnisPage() {
         <div style={{ padding: '18px 16px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 4px' }}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>Betreiber</span>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 36, lineHeight: 1, color: 'var(--gold-bright)' }}>Alle Stammtische</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 36, lineHeight: 1, color: 'var(--gold-bright)' }}>Alle Stammtische</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
             {kachel(liste.length, 'Stammtische')}{kachel(aktiv, 'aktiv')}{kachel(mitglieder, 'Mitglieder')}
@@ -142,7 +142,7 @@ export default async function VerzeichnisPage() {
               <Link key={g.gruppe.id} href={`/verzeichnis/${g.gruppe.id}`} className="wn-press" style={{ ...karteStil, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, textDecoration: 'none', color: 'inherit', opacity: gesperrt ? 0.75 : 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                    <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>{g.gruppe.name}</span>
+                    <span style={{ fontFamily: 'var(--font-titel)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>{g.gruppe.name}</span>
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>
                       {[g.gruppe.stadt, g.gruppe.typ === 'stammhaus' ? 'Stammhaus' : 'wandernd', g.gruppe.istGruender ? (g.gruppe.gruendungsjahr ? `seit ${g.gruppe.gruendungsjahr}` : null) : `seit ${datumMitJahr(g.gruppe.createdAt.slice(0, 10))}`].filter(Boolean).join(' · ')}
                     </span>
@@ -203,7 +203,7 @@ function Ast({ knoten, tiefe, letzter }: { knoten: StammbaumKnoten; tiefe: numbe
             {wurzel ? <Image src="/brand/rauten-app.svg" alt="" width={22} height={22} style={{ height: 22, width: 'auto' }} /> : <BeerStein size={15} weight="fill" color="var(--muc-blau)" />}
           </span>
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: wurzel ? 20 : 18, lineHeight: 1.05, color: wurzel ? 'var(--gold-bright)' : 'var(--navy)' }}>{g.name}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: wurzel ? 20 : 18, lineHeight: 1.05, color: wurzel ? 'var(--gold-bright)' : 'var(--navy)' }}>{g.name}</span>
             <span style={{ fontSize: 11, fontWeight: 600, color: wurzel ? 'rgba(246,240,226,0.7)' : 'var(--ink-500)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{unter}</span>
           </span>
           {knoten.ohneToken && <span style={chipStil('grau')}>ohne Token</span>}

@@ -115,7 +115,7 @@ export function PodestSpalte({
         <span className="wn-tnum" style={{ position: 'absolute', left: -4, top: -4, width: 24, height: 24, borderRadius: '50%', background: farbe.bg, color: farbe.fg, border: '2px solid var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800 }}>{rang}</span>
         {extra}
       </div>
-      <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: nameGroesse, lineHeight: '24px', height: 24, color: e.istIch ? 'var(--gold-bright)' : 'var(--pergament)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{anzeigeName(e)}</span>
+      <span style={{ fontFamily: 'var(--font-titel)', fontSize: nameGroesse, lineHeight: '24px', height: 24, color: e.istIch ? 'var(--gold-bright)' : 'var(--pergament)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{anzeigeName(e)}</span>
       <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--gold)', height: 12, lineHeight: '12px', whiteSpace: 'nowrap' }}>{e.amt?.titel ?? ''}</span>
       <div style={{ alignSelf: 'stretch', height: Math.max(0, hoehe), overflow: 'hidden', borderRadius: '14px 14px 0 0', background: erster ? 'rgba(208,173,102,0.25)' : 'rgba(255,255,255,0.08)', border: '1px solid rgba(208,173,102,0.35)', borderBottom: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 10, gap: 2 }}>
         <span className="wn-tnum wn-zahl" style={{ fontSize: erster ? 26 : 22, fontWeight: 800, lineHeight: 1, color: 'var(--pergament)' }}>{punkte ?? s[metrik]}</span>

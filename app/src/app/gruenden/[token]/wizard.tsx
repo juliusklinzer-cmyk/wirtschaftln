@@ -155,7 +155,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 'calc(20px + var(--wn-oben)) 22px 18px' }}>
           <Image src="/brand/rauten-app.svg" alt="" width={44} height={44} priority style={{ height: 44, width: 'auto', filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.35))' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--gold-bright)' }}>Stammtisch gründen</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--gold-bright)' }}>Stammtisch gründen</span>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.7)' }}>Schritt {schritt} von {SCHRITTE.length}</span>
           </div>
         </div>
@@ -175,7 +175,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
                 )}
                 <span style={{ display: 'inline-flex', alignItems: 'center', fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 99, background: 'var(--pergament)', color: 'var(--gold-700)' }}>{von}</span>
               </div>
-              <h1 style={{ fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 32, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>Gründe deinen Stammtisch</h1>
+              <h1 style={{ fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 32, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>Gründe deinen Stammtisch</h1>
               <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)' }}>Eure eigene App, nur für eure Runde. Du wirst Gründer und Admin.</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
@@ -317,7 +317,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
             <div style={{ borderRadius: 18, overflow: 'hidden', border: '1.5px solid var(--gold)', background: 'var(--pergament)' }}>
               <div className="wn-raute wn-raute--sm" style={{ height: 6 }} />
               <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{name || 'Euer Stammtisch'}</span>
+                <span style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{name || 'Euer Stammtisch'}</span>
                 <Zeile icon={<MapPin size={16} weight="fill" />}>{[stadt, jahr ? `seit ${jahr}` : ''].filter(Boolean).join(', ') || 'Stadt und Jahr'}</Zeile>
                 <Zeile icon={typ === 'stammhaus' ? <House size={16} weight="fill" /> : <Path size={16} weight="fill" />}>{typ === 'stammhaus' ? 'Stammhaus' : 'Wandernd'}</Zeile>
                 <Zeile icon={<BeerStein size={16} weight="fill" />}>{bier.split(' – ')[0]}</Zeile>
@@ -358,7 +358,7 @@ export function GruendungsWizard({ token, von, fuer = null }: { token: string; /
 function Titel({ text, unter }: { text: string; unter: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <h2 style={{ fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 30, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>{text}</h2>
+      <h2 style={{ fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 30, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>{text}</h2>
       <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)' }}>{unter}</span>
     </div>
   );
@@ -472,7 +472,7 @@ function LogoSchritt({ name, stammtischName }: { name: string; stammtischName: s
           </span>
         ), 'Wappen')}
         {kachel('initialen', (
-          <span style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--navy)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-fraktur)', fontSize: 30, color: 'var(--gold-bright)' }}>{buchstaben}</span>
+          <span style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--navy)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-titel)', fontSize: 30, color: 'var(--gold-bright)' }}>{buchstaben}</span>
         ), 'Initialen')}
         {kachel('eigen', (
           <span style={{ width: 56, height: 56, borderRadius: 14, background: eigen ? 'transparent' : 'var(--ink-50)', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>

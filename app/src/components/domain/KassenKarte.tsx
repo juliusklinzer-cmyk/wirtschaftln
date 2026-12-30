@@ -23,7 +23,7 @@ export function KassenKarte({ meId }: { meId: string }) {
 
   return (
     <section style={{ background: 'var(--weiss)', borderRadius: 22, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Vereinskasse</h2>
+      <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Vereinskasse</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span className="wn-tnum wn-zahl" style={{ fontSize: 'clamp(24px, 13vw, 40px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', overflowWrap: 'anywhere', minWidth: 0, color: 'var(--navy)' }}>{euro(saldo)}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>

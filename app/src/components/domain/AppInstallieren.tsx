@@ -159,7 +159,7 @@ function AnleitungBlatt({ geraet, prompt, zu }: { geraet: Geraet; prompt: Instal
     <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
       <Logo groesse={52} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{unter}</span>
       </div>
       <button type="button" onClick={zu} aria-label="Schließen" style={{ width: 34, height: 34, borderRadius: 99, border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'grid', placeItems: 'center', cursor: 'pointer', flex: 'none', padding: 0 }}><X size={16} /></button>

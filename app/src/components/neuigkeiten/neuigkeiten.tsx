@@ -40,7 +40,7 @@ function BildStammtisch({ name }: { name: string }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ ...SLIDE_KARTE, overflow: 'hidden' }}>
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A, #07193A)', border: '1.5px solid var(--gold)', borderRadius: 18 }}>
-          <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--gold-bright)' }}>{name}</span>
+          <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--gold-bright)' }}>{name}</span>
           <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(246,240,226,0.75)' }}>Steckbrief · Ämter · Badges · Rekorde</span>
         </div>
       </div>

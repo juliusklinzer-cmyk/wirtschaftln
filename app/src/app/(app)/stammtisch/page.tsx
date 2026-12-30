@@ -133,7 +133,7 @@ export default async function StammtischPage() {
               <Image src="/brand/rauten-app.svg" alt="" width={60} height={60} style={{ height: 60, width: 'auto' }} />
             )}
           </span>
-          <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 34, lineHeight: 1.05, color: 'var(--gold-bright)' }}>{gruppe.name}</span>
+          <span style={{ fontFamily: 'var(--font-titel)', fontSize: 34, lineHeight: 1.05, color: 'var(--gold-bright)' }}>{gruppe.name}</span>
           {gruppe.motto && <span style={{ fontSize: 14, fontWeight: 600, fontStyle: 'italic', color: 'rgba(246,240,226,0.85)' }}>„{gruppe.motto}“</span>}
           <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.7)' }}>
             {[gruppe.stadt, gruppe.gruendungsjahr ? `seit ${gruppe.gruendungsjahr}` : null, `${mitglieder.length} Spezln`].filter(Boolean).join(' · ')}

@@ -5,7 +5,7 @@
 export function HoamTitel({ children, action = null }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, padding: '0 4px' }}>
-      <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>{children}</span>
+      <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>{children}</span>
       {action}
     </div>
   );

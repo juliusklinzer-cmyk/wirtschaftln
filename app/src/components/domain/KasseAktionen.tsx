@@ -100,7 +100,7 @@ export function KasseAktionen({
   const sheetKopf = (titel: string, sub: string) => (
     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '0 4px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{sub}</span>
       </div>
       <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
@@ -116,7 +116,7 @@ export function KasseAktionen({
         <span className="wn-pop" style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--erfolg-bg)', color: 'var(--erfolg)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check-circle" size={34} stroke={2.4} />
         </span>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{erfolg.titel}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{erfolg.titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{erfolg.text}</span>
       </div>
     );

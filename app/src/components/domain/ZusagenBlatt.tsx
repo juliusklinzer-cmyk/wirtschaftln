@@ -59,7 +59,7 @@ export function ZusagenBlatt({ listen, onZu }: { listen: ZusagenListen; onZu: ()
       >
         <BlattGriff {...blatt.griff} />
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, padding: '0 4px' }}>
-          <span style={{ flex: 1, fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wer kommt?</span>
+          <span style={{ flex: 1, fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wer kommt?</span>
           <button type="button" onClick={schliessen} style={{ border: 'none', background: 'none', padding: 4, cursor: 'pointer', fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 800, color: 'var(--muc-blau)' }}>Fertig</button>
         </div>
         {gruppe('Dabei', listen.dabei, 'var(--erfolg)', 'No koaner.')}

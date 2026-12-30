@@ -241,7 +241,7 @@ export function ArchivScreen({
             <div onClick={() => setEintragenAuf(false)} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(7,25,58,0.5)' }} />
             <div role="dialog" aria-label="Wirtshaus eintragen" className="wn-fenster wn-scroll-still" style={{ position: 'fixed', inset: 0, zIndex: 81, background: 'var(--bg-app)', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, ['--wn-fenster-breite' as string]: '560px' } as React.CSSProperties}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wirtshaus eintragen</span>
+                <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Wirtshaus eintragen</span>
                 <button type="button" onClick={() => setEintragenAuf(false)} aria-label="Schließen" className="wn-press" style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                   <Icon name="x" size={17} />
                 </button>
@@ -279,7 +279,7 @@ export function ArchivScreen({
       <div className="wn-lex wn-breit" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
         <div className="wn-nur-breit wn-lex-kopf">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 40, lineHeight: 1, color: 'var(--navy)' }}>{titel}</h1>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 40, lineHeight: 1, color: 'var(--navy)' }}>{titel}</h1>
             <span className="wn-tnum" style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-500)' }}>
               {eintraege.length} {eintraege.length === 1 ? 'Wirtshaus' : 'Wirtshäuser'}
               {stadtteile > 0 ? ` · ${stadtteile} ${stadtteile === 1 ? 'Stadtteil' : 'Stadtteile'}` : ''}
@@ -709,7 +709,7 @@ export function DetailModal({
             <img src={logo} alt={e.biersorte} style={{ width: '76%', height: '76%', objectFit: 'contain' }} />
           </span>
         ) : (
-          <span style={{ position: 'absolute', right: 18, bottom: 18, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)', fontFamily: 'var(--font-fraktur)', fontSize: 13, color: 'var(--gold-bright)', whiteSpace: 'nowrap' }}>{e.biersorte}</span>
+          <span style={{ position: 'absolute', right: 18, bottom: 18, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)', fontFamily: 'var(--font-titel)', fontSize: 13, color: 'var(--gold-bright)', whiteSpace: 'nowrap' }}>{e.biersorte}</span>
         )}
         <div style={{ position: 'absolute', left: 18, right: 90, bottom: 14, display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--pergament)' }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -902,7 +902,7 @@ function Nachbewertung({ wirtshausId, name, meine, onFertig }: { wirtshausId: st
 
   return (
     <div style={{ ...karteStil, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{name} nachbewerten</span>
+      <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{name} nachbewerten</span>
       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)', marginTop: -6 }}>aus der Erinnerung · ohne Punkte</span>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {block('home', 'Wirtshaus', true, null, sterne, setSterne, kommentar, setKommentar, 'Wie war’s?')}
@@ -1050,7 +1050,7 @@ function RangTabelle({ zeilen, sortKey, onSort, aktivId, onPick, onOpen, alle, o
   return (
     <section style={{ ...karteStil, padding: '16px 18px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>Alle Ränge</h2>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>Alle Ränge</h2>
         <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)' }}>sortiert nach {sortName}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: spalten, gap: 6, alignItems: 'center', padding: '4px 0 8px', borderBottom: '1px solid var(--ink-50)' }}>

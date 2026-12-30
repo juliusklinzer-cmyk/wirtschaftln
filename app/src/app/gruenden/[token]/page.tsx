@@ -61,7 +61,7 @@ export default async function GruendenPage({ params }: { params: Promise<{ token
         <span style={{ width: 56, height: 56, borderRadius: 999, display: 'grid', placeItems: 'center', background: kachel.bg, color: kachel.fg }}>
           {art === 'eingeloest' ? <SealCheck size={28} weight="fill" /> : <LinkBreak size={28} weight="fill" />}
         </span>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)' }}>
           {art === 'eingeloest' ? (
             <>

@@ -75,7 +75,7 @@ export function SperrKnopf({ id, name, gesperrt, spezln }: { id: string; name: s
             <span style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 99, background: 'var(--ink-200)' }} />
             <span style={{ width: 56, height: 56, borderRadius: 99, background: 'var(--strafe-bg)', color: 'var(--strafe)', display: 'grid', placeItems: 'center', alignSelf: 'center' }}><Prohibit size={28} weight="fill" /></span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'center' }}>
-              <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1.05, color: 'var(--navy)' }}>{name} sperren?</span>
+              <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1.05, color: 'var(--navy)' }}>{name} sperren?</span>
               <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)' }}>{spezln} Spezln kommen nicht mehr rein. Daten bleiben erhalten, du kannst jederzeit entsperren.</span>
             </div>
             <button type="button" className="wn-press" disabled={laeuft} onClick={() => setzen('gesperrt')} style={{ height: 52, borderRadius: 14, border: 'none', background: 'var(--strafe)', color: '#fff', fontFamily: 'var(--font-ui)', fontSize: 16, fontWeight: 800, cursor: 'pointer', opacity: laeuft ? 0.7 : 1 }}>

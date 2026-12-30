@@ -51,7 +51,7 @@ export function PunkteJournal({ onClose }: { onClose: () => void }) {
         <button type="button" onClick={onClose} aria-label="Schließen" className="wn-press" style={{ position: 'absolute', top: 'calc(14px + var(--wn-oben))', right: 16, width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.14)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, zIndex: 2 }}>
           <Icon name="x" size={18} />
         </button>
-        <div style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 28 }}>Meine WP</div>
+        <div style={{ fontFamily: 'var(--font-titel)', fontSize: 30, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 28 }}>Meine WP</div>
         <div className="wn-tnum wn-zahl" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, marginTop: 12, color: 'var(--pergament)' }}>
           {daten ? summe : '…'} <span style={{ fontSize: 16, color: 'var(--gold-bright)' }}>WP</span>
         </div>

@@ -113,7 +113,7 @@ export function JahresFeier({ jahr, vorname, feiern }: { jahr: number; vorname: 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`${f.name} des Jahres ${f.jahr}`} className="wn-fenster wn-buehne" style={{ position: 'fixed', inset: 0, zIndex: 95, maxWidth: 'var(--container-app)', margin: '0 auto', overflow: 'hidden', background: 'radial-gradient(circle at 50% 30%,#123E78 0%,#07193A 70%)', fontFamily: 'var(--font-ui)' }}>
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>{funken}</div>
-      <span aria-hidden style={{ position: 'absolute', left: '50%', top: 'calc(110px + var(--wn-oben))', transform: 'translateX(-50%)', fontFamily: 'var(--font-fraktur)', fontSize: 260, lineHeight: 1, color: '#E6C684', opacity: cl((einmal - 0.1) / 0.8) * 0.14, letterSpacing: '-0.04em', pointerEvents: 'none' }}>{f.jahr}</span>
+      <span aria-hidden style={{ position: 'absolute', left: '50%', top: 'calc(110px + var(--wn-oben))', transform: 'translateX(-50%)', fontFamily: 'var(--font-titel)', fontSize: 260, lineHeight: 1, color: '#E6C684', opacity: cl((einmal - 0.1) / 0.8) * 0.14, letterSpacing: '-0.04em', pointerEvents: 'none' }}>{f.jahr}</span>
       <button type="button" onClick={zu} aria-label="Schließen" style={{ position: 'absolute', right: 16, top: 'calc(14px + var(--wn-oben))', zIndex: 2, width: 36, height: 36, borderRadius: 99, border: 'none', background: 'rgba(246,240,226,0.12)', color: '#F6F0E2', display: 'grid', placeItems: 'center', cursor: 'pointer' }}><X size={17} /></button>
       <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'calc(30px + var(--wn-oben)) 28px calc(24px + var(--wn-unten))', textAlign: 'center' }}>
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#D0AD66', marginBottom: 14 }}>Silvester · Saisonende</span>
@@ -121,7 +121,7 @@ export function JahresFeier({ jahr, vorname, feiern }: { jahr: number; vorname: 
           <BadgeBild slug={f.slug} icon={f.icon} name={f.name} size={190} />
         </div>
         <div style={{ ...tx(0.9), marginTop: -10, padding: '8px 22px', borderRadius: 99, background: GRAD_GOLD, color: '#07193A', fontSize: 13, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', boxShadow: '0 6px 18px rgba(0,0,0,0.35)' }}>{f.name} · {f.jahr}</div>
-        <span style={{ ...tx(1.1), fontFamily: 'var(--font-fraktur)', fontSize: 38, lineHeight: 1, color: '#E6C684', marginTop: 20, textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Gratuliere, {vorname}!</span>
+        <span style={{ ...tx(1.1), fontFamily: 'var(--font-titel)', fontSize: 38, lineHeight: 1, color: '#E6C684', marginTop: 20, textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Gratuliere, {vorname}!</span>
         <span style={{ ...tx(1.3), fontSize: 18, fontWeight: 800, lineHeight: 1.3, color: '#F6F0E2', marginTop: 6 }}>Du bist {f.name.startsWith('Die ') ? f.name : `der ${f.name}`} des Jahres {f.jahr}</span>
         <span style={{ ...tx(1.5), fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.85)', maxWidth: 300, marginTop: 10 }}>{f.spruch}</span>
         <span style={{ ...tx(1.8), fontSize: 12, fontWeight: 700, lineHeight: 1.5, color: '#D0AD66', maxWidth: 290, marginTop: 14 }}>Damit gehst du in die Geschichte des Stammtischs ein. Name und Jahr bleiben für immer im Badge.</span>

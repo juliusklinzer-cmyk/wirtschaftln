@@ -124,7 +124,7 @@ export function SlideStrecke({ slides, fertig, pending, letzterKnopf }: { slides
               <div style={{ width: '100%', maxWidth: 400, margin: '0 auto', flex: 1, display: 'flex', flexDirection: 'column', gap: 18 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold-700)' }}>{s.eyebrow}</span>
-                  <h1 style={{ fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 34, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>{s.titel}</h1>
+                  <h1 style={{ fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 34, lineHeight: 1, color: 'var(--navy)', margin: 0 }}>{s.titel}</h1>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {s.punkte.map((p) => (

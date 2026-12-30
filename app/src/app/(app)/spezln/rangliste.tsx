@@ -110,7 +110,7 @@ export function Siegel({ badge, size = 48, mitLabel = true }: { badge: SpezlBadg
         })}
         <circle cx="24" cy="24" r="20" fill={`url(#gold-${initial}-${size})`} stroke="#8C6D30" strokeWidth="1" />
         <circle cx="24" cy="24" r="15.5" fill="#0C2B5A" stroke="#E6C684" strokeWidth="1.2" />
-        <text x="24" y="31" textAnchor="middle" fontFamily="var(--font-fraktur)" fontSize="19" fill="#E6C684">
+        <text x="24" y="31" textAnchor="middle" fontFamily="var(--font-titel)" fontSize="19" fill="#E6C684">
           {initial}
         </text>
       </svg>

@@ -134,7 +134,7 @@ export function KassenbuchBreit({
   return (
     <section style={{ background: 'var(--weiss)', borderRadius: 20, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: '18px 22px 12px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Kassenbuch</h2>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Kassenbuch</h2>
         <div role="group" aria-label="Kassenbuch filtern" style={{ display: 'flex', gap: 6 }}>
           {FILTER.map((f) => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => { setFilter(f.key); setAlle(false); }} className="wn-press" style={pille(filter === f.key)}>

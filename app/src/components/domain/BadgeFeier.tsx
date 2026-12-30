@@ -177,7 +177,7 @@ export function BadgeFeier({ terminId, feiern }: { terminId: string; feiern: Fei
         {/* Text */}
         <div key={`t-${badge.key}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, animation: 'wnRein 500ms 1100ms ease-out both', maxWidth: 340, width: '100%' }}>
           <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.75)' }}>{badge.eyebrow ?? 'Servus!'}</span>
-          <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 38, lineHeight: 1.05, color: 'var(--gold-bright)' }}>
+          <span style={{ fontFamily: 'var(--font-titel)', fontSize: 38, lineHeight: 1.05, color: 'var(--gold-bright)' }}>
             {badge.titel1}
             <br />
             {badge.titel2}
@@ -185,7 +185,7 @@ export function BadgeFeier({ terminId, feiern }: { terminId: string; feiern: Fei
           <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.9)', maxWidth: 320 }}>{badge.spruch}</span>
           {badge.vorherName && (
             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--gold-bright)' }}>
-              Damit hast du <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 18 }}>{badge.vorherName}</span> abgelöst.
+              Damit hast du <span style={{ fontFamily: 'var(--font-titel)', fontSize: 18 }}>{badge.vorherName}</span> abgelöst.
             </span>
           )}
           {badge.infos && badge.infos.length > 0 && (

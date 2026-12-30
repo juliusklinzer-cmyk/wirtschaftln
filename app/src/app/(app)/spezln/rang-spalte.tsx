@@ -42,7 +42,7 @@ export function RangSpalte({
   return (
     <section style={{ background: 'var(--weiss)', borderRadius: 22, border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: '18px 16px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, padding: '0 4px' }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Rang</h2>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 28, lineHeight: 1, color: 'var(--navy)' }}>Rang</h2>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{kurzLabel}</span>
       </div>
 
@@ -135,7 +135,7 @@ export function RangSpalte({
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 36, lineHeight: 1, color: 'var(--navy)' }}>Ämter & Badges</h2>
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 36, lineHeight: 1, color: 'var(--navy)' }}>Ämter & Badges</h2>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{kurzLabel} · antippen für Details</span>
             </div>
             <button type="button" onClick={() => setBadgesOffen(false)} aria-label="Schließen" className="wn-press" style={{ width: 38, height: 38, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>

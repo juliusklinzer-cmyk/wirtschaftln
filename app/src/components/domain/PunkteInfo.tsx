@@ -52,7 +52,7 @@ export function PunkteInfo({ knopf }: { knopf?: (oeffnen: () => void) => React.R
           <div style={{ padding: 'calc(14px + var(--wn-oben)) 16px calc(32px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '0 4px' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 32, lineHeight: 1.05, color: 'var(--navy)' }}>Punktesystem</h2>
+                <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 32, lineHeight: 1.05, color: 'var(--navy)' }}>Punktesystem</h2>
                 <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)', marginTop: 6 }}>Einmal verdient bleibt verdient.</div>
               </div>
               <button type="button" onClick={() => setOffen(false)} aria-label="Schließen" className="wn-press" style={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', border: '1px solid var(--ink-100)', background: 'var(--weiss)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>

@@ -36,7 +36,7 @@ import { offeneWahl, letzteWahl, wahlStand, wahlKandidaten, wahlErgebnis } from 
 import { WahlErgebnis, type ErgebnisZeile } from '@/components/domain/WahlErgebnis';
 import { WahlKarte } from '@/components/domain/WahlKarte';
 import { SERIEN_ABZEICHEN } from '@/lib/serien';
-import { datumMittel, datumKurz, euro } from '@/lib/format';
+import { datumMittel, datumKurz, euro, euroRund } from '@/lib/format';
 import { Avatar, Icon, KlappenKopf } from '@/components/ds';
 import { ZusagenAuf } from '@/components/domain/ZusagenBlatt';
 import { AbstimmungsStand } from '@/components/domain/AbstimmungsStand';
@@ -58,7 +58,7 @@ import { UmfragenBereich } from '@/components/domain/UmfrageNeu';
 import { HoamTitel } from '@/components/domain/HoamTitel';
 import { OrgaKnopf } from '@/components/domain/OrgaKnopf';
 import { VorschlagenKnopf } from '@/components/domain/VorschlagenKnopf';
-import { eyebrowStil, titelStil, zeileStil, hinweisStil, goldKnopfStil, rundKnopfStil } from '@/components/domain/hero-stil';
+import { eyebrowStil, titelStil, wirtshausSchrift, zeileStil, hinweisStil, goldKnopfStil, rundKnopfStil } from '@/components/domain/hero-stil';
 import { HeroBand } from '@/components/domain/HeroBand';
 import { KassenKarte } from '@/components/domain/KassenKarte';
 import { RangSpalte } from './spezln/rang-spalte';
@@ -276,7 +276,7 @@ export default async function HomePage() {
     <div className="wn-nur-handy" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottom: '1px solid rgba(246,240,226,0.16)' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logoSrc} alt="" width={30} height={30} style={{ height: 30, width: logoSrc.startsWith('/brand/') ? 'auto' : 30, borderRadius: logoSrc.startsWith('/brand/') ? 0 : 8, objectFit: 'cover', flex: 'none' }} />
-      <span style={{ minWidth: 0, fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
+      <span style={{ minWidth: 0, fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--pergament)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{config.name}</span>
       {aktionen && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flex: 'none', position: 'relative', zIndex: 2 }}>{aktionen}</div>}
     </div>
   );
@@ -406,7 +406,7 @@ export default async function HomePage() {
         <span className="wn-nur-breit" style={{ ...eyebrowStil, color: 'rgba(246,240,226,0.7)' }}>
           {heuteTag ? 'Heute ist Stammtisch' : vorbei ? 'Der Abend ist vorbei' : 'Nächster Stammtisch'}
         </span>
-        <h2 style={{ ...titelStil, fontSize: 34, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{ueberschrift}</h2>
+        <h2 style={{ ...titelStil, ...(wirtshaus || stammhausOffen ? wirtshausSchrift : null), fontSize: 34, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{ueberschrift}</h2>
         {statusZeile}
         <div className="wn-nur-breit" style={{ display: 'flex', gap: 8, position: 'relative', zIndex: 2 }}>{kalenderRoute}</div>
         {knopf}
@@ -553,7 +553,7 @@ export default async function HomePage() {
             rot
             titel={`${meineStrafen.length} offene ${meineStrafen.length === 1 ? 'Strafe' : 'Strafen'}`}
             unter="Bis zum nächsten Mal begleichen"
-            zahl={euro(strafSumme)}
+            zahl={euroRund(strafSumme)}
           >
             {PAYPAL_POOL_URL ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -605,7 +605,7 @@ export default async function HomePage() {
           daten={{
             serie: { laeuft: Math.max(0, meineAllzeit?.streak ?? 0), rekord: meineAllzeit?.bestStreak ?? 0 },
             letzter: abend ? { wp: abend.delta, wirtshaus: abend.wirtshaus?.name ?? datumKurz(abend.letzter.datum) } : null,
-            kasse: { stand: euro(getSaldo()), offen: strafSumme > 0 ? euro(strafSumme) : null },
+            kasse: { stand: euroRund(getSaldo()), offen: strafSumme > 0 ? euroRund(strafSumme) : null },
             umfragen: { laufend: alleUmfragen.length },
           }}
           letzter={abend ? <LetzterStammtisch daten={abend} /> : null}

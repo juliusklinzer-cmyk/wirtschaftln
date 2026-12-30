@@ -174,7 +174,7 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
       >
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>{eigene ? 'Dein Gründungs-Token' : 'Euer Gründungs-Token'}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>{eigene ? 'Dein Gründungs-Token' : 'Euer Gründungs-Token'}</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{frei} Token frei · noch niemandem gewidmet</span>
           </div>
         </div>
@@ -196,7 +196,7 @@ function TokenZeile({ t, eigene, frei, einziger, widmen }: { t: TokenAnzeige; ei
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-500)' }}>Gewidmet</span>
-          <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>Für {t.widmung}</span>
+          <span style={{ fontFamily: 'var(--font-titel)', fontSize: 22, lineHeight: 1.05, color: 'var(--navy)' }}>Für {t.widmung}</span>
           {t.gewidmetZeile && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-500)' }}>{t.gewidmetZeile}</span>}
         </div>
       </div>
@@ -271,7 +271,7 @@ function AnfrageFormular({ schicken }: { schicken: (grund: string) => Promise<{ 
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>Weiteren Token anfragen</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>Weiteren Token anfragen</span>
         <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)' }}>Wen wollt ihr einladen und warum?</span>
       </div>
       <textarea value={grund} onChange={(e) => setGrund(e.target.value)} rows={3} maxLength={300} required placeholder="z. B. Mein Schwager will in Passau einen Stammtisch aufmachen, die Runde ist schon beisammen." style={{ ...feldStil, minHeight: 88, resize: 'vertical' }} />

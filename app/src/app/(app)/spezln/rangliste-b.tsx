@@ -215,7 +215,7 @@ export function AemterUndBadges({
                   <span style={{ width: 58, height: 58, flex: 'none', borderRadius: '50%', background: 'var(--grad-gold)', border: '2px solid var(--gold-bright)', boxShadow: 'var(--sh-gold)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{a.icon}</span>
                 )}
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 22, lineHeight: 1, color: 'var(--navy)' }}>{a.titel}</span>
+                  <span style={{ fontFamily: 'var(--font-titel)', fontSize: 22, lineHeight: 1, color: 'var(--navy)' }}>{a.titel}</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, minWidth: 0 }}>
                     {a.holder ? (
                       <>
@@ -377,7 +377,7 @@ export function SpezlDetail({
           <SpezlAvatar e={e} size={96} ring={rank === 1 ? 'gold' : e.istIch ? 'blau' : null} />
           <span className="wn-tnum wn-zahl" style={{ position: 'absolute', right: -4, top: -2, width: 32, height: 32, borderRadius: '50%', background: rangFarbe.bg, color: rangFarbe.fg, border: '2px solid var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rank}</span>
         </div>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 36, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 8 }}>{e.name}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 36, lineHeight: 1, color: 'var(--gold-bright)', marginTop: 8 }}>{e.name}</span>
         {e.vollerName && e.vollerName !== e.name && <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>{e.vollerName}</span>}
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>{e.amt ? `${e.amt.titel} · ` : ''}{zeitraumLabel}</span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>

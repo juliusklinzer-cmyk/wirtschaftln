@@ -4,7 +4,9 @@
  * Hauptaktion, runde Icon-Knöpfe, halbtransparente Blöcke.
  */
 export const eyebrowStil: React.CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' };
-export const titelStil: React.CSSProperties = { fontFamily: 'var(--font-fraktur)', fontWeight: 400, lineHeight: 1, margin: 0, color: 'var(--pergament)' };
+/** Nur Wirtshaus-Namen bleiben in Fraktur (Julius 30.12.2026), alle anderen Überschriften in der Titelschrift */
+export const wirtshausSchrift: React.CSSProperties = { fontFamily: 'var(--font-fraktur)' };
+export const titelStil: React.CSSProperties = { fontFamily: 'var(--font-titel)', fontWeight: 400, lineHeight: 1, margin: 0, color: 'var(--pergament)' };
 export const zeileStil: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: 'rgba(246,240,226,0.75)' };
 export const hinweisStil: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: 'rgba(246,240,226,0.6)', lineHeight: 1.5 };
 export const goldKnopfStil: React.CSSProperties = {

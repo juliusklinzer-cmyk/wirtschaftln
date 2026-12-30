@@ -188,13 +188,13 @@ export function WeihnachtsGeschenk({
   const inhalt = !ausgepackt ? (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginTop: 26 }}>
       <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#D0AD66' }}>A Packerl für di</span>
-      <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 40, lineHeight: 1, color: '#E6C684', textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Frohe Weihnachten!</span>
+      <span style={{ fontFamily: 'var(--font-titel)', fontSize: 40, lineHeight: 1, color: '#E6C684', textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Frohe Weihnachten!</span>
       <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.85)', maxWidth: 260 }}>Der Stammtisch hat dir was unter den Baum gelegt.</span>
       <button type="button" onClick={auspacken} className="wn-press" style={{ ...goldKnopf, width: 'auto', padding: '0 28px', marginTop: 10 }}><Gift size={18} weight="fill" />Auspacken</button>
     </div>
   ) : (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, marginTop: 14, width: '100%' }}>
-      <span style={{ ...rein(0.6), fontFamily: 'var(--font-fraktur)', fontSize: 34, lineHeight: 1, color: '#E6C684', textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Frohe Weihnachten, {vorname}!</span>
+      <span style={{ ...rein(0.6), fontFamily: 'var(--font-titel)', fontSize: 34, lineHeight: 1, color: '#E6C684', textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>Frohe Weihnachten, {vorname}!</span>
       <span style={{ ...rein(0.9), fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.9)', maxWidth: 300 }}>Dein eigener Gründungs-Token. Verschenk ihn an wen du magst, der darf damit einen eigenen Stammtisch starten.</span>
       <button type="button" onClick={kopieren} style={{ ...rein(1.2), display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', borderRadius: 14, background: 'rgba(246,240,226,0.08)', border: '1px dashed rgba(230,198,132,0.6)', width: '100%', maxWidth: 320, marginTop: 6, cursor: 'pointer', textAlign: 'left' }}>
         <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: '#F6F0E2', fontFamily: 'monospace', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{link.replace(/^https?:\/\/[^/]+\//, '')}</span>

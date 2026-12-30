@@ -3,6 +3,11 @@ export function euro(cents: number): string {
   return `${(cents / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
 
+/** Für Übersichten: nur ganze Euro, ohne Cent (184 €). */
+export function euroRund(cents: number): string {
+  return `${Math.round(cents / 100).toLocaleString('de-DE')} €`;
+}
+
 /** "Donnerstag, 11. Juli" aus ISO-Datum. */
 export function datumLang(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', {

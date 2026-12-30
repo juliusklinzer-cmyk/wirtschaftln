@@ -914,7 +914,7 @@ export function Bierdeckel({
             style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 81, maxWidth: 'var(--container-app)', margin: '0 auto', background: 'var(--ink-50)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(24px + var(--wn-unten))', display: 'flex', flexDirection: 'column', gap: 14 }}
           >
             <BlattGriff {...rundeBlatt.griff} />
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', padding: '0 4px' }}>Runde schmeißen</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', padding: '0 4px' }}>Runde schmeißen</span>
             <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.5, color: 'var(--ink-500)', padding: '0 4px' }}>
               Bei allen am Tisch kommt ein goldener Strich dazu, bei dir ein Stern. Zurücknehmen kannst nur du selber.
             </span>

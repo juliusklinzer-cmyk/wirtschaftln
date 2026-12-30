@@ -45,7 +45,7 @@ import { LetzterAbendKarte } from '@/components/domain/LetzterAbendKarte';
 import { WerKommtKarte } from '@/components/domain/WerKommtKarte';
 import { OrgaKnopf } from '@/components/domain/OrgaKnopf';
 import { RichtungsKnopf } from '@/components/domain/RichtungsKnopf';
-import { eyebrowStil, titelStil, zeileStil, goldKnopfStil, rundKnopfStil, bereichHinweisStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
+import { eyebrowStil, titelStil, wirtshausSchrift, zeileStil, goldKnopfStil, rundKnopfStil, bereichHinweisStil, feldStil, feldLabelStil } from '@/components/domain/hero-stil';
 import { HeroBand } from '@/components/domain/HeroBand';
 import { SendeKnopf } from '@/components/domain/SendeKnopf';
 import { navigationsUrl } from '@/lib/google-maps';
@@ -98,7 +98,7 @@ function Platz({ n, children }: { n: number; children: React.ReactNode }) {
   return <div style={{ order: n, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>{children}</div>;
 }
 
-const kartenTitel: React.CSSProperties = { margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' };
+const kartenTitel: React.CSSProperties = { margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' };
 
 /** Bierdeckel-Vorschau vor dem Abend (Responsive 2a): stricheln geht erst am Tisch. */
 function DeckelVorschau({ wann }: { wann: string }) {
@@ -129,7 +129,7 @@ function WirtshausKarte({ w, ort }: { w: { name: string; adresse: string | null;
   const zeile: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 600, color: 'var(--ink-700)' };
   return (
     <section style={karteStil}>
-      <h2 style={kartenTitel}>{w.name}</h2>
+      <h2 style={{ ...kartenTitel, ...wirtshausSchrift }}>{w.name}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {(w.adresse || w.bezirk) && <span style={zeile}><Icon name="pin" size={16} color="var(--ink-300)" />{w.adresse ?? w.bezirk}</span>}
         <span style={zeile}><Icon name="beer" size={16} color="var(--ink-300)" />{[w.biersorte, w.weissbier ? `Weißbier: ${w.weissbier}` : null].filter(Boolean).join(' · ')}</span>
@@ -152,12 +152,12 @@ function WirtshausKarte({ w, ort }: { w: { name: string; adresse: string | null;
  * Kopf der Termin-Karte wie auf Dahoam (Runde 3): der Stand als Überschrift, Datum und
  * Uhrzeit darunter in normaler Schrift, dann höchstens eine Zeile (Adresse), rechts die runden Knöpfe.
  */
-function HeroKopf({ eyebrow, datum, titel, zeile, extra = null, rechts = null }: { eyebrow?: string; datum?: string; titel: string; zeile?: React.ReactNode; extra?: React.ReactNode; rechts?: React.ReactNode }) {
+function HeroKopf({ eyebrow, datum, titel, wirtshausName = false, zeile, extra = null, rechts = null }: { eyebrow?: string; datum?: string; titel: string; /** Titel ist ein Wirtshaus-Name: bleibt in Fraktur */ wirtshausName?: boolean; zeile?: React.ReactNode; extra?: React.ReactNode; rechts?: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
         {eyebrow && <span style={eyebrowStil}>{eyebrow}</span>}
-        <h2 style={{ ...titelStil, fontSize: titel.length > 16 ? 30 : 38, overflowWrap: 'anywhere' }}>{titel}</h2>
+        <h2 style={{ ...titelStil, ...(wirtshausName ? wirtshausSchrift : null), fontSize: titel.length > 16 ? 30 : 38, overflowWrap: 'anywhere' }}>{titel}</h2>
         {datum && <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--pergament)' }}>{datum}</span>}
         {zeile && <span style={{ ...zeileStil, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>{zeile}</span>}
         {extra && <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.6)' }}>{extra}</span>}
@@ -431,6 +431,7 @@ async function AktiverTermin({
             <HeroKopf
               datum={wann}
               titel={titel}
+              wirtshausName={!!wirtshaus || stammhausOffen}
               zeile={adresseZeile}
               extra={`${dabei.length} dabei${erster ? ` · ${anzeigeName(erster.member).split(' ')[0]} sitzt ${erster.checkin.platz ?? 'scho am Tisch'}` : ''}`}
               rechts={navi}
@@ -592,7 +593,7 @@ async function AktiverTermin({
   return (
     <>
       <HeroKarte bild={wirtshaus?.photoUrl ?? null}>
-        <HeroKopf datum={wann} titel={titel} zeile={adresseZeile} rechts={<>{kalender}{navi}</>} />
+        <HeroKopf datum={wann} titel={titel} wirtshausName={!!wirtshaus || stammhausOffen} zeile={adresseZeile} rechts={<>{kalender}{navi}</>} />
         {/* Der eine Schritt der Phase: erst die eigene Zu- oder Absage, sonst die Organisation übernehmen */}
         {orgaFrei
           ? !gesperrt && <OrgaKnopf action={orgaSchnappen.bind(null, termin.id)} gesperrt={false} />

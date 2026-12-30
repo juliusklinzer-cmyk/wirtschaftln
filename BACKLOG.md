@@ -3,7 +3,7 @@
 ## In Arbeit
 
 ## Wartet auf Julius
-- [ ] WIR-069 München Tag & Nacht nach dem Deploy einstellen (Verzeichnis, Stammtisch öffnen, Stammdaten): „Immer im Stammhaus, ohne Organisieren?“ an (Wunsch aus dem Chat vom 18.12.) und „Darf jeder immer organisieren?“ an, sonst gilt dort reihum mit 5 Tagen Vorrang. Oder in der Sitzung sagen, dass Claude beides in Prod setzen soll · am:2026-12-29
+- [ ] WIR-069 Nach dem Deploy Daniel (Tag & Nacht) Bescheid geben: Er stellt unter „Stammdaten bearbeiten“ selbst ein, ob „Immer im Stammhaus, ohne Organisieren?“ und „Darf jeder immer organisieren?“ an sein sollen. Ohne den zweiten Schalter gilt dort reihum mit 5 Tagen Vorrang · am:2026-12-29
 - [ ] WIR-064 Aufgeräumte App ansehen (WIR-060, 061, 063: alle Seiten). Vorher-Nachher-Bilder im Chat vom 27.12., lokal unter /tmp/claude-1000/s/522469103354/scratchpad/vergleich/. Passt es, in der Sitzung „deploy“ sagen, danach am iPhone prüfen, ob oben ohne Kopfzeile nichts unter die Statusleiste rutscht. Noch nicht live · am:2026-12-27
 - [ ] WIR-038 Nach dem Deploy am iPhone testen: Karte zoomen (zwei Finger und die neuen +/− Knöpfe), springt sie noch raus? Dazu Reservierung ändern (Vorschläge sichtbar?) und den Filter „Vorschläge“ auf der Karte. Außerdem: App einmal ganz schließen und neu öffnen, dann Dahoam-Tempo und Profil-Menü prüfen (WIR-039/040). · am:2026-11-12
 - [ ] WIR-042 Plan für Stores, Marke und Wachstum lesen (https://claude.ai/artifact/XwUNw9kCjB8zGZEYTH2aBk) und die neun Entscheidungen im Abschnitt „Entscheidungen für Julius“ treffen, zuerst Nr. 1 bis 5 (Technik, eine App, Store-Name, Trink-Funktionen, Herausgeber). Dazu die heutigen Zahlen nennen: Stammtische, aktive Mitglieder, Abende je Monat. Bis dahin wird nichts gebaut, Wirtschaftln bleibt wie es ist. · am:2026-11-18
@@ -22,6 +22,7 @@
 ## Ideen
 
 ## Erledigt
+- [x] WIR-073 Überschriften in moderner Schrift (Rubik) statt Fraktur; Fraktur bleibt für Wirtshaus-Namen, die Wortmarke „Wirtschaftln“ am Login, den Bierdeckel und die Urkunde. Dahoam zeigt Beträge in ganzen Euro · fertig:2026-12-30
 - [x] WIR-071 Stammhaus ohne Organisieren (neuer Termin steht sofort fest, Ausflug kann jeder eintragen), Termin ausmachen bringt ab 2027 zweimal in Folge nur einmal Punkte, Saison bei allen Stammtischen standardmäßig das ganze Jahr. Der Ablauf ohne Organisieren ist nicht im Browser geprüft · fertig:2026-12-29
 - [x] WIR-070 Saison einstellbar je Stammtisch: ganzes Jahr („Saison 2027“) oder Frühjahr und Herbst. Wirtschaftln zählt ab jetzt das ganze Jahr, andere Stammtische bleiben beim Halbjahr, bis sie es unter „Stammdaten bearbeiten“ umstellen · fertig:2026-12-29
 - [x] WIR-068 Punkte ab 2027 und Organisieren reihum: Serienbonus höchstens +5, Orga fest +2 und bis +3 nach Sternen, Wertung fällt nie unter 0 (alles nur für Abende bzw. Stände ab 01.01.2027); Organisieren mit Vorrang-Tagen für alle, die in der Runde noch nicht dran waren, einstellbar unter „Stammdaten bearbeiten“; Punktesystem-Info, Steckbrief und Spezl-Ansicht neu gestaltet · fertig:2026-12-29

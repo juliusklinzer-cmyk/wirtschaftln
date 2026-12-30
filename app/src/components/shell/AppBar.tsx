@@ -127,7 +127,7 @@ export function AppBar({
       <div className="wn-kopf-zeile">
         <Link href="/" style={{ flex: '1 1 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}>
           {logo}
-          <span className="wn-nur-desktop" style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--gold-bright)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{appName}</span>
+          <span className="wn-nur-desktop" style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--gold-bright)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{appName}</span>
         </Link>
         <nav aria-label="Hauptmenü" style={{ display: 'flex', gap: 4, flex: 'none' }}>
           {tabs.map((t) => {
@@ -283,7 +283,7 @@ function ProfilMenue({
             <Avatar src={photoUrl} name={name} size={60} />
           </span>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {name}
             </span>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-500)' }}>

@@ -153,7 +153,7 @@ export default async function KassePage() {
   };
   const kartenKopf = (titel: string, rechts: React.ReactNode) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{titel}</h2>
+      <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>{titel}</h2>
       {rechts}
     </div>
   );
@@ -443,7 +443,7 @@ export default async function KassePage() {
 }
 
 const karteBreit: React.CSSProperties = { background: 'var(--weiss)', borderRadius: 'var(--r-lg)', border: '1px solid var(--ink-100)', boxShadow: 'var(--sh-sm)', padding: 18, display: 'flex', flexDirection: 'column', gap: 6 };
-const breitTitel: React.CSSProperties = { margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' };
+const breitTitel: React.CSSProperties = { margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 26, lineHeight: 1, color: 'var(--navy)' };
 
 const kleinKnopfStil: React.CSSProperties = { minHeight: 32, padding: '5px 12px', borderRadius: 999, border: '1.5px solid var(--ink-200)', background: 'transparent', color: 'var(--muc-blau)', fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-ui)' };
 

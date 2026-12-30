@@ -96,7 +96,7 @@ export function BadgeInfo({ info, onClose }: { info: BadgeInfoDaten; onClose: ()
             )}
           </div>
         </div>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 40, lineHeight: 1, color: 'var(--gold-bright)' }}>{info.name}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 40, lineHeight: 1, color: 'var(--gold-bright)' }}>{info.name}</span>
         <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)' }}>{info.untertitel}</span>
         {halter ? (
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
@@ -144,7 +144,7 @@ export function BadgeInfo({ info, onClose }: { info: BadgeInfoDaten; onClose: ()
             <div style={{ background: 'var(--pergament)', borderRadius: 20, border: '1.5px solid var(--gold)', overflow: 'hidden' }}>
               <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
               <div style={{ padding: '16px 18px 6px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>Ehrentafel</span>
+                <span style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--navy)' }}>Ehrentafel</span>
                 <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold-700)', textAlign: 'right' }}>{info.name} des Jahres</span>
               </div>
               <div style={{ padding: '6px 18px 16px', display: 'flex', flexDirection: 'column' }}>
@@ -152,7 +152,7 @@ export function BadgeInfo({ info, onClose }: { info: BadgeInfoDaten; onClose: ()
                   const letzte = i === info.jahressieger!.length - 1;
                   return j.ich ? (
                     <div key={j.jahr} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, margin: '2px -6px', borderRadius: 14, background: 'var(--weiss)', border: '1.5px solid var(--gold)', boxShadow: '0 4px 12px rgba(166,132,62,0.18)' }}>
-                      <span className="wn-tnum" style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--gold-700)', width: 58, flex: 'none' }}>{j.jahr}</span>
+                      <span className="wn-tnum" style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--gold-700)', width: 58, flex: 'none' }}>{j.jahr}</span>
                       <Avatar src={j.photoUrl} name={j.name} size={34} ring />
                       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-900)' }}>{j.name}</span>
@@ -162,7 +162,7 @@ export function BadgeInfo({ info, onClose }: { info: BadgeInfoDaten; onClose: ()
                     </div>
                   ) : (
                     <div key={j.jahr} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 6px', borderBottom: letzte ? 'none' : '1px solid #E2D5B8' }}>
-                      <span className="wn-tnum" style={{ fontFamily: 'var(--font-fraktur)', fontSize: 24, lineHeight: 1, color: 'var(--gold-700)', width: 58, flex: 'none' }}>{j.jahr}</span>
+                      <span className="wn-tnum" style={{ fontFamily: 'var(--font-titel)', fontSize: 24, lineHeight: 1, color: 'var(--gold-700)', width: 58, flex: 'none' }}>{j.jahr}</span>
                       <Avatar src={j.photoUrl} name={j.name} size={32} />
                       <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 800, color: 'var(--ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{j.name}</span>
                       {j.gruendungsjahr && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-500)', flex: 'none' }}>Gründungsjahr</span>}

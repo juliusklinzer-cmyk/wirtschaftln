@@ -64,7 +64,7 @@ export function WahlKarte({
           </span>
         )}
       </div>
-      <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1.05, color: 'var(--navy)' }}>{stichwahl ? `Stichwahl um Präsident ${jahr}` : `Wer wird Präsident ${jahr}?`}</span>
+      <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1.05, color: 'var(--navy)' }}>{stichwahl ? `Stichwahl um Präsident ${jahr}` : `Wer wird Präsident ${jahr}?`}</span>
       <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.45, color: 'var(--ink-500)' }}>
         {stichwahl
           ? 'Gleichstand vorn! Jetzt geht’s nur no zwischen denen, jeder stimmt nochmal ab. Steht’s wieder gleich, entscheiden die WP im Jahr.'

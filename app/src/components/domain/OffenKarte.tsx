@@ -83,7 +83,7 @@ export function OffenKarte({
         <span className="wn-pop" style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--erfolg-bg)', color: 'var(--erfolg)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check-circle" size={34} stroke={2.4} />
         </span>
-        <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{erfolg.titel}</span>
+        <span style={{ fontFamily: 'var(--font-titel)', fontSize: 26, lineHeight: 1, color: 'var(--navy)' }}>{erfolg.titel}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>{erfolg.text}</span>
       </div>
     );
@@ -93,7 +93,7 @@ export function OffenKarte({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 4px' }}>
           <Avatar src={person.spezl.photoUrl} name={person.spezl.name} size={44} verein={person.spezl.verein} />
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{person.spezl.id === meId ? 'Du' : person.spezl.name}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--navy)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{person.spezl.id === meId ? 'Du' : person.spezl.name}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>
               {person.posten.length} offen{person.summeCents > 0 ? ` · ${euro(person.summeCents)}` : ''}
             </span>

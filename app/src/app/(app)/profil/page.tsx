@@ -87,7 +87,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
         <div style={{ borderRadius: 22, overflow: 'hidden', border: '1.5px solid var(--gold)', background: 'radial-gradient(120% 90% at 50% 20%, #1B4C8A 0%, #0C2B5A 55%, #07193A 100%)', boxShadow: 'var(--sh-lg)' }}>
           <div className="wn-raute wn-raute--sm" style={{ height: 8 }} />
           <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 32, lineHeight: 1, color: 'var(--gold-bright)' }}>{config.istGruender ? 'Servus beim Wirtschaftln!' : 'Servus, willkommen in der Runde!'}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 32, lineHeight: 1, color: 'var(--gold-bright)' }}>{config.istGruender ? 'Servus beim Wirtschaftln!' : 'Servus, willkommen in der Runde!'}</span>
             <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.85)' }}>Setz dir dein eigenes Passwort und stell dich kurz vor, damit die Spezln wissen, wen sie vor sich haben.</span>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default async function ProfilPage({ searchParams }: { searchParams: Promi
                 <span className="wn-tnum wn-zahl" style={{ position: 'absolute', right: -6, bottom: 0, width: 32, height: 32, borderRadius: '50%', background: rang <= 3 ? 'var(--grad-gold)' : 'var(--weiss)', border: '2px solid var(--navy-900)', color: 'var(--navy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{rang}</span>
               )}
             </div>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 34, lineHeight: 1, marginTop: 14, color: 'var(--gold-bright)', textShadow: '0 1px 4px rgba(0,0,0,0.35)' }}>{name}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 34, lineHeight: 1, marginTop: 14, color: 'var(--gold-bright)', textShadow: '0 1px 4px rgba(0,0,0,0.35)' }}>{name}</span>
             {voll && voll !== name && <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(246,240,226,0.85)', marginTop: 4 }}>{voll}</span>}
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.85)' }}>
               {amt ? <><span style={{ fontSize: 13 }}>{amt.icon}</span>{amt.titel}</> : 'Mitglied'}

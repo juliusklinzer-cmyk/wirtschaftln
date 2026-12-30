@@ -43,7 +43,7 @@ export function ProfilBearbeiten({ werte, variante = 'bearbeiten', anfangsOffen 
               <X size={17} />
             </button>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 52px 0 4px' }}>
-              <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 34, lineHeight: 1, color: 'var(--navy)' }}>Profil bearbeiten</span>
+              <span style={{ fontFamily: 'var(--font-titel)', fontSize: 34, lineHeight: 1, color: 'var(--navy)' }}>Profil bearbeiten</span>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-500)' }}>Änderungen sehen die Spezln sofort.</span>
             </div>
             <ProfilForm werte={werte} onGespeichert={() => setOffen(false)} />

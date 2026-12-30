@@ -30,7 +30,7 @@ export function SectionHeader({
         )}
         <div
           style={{
-            fontFamily: fraktur ? 'var(--font-fraktur)' : 'var(--font-ui)',
+            fontFamily: fraktur ? 'var(--font-titel)' : 'var(--font-ui)',
             fontSize: fraktur ? 30 : 22,
             fontWeight: fraktur ? 400 : 800,
             letterSpacing: fraktur ? '0.01em' : '-0.02em',

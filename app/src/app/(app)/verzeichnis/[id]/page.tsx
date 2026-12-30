@@ -74,7 +74,7 @@ export default async function VerzeichnisDetailPage({ params }: { params: Promis
             )}
           </span>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 28, lineHeight: 1, color: 'var(--gold-bright)' }}>{gruppe.name}</span>
+            <span style={{ fontFamily: 'var(--font-titel)', fontSize: 28, lineHeight: 1, color: 'var(--gold-bright)' }}>{gruppe.name}</span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(246,240,226,0.8)' }}>Kennung {gruppe.id} · {gruppe.typ === 'stammhaus' ? 'Stammhaus' : 'wandernd'}{gruppe.stadt ? ` · ${gruppe.stadt}` : ''}</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(246,240,226,0.65)' }}>
               {gruppe.istGruender ? 'Der Gründer-Stammtisch' : von ? `eingeladen von ${von.vonName} (${von.gruppeName})${von.widmung ? ` · für ${von.widmung}` : ''}` : 'ohne Token angelegt'}

@@ -41,7 +41,7 @@ export function EinstellungenFenster({ darfVerwalten, gaudi, onClose }: { darfVe
       style={{ position: 'fixed', inset: 0, zIndex: 60, ['--wn-fenster-breite' as string]: '860px', background: 'var(--ink-50)', color: 'var(--ink-900)', padding: '26px 28px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 36, lineHeight: 1, color: 'var(--navy)' }}>Einstellungen</h2>
+        <h2 style={{ margin: 0, fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 36, lineHeight: 1, color: 'var(--navy)' }}>Einstellungen</h2>
         <button type="button" onClick={blatt.schliessen} aria-label="Schließen" className="wn-press" style={{ width: 38, height: 38, borderRadius: '50%', border: 'none', background: 'var(--ink-100)', color: 'var(--ink-500)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
           <X size={18} />
         </button>

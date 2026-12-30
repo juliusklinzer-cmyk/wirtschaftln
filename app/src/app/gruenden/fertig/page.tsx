@@ -36,7 +36,7 @@ export default async function GruendenFertigPage() {
           )}
         </div>
         <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(246,240,226,0.75)' }}>Gegründet</span>
-        <h1 style={{ fontFamily: 'var(--font-fraktur)', fontWeight: 400, fontSize: 40, lineHeight: 1.05, color: 'var(--gold-bright)', margin: 0 }}>{config.name} steht!</h1>
+        <h1 style={{ fontFamily: 'var(--font-titel)', fontWeight: 400, fontSize: 40, lineHeight: 1.05, color: 'var(--gold-bright)', margin: 0 }}>{config.name} steht!</h1>
         <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5, color: 'rgba(246,240,226,0.85)' }}>
           {code ? 'Schick deinen Spezln den Code, dann kann’s losgehen.' : 'Jetzt die Spezln einladen, dann kann’s losgehen.'}
         </span>

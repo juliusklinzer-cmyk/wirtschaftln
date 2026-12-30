@@ -57,7 +57,7 @@ export default async function AbschlussPage() {
           <Icon name="arrow-left" size={18} />
         </Link>
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <span style={{ fontFamily: 'var(--font-fraktur)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{termin.erfasstVon ? 'Wer war da' : 'Nächster Termin'}</span>
+          <span style={{ fontFamily: 'var(--font-titel)', fontSize: 30, lineHeight: 1, color: 'var(--navy)' }}>{termin.erfasstVon ? 'Wer war da' : 'Nächster Termin'}</span>
           <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-500)', marginTop: 3 }}>{wirtshaus?.name ?? 'Stammtisch'} · {datumKurz(termin.datum)}</span>
         </div>
       </div>
